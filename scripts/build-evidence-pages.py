@@ -111,8 +111,8 @@ TRADEMARKS = (
     "Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the "
     "registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks "
     "of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.")
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-       "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+       "font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; "
        "base-uri 'self'; form-action 'self'")
 STYLE = """
         body { font-family: 'Inter', sans-serif; }
@@ -215,7 +215,6 @@ def head(title: str, desc: str, canonical: str) -> str:
     <link rel="canonical" href="{SITE}/{canonical}">
     <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
     <link rel="stylesheet" href="/assets/css/site.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
     <style>{STYLE}</style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
