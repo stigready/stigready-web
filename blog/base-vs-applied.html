@@ -97,12 +97,12 @@
                         <tr>
                             <td class="text-white font-semibold">What you get</td>
                             <td>STIG partition layout, SSH key-only, IMDSv2, SSM Agent, minimal patched OS</td>
-                            <td>Everything in Base + full CIS L1/L2 or STIG remediation</td>
+                            <td>Everything in Base + CIS Level 1/2 or STIG remediation, scored in-build, with every rule that still fails listed with its reason on the evidence page</td>
                         </tr>
                         <tr>
                             <td class="text-white font-semibold">Scoring</td>
                             <td>None published for Base — you remediate and score yourself</td>
-                            <td>Scored in-build against the SSG profile (90% floor, no-regression ratchet). Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page.</td>
+                            <td>Scored in-build against the SSG profile. A 90% floor gates every release; once a cell has a committed baseline, a no-regression ratchet gates its later releases. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page.</td>
                         </tr>
                         <tr>
                             <td class="text-white font-semibold">Evidence</td>

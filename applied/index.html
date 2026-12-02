@@ -120,7 +120,7 @@
                 <span class="gold">with OpenSCAP proof</span>
             </h1>
             <p class="text-lg text-gray-300 mb-6 max-w-2xl mx-auto">
-                Full CIS Benchmark Level&nbsp;1/2 or STIG remediation on the StigReady base —
+                CIS Benchmark Level&nbsp;1/2 or STIG remediation on the StigReady base, scored in-build, with every rule that still fails listed with its reason on the evidence page —
                 scored in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page. The number your auditor
                 asks for, published with every image.
             </p>
@@ -128,6 +128,8 @@
                 Evidence for every image (OpenSCAP ARF, HTML report, POA&amp;M, SBOM, and a CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed)) is available from support@stigready.com on request.
                 Each version also has a public <a href="/applied/evidence/" class="text-yellow-500 hover:underline">evidence summary</a>: score and rule counts, exemptions with reasons, CVE counts (none for RHEL 10; OS packages except on Rocky Linux 10 and AlmaLinux 10; the AWS Systems Manager agent's Go binaries only where they were assessed), SBOM and signed digests.
                 FIPS mode enabled on STIG images using the OS vendor's FIPS cryptographic modules.
+                No Ubuntu Pro subscription is included. Ongoing ESM and FIPS updates require your own Ubuntu Pro subscription.
+                Red Hat Enterprise Linux images are BYOL: you supply your own Red Hat subscription. StigReady does not sell or provide Red Hat commercial licenses.
                 Software fee: <strong class="text-white">$0.08/hr</strong> or <strong class="text-white">$649/yr</strong> per instance.
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">

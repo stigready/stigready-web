@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wgBTLuQsDQtBLzzLLdwf5zECkvfEIKf99YpMGaxHeso='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WBNcSEGJgaRk81z3sJ2OASE5/96cvTAcxPCSJFwOoTc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>StigReady — STIG AMI &amp; CIS Benchmark L1/L2 AMI with OpenSCAP Scores</title>
@@ -78,7 +78,7 @@
               "name": "What is the difference between StigReady Base and Applied pricing?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — full CIS Level 1/2 or STIG remediation with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
+                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — CIS Level 1/2 or STIG remediation, scored in-build, with every rule that still fails listed with its reason on the evidence page, with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
               }
             },
             {
@@ -219,7 +219,7 @@
                 <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="refresh-cw" class="w-10 h-10 mb-4 text-yellow-500"></i>
                     <h3 class="text-lg font-bold mb-2">Minimal &amp; Patched</h3>
-                    <p class="text-gray-400 text-sm">Built from the official OS ISO (Amazon Linux 2023: Amazon's prebuilt disk image) with a minimal footprint and fully updated packages on a monthly cadence — smaller attack surface, no surprise packages.</p>
+                    <p class="text-gray-400 text-sm">Built from the official OS ISO (Amazon Linux 2023: Amazon's prebuilt disk image) with a minimal footprint, patched at build time; each new version is rebuilt with current updates — smaller attack surface, no surprise packages.</p>
                 </div>
                 <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="cloud" class="w-10 h-10 mb-4 text-yellow-500"></i>
@@ -337,7 +337,7 @@
                 <div class="bg-gray-900 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="chart-bar" class="w-9 h-9 mb-3 text-yellow-500"></i>
                     <h3 class="font-bold mb-2">Scored in-build</h3>
-                    <p class="text-gray-400 text-sm">Every image is scored against the <strong class="text-gray-200">SSG profile</strong> during the build — not after, not on a different host. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each <a href="/applied/evidence/" class="text-yellow-500 hover:underline">evidence page</a>. A 90% floor and a no-regression ratchet gate every release.</p>
+                    <p class="text-gray-400 text-sm">Every image is scored against the <strong class="text-gray-200">SSG profile</strong> during the build — not after, not on a different host. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each <a href="/applied/evidence/" class="text-yellow-500 hover:underline">evidence page</a>. A 90% floor gates every release; once a cell has a committed baseline, a no-regression ratchet gates its later releases.</p>
                 </div>
                 <div class="bg-gray-900 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="file-text" class="w-9 h-9 mb-3 text-yellow-500"></i>
@@ -347,7 +347,7 @@
                 <div class="bg-gray-900 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="lock" class="w-9 h-9 mb-3 text-yellow-500"></i>
                     <h3 class="font-bold mb-2">FIPS mode on STIG images</h3>
-                    <p class="text-gray-400 text-sm">STIG images run with FIPS mode enabled, using the OS vendor's FIPS cryptographic modules.</p>
+                    <p class="text-gray-400 text-sm">STIG images run with FIPS mode enabled, using the OS vendor's FIPS cryptographic modules. No Ubuntu Pro subscription is included. Ongoing ESM and FIPS updates require your own Ubuntu Pro subscription.</p>
                 </div>
                 <div class="bg-gray-900 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <i data-lucide="cpu" class="w-9 h-9 mb-3 text-yellow-500"></i>
@@ -361,7 +361,7 @@
                 <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-5">
                     <div>
                         <h3 class="text-xl font-bold text-white">Applied Scores</h3>
-                        <p class="text-gray-400 text-sm mt-1">All scores as of <span id="catalog-generated">the latest published catalog</span> · scored against the SSG profile; refined values are shown on each evidence page</p>
+                        <p class="text-gray-400 text-sm mt-1">Each score is for the image version shown; its scan date is on that version's <a href="/applied/evidence/" class="text-yellow-500 hover:underline">evidence page</a> · scored against the SSG profile; refined values are shown on each evidence page</p>
                     </div>
                     <div class="flex flex-col gap-2">
                         <div class="flex gap-2 flex-wrap" id="applied-arch-filters">
@@ -415,7 +415,7 @@
                 <span class="text-xs text-yellow-500 font-semibold uppercase tracking-widest">StigForge</span>
                 <h2 class="text-3xl font-bold mt-2 text-white">Public Ansible roles</h2>
                 <p class="text-gray-400 mt-3 max-w-3xl mx-auto">
-                    Public CIS and STIG role exports, generated from the SSG profile and pinned by immutable tag. Scores are measured by OpenSCAP on the StigReady Applied image built with the role version shown next to each score, and published on this page; evidence is available from support@stigready.com on request.
+                    Public CIS and STIG role exports, generated from the SSG profile and pinned by release tag (tag rulesets block force-push and deletion). Scores are measured by OpenSCAP on the StigReady Applied image built with the role version shown next to each score, and published on this page; evidence is available from support@stigready.com on request.
                     <a href="/blog/" class="text-yellow-500 hover:underline">How-tos: Base + roles →</a>
                 </p>
             </div>
@@ -488,9 +488,9 @@
                     <p class="text-gray-500 text-sm mb-5">Same rate on every instance type; EC2 instance costs billed separately by AWS</p>
                     <ul class="space-y-2 text-sm text-gray-300">
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Everything in Base</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Full STIG or CIS Level 1/2 remediation</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>CIS Level 1/2 or STIG remediation, scored in-build, with every rule that still fails listed with its reason on the evidence page</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Scored in-build against the SSG profile, refined values shown on each evidence page</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>90% floor · no-regression ratchet</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>90% floor on every release · no-regression ratchet once a cell has a baseline</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Evidence bundle on request: ARF, HTML report, POA&amp;M, SBOM, CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed)</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>FIPS mode enabled on STIG images</li>
                     </ul>
@@ -638,12 +638,6 @@
         try {
             const res = await fetch('catalog.json');
             if (!res.ok) throw new Error(`catalog.json HTTP ${res.status}`);
-            // The "as of" date is the catalog's own `generated` stamp, never typed by hand.
-            try {
-                const stamp = (await res.clone().json()).generated;
-                const el = document.getElementById('catalog-generated');
-                if (el && stamp) el.textContent = `catalog ${stamp}`;
-            } catch (_) { /* leave the fallback text */ }
             const data = await res.json();
             if (!data || !Array.isArray(data.products)) {
                 throw new Error('catalog.json missing products[]');
@@ -664,12 +658,6 @@
                     '<tr><td colspan="6" class="px-4 py-6 text-center text-red-400">Failed to load catalog. Please refresh.</td></tr>';
             }
         }
-    }
-
-    function buildLabel() {
-        // Factory stamp is `generated: YYYY-MM-DD`; show YYYY-MM for score dating.
-        const g = catalog && catalog.generated;
-        return g && g.length >= 7 ? g.slice(0, 7) : 'unknown';
     }
 
     function isByol(p) {
@@ -746,13 +734,12 @@
             tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-gray-500">No entries match the current filters.</td></tr>';
             return;
         }
-        const label = buildLabel();
         tbody.innerHTML = products.map(p => `
             <tr class="hover:bg-gray-800 transition">
                 <td class="px-4 py-3 font-semibold text-white">${esc(p.os)}${isByol(p) ? byolTag() : ''}</td>
                 <td class="px-4 py-3">${archBadge(p.arch)}</td>
                 <td class="px-4 py-3 text-gray-300 text-sm">${esc(p.benchmark)}</td>
-                <td class="px-4 py-3 font-mono text-green-400">${p.score != null ? `${esc(p.score)}%` : '—'}<span class="text-gray-500 text-xs ml-1">build ${esc(label)}</span></td>
+                <td class="px-4 py-3 font-mono text-green-400">${p.score != null ? `${esc(p.score)}%` : '—'}<span class="text-gray-500 text-xs ml-1">v${esc(p.version)}</span></td>
                 <td class="px-4 py-3 text-sm">${p.fips ? '<span class="text-green-400 font-medium">✓</span>' : '<span class="text-gray-600">—</span>'}</td>
                 <td class="px-4 py-3 text-sm">${availabilityCell(p)}</td>
             </tr>

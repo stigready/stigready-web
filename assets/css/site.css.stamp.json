@@ -2,7 +2,7 @@
   "tailwindcss": "3.4.17",
   "config_sha256": "5e46149154d927502b782cc0b00270af0098e4b05b3c7ad4a6f9848879aa8c19",
   "input_sha256": "4f63140a727ace937ed045f1a621025722c4d0be881f6a75ab1d4fb2aaadae53",
-  "class_tokens": 609,
-  "class_tokens_sha256": "61ebc4304c8684947035df8de8cbba91cbfa98761f6dbd9f7be2be518128f8d4",
-  "site_css_sha256": "e8ae85caec7a3c03a074fcfde8db8ee243ca44cbbcf7a785b8734a510e0d0d51"
+  "class_tokens": 568,
+  "class_tokens_sha256": "916a2e62914897c26aafe5a7d4741db2a85ff77fce83a81ab3672e6c5a86d4ba",
+  "site_css_sha256": "2f558e90fa51967d532ee128da06ca514ee7594e997399305ff61897b026fb9e"
 }
