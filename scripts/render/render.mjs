@@ -31,7 +31,7 @@ const PP = 'https://aws.amazon.com/marketplace/pp/';
 const SETTLE_MS = 400;
 // Off-site resources a page may load that the renderer does not fetch. Anything else off-site (a script or a
 // stylesheet) could change what a visitor sees and is not evaluated: the page fails closed.
-const OFFSITE_OK = { script: new Set(['www.googletagmanager.com']), style: new Set() };
+const OFFSITE_OK = { script: new Set(['www.googletagmanager.com']), style: new Set(['fonts.googleapis.com']) };  // the historical copy-truth fixtures (cinc files/copy-truth/sites) still link it; no live page does
 
 const [mode, root, ...pages] = process.argv.slice(2);
 if (!['run', 'eval'].includes(mode) || !root || (mode === 'run' && pages.length === 0)) {
