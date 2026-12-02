@@ -19,6 +19,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://stigready.com/blog/stigforge-roles-on-ansible-galaxy.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
