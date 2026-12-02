@@ -150,10 +150,11 @@ APPLIED_NOT_LIVE_PHRASES = [
   /early\s+access\s+to\s+Applied/i,
   /Marketplace\s+listings\s+coming\s+soon/i
 ].freeze
-APPLIED_COUNT_CLAIM = /(?:All\s+(\d+)\s+StigReady\s+Applied\s+images|StigReady\s+Applied\s+\((\d+)\s+images\))/
-# stigready-web#83: the same for Base. "StigReady Base (N images)" must equal the number of available `stigready` rows.
+APPLIED_COUNT_CLAIM = /(?:All\s+(\d+)\s+StigReady\s+Applied\s+images|StigReady\s+Applied\s+\((\d+)\s+(?:of\s+\d+\s+)?images\))/
+# stigready-web#83: the same for Base. "StigReady Base (N images)" or "(N of M images)" must equal the number of available
+# `stigready` rows (the "of M" form since stigready#6372).
 COPY_BASE_AVAILABLE = COPY_CATALOG.fetch('products', []).count { |p| p['line'] == 'stigready' && p['availability'] == 'available' }
-BASE_COUNT_CLAIM = /StigReady\s+Base\s+\((\d+)\s+images\)/
+BASE_COUNT_CLAIM = /StigReady\s+Base\s+\((\d+)\s+(?:of\s+\d+\s+)?images\)/
 
 control 'web-applied-availability-story' do
   impact 1.0

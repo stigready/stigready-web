@@ -76,16 +76,17 @@
         <article class="max-w-3xl mx-auto">
             <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-07-30 · Hands-on</p>
             <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">Ubuntu 24.04 Base + <span class="gold">ubuntu24_cis</span></h1>
-            <p class="text-lg text-gray-300 mb-8">Apply the public StigForge role <code>ubuntu24_cis</code> on <strong class="text-white">StigReady Ubuntu 24.04 Base</strong>. Defaults target <strong class="text-white">CIS Level 1</strong>; Level 2 evidence ships in the same release tree. StigReady Ubuntu 24.04 Base is on AWS Marketplace: the <a href="/#base-tier">Base catalog</a> links to its listing.</p>
+            <p class="text-lg text-gray-300 mb-8">Apply the public StigForge role <code>ubuntu24_cis</code> on <strong class="text-white">StigReady Ubuntu 24.04 Base</strong>. Defaults target <strong class="text-white">CIS Level 1</strong>; Level 2 evidence ships in the same release tree. StigReady Ubuntu 24.04 Base is being rebuilt and is not open to new subscribers on AWS Marketplace yet; the <a href="/#base-tier">Base catalog</a> shows when it is.</p>
 
             <h2>Before you start</h2>
             <ul>
-                <li>A subscription to StigReady Ubuntu 24.04 Base on AWS Marketplace (the <a href="/#base-tier">Base catalog</a> links to its listing), or a Private Offer</li>
+                <li>A subscription to StigReady Ubuntu 24.04 Base on AWS Marketplace once it is open to new subscribers (the <a href="/#base-tier">Base catalog</a> shows when), or a Private Offer</li>
                 <li>Ansible 2.16+ on a control host that can SSH to the instance</li>
                 <li>Role pin used in this post: <code>v0.3.49</code>, the newest tag on 2026-10-24 — check <a href="https://github.com/stigready/ubuntu24-cis/tags">stigready/ubuntu24-cis tags</a> for newer ones</li>
             </ul>
 
             <h2>1. Launch Base</h2>
+            <p><strong>Note:</strong> StigReady Ubuntu 24.04 Base is being rebuilt and is not open to new subscribers on AWS Marketplace yet; the Base catalog shows when it is. <a href="mailto:contact@stigready.com">Contact us</a> for a Private Offer.</p>
             <ol>
                 <li>Subscribe to Ubuntu 24.04 Base (x86_64 or arm64) from its AWS Marketplace listing, linked from the <a href="/#base-tier">Base catalog</a>, or browse the <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk">StigReady seller page</a>. <a href="mailto:contact@stigready.com">Contact us</a> for a Private Offer.</li>
                 <li>Launch with a key pair you control.</li>
