@@ -305,10 +305,15 @@ def check_record(c: dict, cat: dict) -> None:
     if not check_types(c, where):
         return
     row = cat.get((c["os_key"], c["arch"], c["profile"]))
-    if row is None or row.get("line") != "stigapplied" or row.get("availability") != "available":
-        problems.append(f"{where}: not an available Applied row in catalog.json")
+    if row is None or row.get("line") != "stigapplied" or row.get("availability") not in ("available", "coming-soon"):
+        problems.append(f"{where}: not an Applied row in catalog.json")
         return
-    if not str(row.get("marketplace_url") or "").startswith(LISTING_PREFIX):
+    if row["availability"] == "coming-soon":
+        # A released image whose listing is not Public on AWS Marketplace (stigready#6372): its evidence stays, with no
+        # link to the listing, so the page never offers what a visitor cannot subscribe to.
+        if row.get("marketplace_url") is not None:
+            problems.append(f"{where}: catalog.json row is coming-soon but still has a marketplace_url")
+    elif not str(row.get("marketplace_url") or "").startswith(LISTING_PREFIX):
         problems.append(f"{where}: catalog.json marketplace_url is not under {LISTING_PREFIX}")
     if row.get("version") != c["version"]:
         problems.append(f"{where}: catalog.json sells v{row.get('version')}")
@@ -445,6 +450,22 @@ def sbom_note(c: dict) -> str:
     return f'\n        <p class="muted">{e(SBOM_OMITS_AGENT_UNASSESSED if matching_deferred(c) else SBOM_OMITS_AGENT)}</p>'
 
 
+def listing_link(row: dict) -> str:
+    """The version page's link to the listing; none while the row is coming-soon (its listing is not Public)."""
+    if row["availability"] != "available":
+        return ""
+    return f'<a href="{e(row["marketplace_url"])}" rel="noopener noreferrer">AWS Marketplace listing</a> ·\n        '
+
+
+def listing_sentence(row: dict, meta: dict) -> str:
+    if row["availability"] != "available":
+        return (f"The version its AWS Marketplace listing offered on {e(meta['extracted_at'][:10])} was "
+                f"v{e(row['version'])}. That listing is closed to new subscriptions for now, so this page does not "
+                "link to it.")
+    return (f"The version its\n        <a href=\"{e(row['marketplace_url'])}\" rel=\"noopener noreferrer\">AWS Marketplace "
+            f"listing</a> offered on\n        {e(meta['extracted_at'][:10])} was v{e(row['version'])}.")
+
+
 def version_page(c: dict, row: dict, extracted: str) -> str:
     sc, x, name = c["scorecard"], c["xccdf"], product_name(c)
     prof = c["ssg_profile"]
@@ -458,8 +479,7 @@ def version_page(c: dict, row: dict, extracted: str) -> str:
         <h1>{e(name)} <span class="gold">v{e(ver)}</span></h1>
         <p>Build evidence summary for version v{e(ver)} of this image, taken from that version's evidence bundle. The
         Signature section lists the signed files it was read from. A later version gets its own page.</p>
-        <p><a href="{e(row['marketplace_url'])}" rel="noopener noreferrer">AWS Marketplace listing</a> ·
-        <a href="/{product_rel(c)}">All versions of this image</a> · <a href="/applied/evidence/">All Applied images</a></p>
+        <p>{listing_link(row)}<a href="/{product_rel(c)}">All versions of this image</a> · <a href="/applied/evidence/">All Applied images</a></p>
         <div class="tiles">
             <div class="tile"><div class="k">OpenSCAP score</div><div class="v">{sc['score']:.1f}%</div></div>
             <div class="tile"><div class="k">Rules passed</div><div class="v">{e(sc['pass'])}</div></div>
@@ -572,9 +592,7 @@ def product_page(versions: list[dict], row: dict, meta: dict) -> str:
     out = [head(f"{name} — build evidence", f"Build evidence summaries for each version of {name}.", product_rel(c))]
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)}</h1>
-        <p>Build evidence summaries for this image, one page per version. The version its
-        <a href="{e(row['marketplace_url'])}" rel="noopener noreferrer">AWS Marketplace listing</a> offered on
-        {e(meta['extracted_at'][:10])} was v{e(row['version'])}.</p>
+        <p>Build evidence summaries for this image, one page per version. {listing_sentence(row, meta)}</p>
         <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
     for v in sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True):

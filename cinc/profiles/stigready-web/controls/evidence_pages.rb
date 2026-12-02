@@ -82,6 +82,18 @@ control 'web-evidence-pages-match-input' do
     end
     it { should be_empty }
   end
+  # stigready#6372: an evidence page for a row that is not available links no AWS Marketplace listing.
+  closed = EV_CATALOG.fetch('products', []).select { |p| p['line'] == 'stigapplied' && p['availability'] != 'available' }
+                     .map { |p| "#{p['os_key']}-#{p['arch']}-#{p['profile']}" }
+  describe 'evidence pages of Applied rows that are not available but link an AWS Marketplace listing' do
+    subject do
+      Dir.glob(File.join(EV_ROOT, 'applied', 'evidence', '*', '**', 'index.html'))
+         .select { |f| closed.include?(f.delete_prefix(File.join(EV_ROOT, 'applied', 'evidence', '')).split('/').first) }
+         .select { |f| File.read(f).include?('aws.amazon.com/marketplace/pp/') }
+         .map { |f| f.delete_prefix("#{EV_ROOT}/") }
+    end
+    it { should be_empty }
+  end
 end
 
 control 'web-evidence-pages-guard-fails' do
@@ -141,6 +153,16 @@ control 'web-evidence-pages-guard-fails' do
     'a catalog.json listing URL outside AWS Marketplace' =>
       [nil, ->(cat) { cat['products'].find { |p| p['line'] == 'stigapplied' }['marketplace_url'] = 'https://example.com/pp/x' },
        %r{marketplace_url is not under https://aws\.amazon\.com/marketplace/}],
+    # stigready#6372: a coming-soon row keeps its evidence but must not carry a listing URL the page could link.
+    'a coming-soon Applied row that still has a listing URL' =>
+      [nil, ->(cat) {
+        p = cat['products'].find { |x| x['line'] == 'stigapplied' }
+        p['availability'] = 'coming-soon'
+        p['marketplace_url'] = 'https://aws.amazon.com/marketplace/pp/prodview-x'
+      }, /catalog\.json row is coming-soon but still has a marketplace_url/],
+    'an evidence record whose catalog.json row is neither available nor coming-soon' =>
+      [nil, ->(cat) { cat['products'].find { |x| x['line'] == 'stigapplied' }['availability'] = 'withdrawn' },
+       /not an Applied row in catalog\.json/],
     'a Go-binary package in the SBOM but a lang-pkgs result that detected nothing' =>
       [->(d) {
         c = d['cells'].find { |x| x['cell'] == 'rhel-9-x86_64-stig' }
