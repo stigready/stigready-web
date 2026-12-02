@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>stigvalidated: a second set of CINC Auditor tests for StigForge roles — StigReady blog</title>
+    <meta name="description" content="stigvalidated test profiles: a CINC Auditor test for each SSG rule a StigForge role applies that has an OVAL check, compared with the OpenSCAP scan. Public one repository at a time from about 2026-12-15.">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/blog/stigvalidated-cinc-auditor-tests-for-stigforge-roles.html">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:url" content="https://stigready.com/blog/stigvalidated-cinc-auditor-tests-for-stigforge-roles.html">
+    <meta property="og:title" content="stigvalidated: a second set of CINC Auditor tests for StigForge roles — StigReady blog">
+    <meta property="og:description" content="stigvalidated test profiles: a CINC Auditor test for each SSG rule a StigForge role applies that has an OVAL check, compared with the OpenSCAP scan. Public one repository at a time from about 2026-12-15.">
+    <meta property="og:image" content="https://stigready.com/assets/logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="stigvalidated: a second set of CINC Auditor tests for StigForge roles — StigReady blog">
+    <meta name="twitter:description" content="stigvalidated test profiles: a CINC Auditor test for each SSG rule a StigForge role applies that has an OVAL check, compared with the OpenSCAP scan. Public one repository at a time from about 2026-12-15.">
+    <meta name="twitter:image" content="https://stigready.com/assets/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "stigvalidated: a second set of CINC Auditor tests for StigForge roles",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "author": { "@type": "Organization", "name": "StigReady" },
+      "publisher": { "@type": "Organization", "name": "StigReady", "url": "https://stigready.com/" },
+      "mainEntityOfPage": "https://stigready.com/blog/stigvalidated-cinc-auditor-tests-for-stigforge-roles.html",
+      "description": "stigvalidated test profiles: a CINC Auditor test for each SSG rule a StigForge role applies that has an OVAL check, compared with the OpenSCAP scan. Public one repository at a time from about 2026-12-15."
+    }
+    </script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gold { color: #C9A84C; }
+        .bg-navy { background-color: #0C2340; }
+        article h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2rem 0 0.75rem; }
+        article p, article li { color: #d1d5db; line-height: 1.7; }
+        article p { margin-bottom: 1rem; }
+        article ol, article ul { padding-left: 1.25rem; margin-bottom: 1rem; }
+        article ol { list-style: decimal; }
+        article ul { list-style: disc; }
+        article a { color: #EAB308; }
+        article a:hover { text-decoration: underline; }
+        article code { color: #facc15; font-size: 0.9em; }
+        article table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.925rem; }
+        article th, article td { border: 1px solid #374151; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; color: #d1d5db; }
+        article th { background: #111827; color: #fff; }
+        article pre { background: #111827; border: 1px solid #374151; border-radius: 0.5rem; padding: 1rem; overflow-x: auto; margin-bottom: 1rem; font-size: 0.875rem; color: #e5e7eb; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+        <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-3" aria-label="StigReady home">
+                <img src="/assets/logo.png" alt="StigReady" class="h-10 w-auto" width="40" height="40"/>
+                <span class="text-xl font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="/#base-tier" class="text-gray-300 hover:text-white transition">Base</a>
+                <a href="/#applied-tier" class="text-gray-300 hover:text-white transition">Applied</a>
+                <a href="/#stigforge" class="text-gray-300 hover:text-white transition">StigForge</a>
+                <a href="/blog/" class="text-gray-300 hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+                <a href="mailto:contact@stigready.com" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md font-semibold transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+
+    <main class="flex-1 py-16 px-4">
+        <article class="max-w-3xl mx-auto">
+            <!-- DRAFT, HOLD: every date in this page, its JSON-LD, sitemap.xml, blog/index.html and blog/rss.xml is a placeholder (2026-12-02) to be set to the publish date. Merge only on the day the first stigvalidated repository is public (claude-agents decision 0241 checkpoint stigvalidated-first-family). Replace every RELEASE-FILL marker with the value read on that day, and remove any family that is not public. Wording rule: never "validates", "verifies", "certifies" or "independently checked". -->
+            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · <mark>[RELEASE-FILL: publish date, YYYY-MM-DD]</mark> · Announcement</p>
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">stigvalidated: a second set of <span class="gold">CINC Auditor tests</span> for StigForge roles</h1>
+            <p class="text-lg text-gray-300 mb-8">The first stigvalidated test profile is public on GitHub: <mark>[RELEASE-FILL: repository name and URL of the first public family]</mark>. The profiles for the other StigForge roles follow one repository at a time, on the dates below.</p>
+            <h2>What a stigvalidated repository is</h2>
+            <p>Each repository is a CINC Auditor profile for one StigForge role. It has a test for each SCAP Security Guide (SSG) rule the role applies that has an OVAL check, written from that check. It is separate from the OpenSCAP scan, so the two can be compared rule by rule on the same image.</p>
+            <p>Each profile is generated from StigForge release 0.3.58 of its role, the release on <a href="/blog/stigforge-roles-on-ansible-galaxy.html">Ansible Galaxy</a>, and its README names that release. Our code and packaging in it are licensed under Apache-2.0, and the content that comes from the SSG under BSD-3-Clause. <mark>[RELEASE-FILL: confirm the LICENSE files in the public repository]</mark>. Support is best effort, through GitHub issues on each repository.</p>
+            <h2>When a repository goes public</h2>
+            <p>A repository goes public only when its role family has passed both of these:</p>
+            <ul>
+                <li>Every StigReady image built with the role at 0.3.58, on each operating system and architecture we ship for that role, built cleanly on its first attempt. A failed build is not re-run into a pass; it moves that family&#8217;s date.</li>
+                <li>On those images, the CINC Auditor tests and the OpenSCAP scan agree, rule by rule, within the agreement check we run on every build.</li>
+            </ul>
+            <p>A family that does not pass waits; the others do not wait for it. These checks describe how the two sets of tests compare on our images. They are not a certification, authorization or accreditation, and they do not replace your own assessment.</p>
+            <h2>Use it</h2>
+            <pre><code><mark>[RELEASE-FILL: the install/exec command from the public README, copied from that repository README]</mark></code></pre>
+            <h2>What is public today, and what comes next</h2>
+            <table>
+                <thead><tr><th>Repository</th><th>Target</th><th>Public today?</th></tr></thead>
+                <tbody>
+                    <tr><td><code>rhel10_cis</code></td><td>About December 15, 2026</td><td><mark>[RELEASE-FILL: Yes, with URL, or No]</mark></td></tr>
+                    <tr><td><code>rhel9_cis</code>, <code>rhel9_stig</code>, <code>rhel10_stig</code>, <code>ubuntu24_cis</code>, <code>ubuntu24_stig</code></td><td>About December 15, earlier if ready</td><td><mark>[RELEASE-FILL: per repository]</mark></td></tr>
+                    <tr><td><code>rhel8_stig</code></td><td>About December 18</td><td><mark>[RELEASE-FILL: Yes or No]</mark></td></tr>
+                    <tr><td><code>rhel8_cis</code></td><td>About December 21</td><td><mark>[RELEASE-FILL: Yes or No]</mark></td></tr>
+                </tbody>
+            </table>
+            <p>These are targets, not promises. If a date moves, the <a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">release-dates post</a> says so, with the new date and why. <mark>[RELEASE-FILL: re-read the dates from decision 0241 on publish day]</mark></p>
+            <h2>Related</h2>
+            <ul>
+                <li><a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">StigForge on Ansible Galaxy and stigvalidated: release dates</a></li>
+                <li><a href="/blog/openscap-evidence-bundles.html">OpenSCAP evidence bundles</a></li>
+                <li><a href="/#stigvalidated">stigvalidated on stigready.com</a></li>
+            </ul>
+            <p class="text-sm text-gray-500 mt-10 pt-6 border-t border-gray-800">Questions? <a href="mailto:contact@stigready.com">contact@stigready.com</a></p>
+        </article>
+    </main>
+
+        <footer class="bg-navy py-10 px-4 mt-auto border-t border-gray-800">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="StigReady" class="h-8 w-auto"/>
+                    <span class="font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                    <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                    <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                    <a href="/blog/" class="hover:text-white transition">Blog</a>
+                    <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+                    <a href="/data-practices/" class="hover:text-white transition">Data practices</a>
+                    <a href="mailto:contact@stigready.com" class="hover:text-white transition">contact@stigready.com</a>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+            <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+                Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. Not affiliated with or endorsed by Oracle or the Debian project. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. Oracle and Oracle Linux are registered trademarks of Oracle and/or its affiliates. Debian is a registered trademark of Software in the Public Interest, Inc. CentOS is a trademark of Red Hat, Inc. StigReady does not provide commercial licenses for Red Hat products.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>

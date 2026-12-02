@@ -8,6 +8,20 @@
     <copyright>Copyright (c) 2026 StigReady. All rights reserved.</copyright>
     <atom:link href="https://stigready.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>StigForge roles on Ansible Galaxy</title>
+      <link>https://stigready.com/blog/stigforge-roles-on-ansible-galaxy.html</link>
+      <guid isPermaLink="true">https://stigready.com/blog/stigforge-roles-on-ansible-galaxy.html</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>StigForge roles on Ansible Galaxy at version 0.3.58, role by role: install commands, what changed, and the dates for the rest.</description>
+    </item>
+    <item>
+      <title>stigvalidated: a second set of CINC Auditor tests for StigForge roles</title>
+      <link>https://stigready.com/blog/stigvalidated-cinc-auditor-tests-for-stigforge-roles.html</link>
+      <guid isPermaLink="true">https://stigready.com/blog/stigvalidated-cinc-auditor-tests-for-stigforge-roles.html</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>CINC Auditor test profiles for StigForge roles, compared rule by rule with the OpenSCAP scan, public one repository at a time.</description>
+    </item>
+    <item>
       <title>StigForge on Ansible Galaxy and stigvalidated: release dates</title>
       <link>https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html</link>
       <guid isPermaLink="true">https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html</guid>
