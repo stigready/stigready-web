@@ -78,7 +78,7 @@
             <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">RHEL 9 Base + <span class="gold">rhel9_stig</span></h1>
             <p class="text-lg text-gray-300 mb-8">Apply the public StigForge role <code>rhel9_stig</code> on <strong class="text-white">StigReady RHEL 9 Base</strong> (BYOL) with a pinned release tag. StigReady RHEL 9 Base is on AWS Marketplace: the <a href="/#base-tier">Base catalog</a> links to its listing.</p>
 
-            <p><strong>Known issues:</strong> the published tags up to <code>v0.3.51</code> have open defects (a firewall lockout and an fstab issue) fixed for release 0.3.58. Test on a non-production host first, and do not rely on <code>scripts/score-results.py</code> in any tag up to 0.3.57; read the <code>oscap xccdf eval</code> output directly.</p>
+            <p><strong>Known issues:</strong> the published tags of <code>rhel9_stig</code> up to <code>v0.3.51</code> have an open fstab defect and an <code>/etc/nsswitch.conf</code> <code>hosts:</code> defect; their fixes are planned for release 0.3.58, which is not tagged yet. Test on a non-production host first, and do not rely on <code>scripts/score-results.py</code> in any tag up to 0.3.57; read the <code>oscap xccdf eval</code> output directly.</p>
             <h2>Before you start</h2>
             <ul>
                 <li>A subscription to StigReady RHEL 9 Base on AWS Marketplace (the <a href="/#base-tier">Base catalog</a> links to its listing), or a Private Offer</li>
