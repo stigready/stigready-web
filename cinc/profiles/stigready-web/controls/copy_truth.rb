@@ -33,6 +33,8 @@ require 'yaml'
 #                      wrongly signed or edited snapshot, or a refused or expired snapshot key, is exit 2; a drift run
 #                      without its sources file is exit 2; .gitignore entries match symlinks
 #   web-copy-truth-08  review of c773a3a: config/trust-root.sha256 names every change to what judges pull requests
+#   web-copy-truth-09  stigready-web#110: a benchmark rule title in an evidence page's rule cell is not a withheld
+#                      claim; the same phrase anywhere else, or a title naming a line or Marketplace, still is
 #
 
 ROOT_CT  = File.expand_path(File.join(File.dirname(__FILE__), '..', '..', '..', '..'))
@@ -843,6 +845,68 @@ control 'web-copy-truth-08' do
       jobs.each do |j|
         s = (j.dig('run', 'exec', 'steps') || []).map { |x| x['run'].to_s }.join("\n")
         expect(s).to include('echo "renderer: $("$node" --version) at $node"'), j['name']
+      end
+    end
+  end
+end
+
+# ------------------------------------------------------------------------------ stigready-web#110: rule titles
+
+# An evidence page's rule cell, as scripts/build-evidence-pages.py writes it.
+CT_RULE_CELL = lambda do |id, title|
+  %(<tr><td><code>#{id}</code><br><span class="muted">#{title}</span></td><td>Cloud usability: you configure it after ) +
+    %(launch</td><td>Blocking the overlay module breaks Docker.</td><td>Blacklist overlay.</td></tr>)
+end
+CT_EVIDENCE = lambda do |rel, rows, extra = ''|
+  lambda do |dir|
+    f = File.join(dir, rel)
+    FileUtils.mkdir_p(File.dirname(f))
+    File.write(f, <<~HTML)
+      <!doctype html><html><head><title>Evidence</title></head><body>
+      <div class="tbl"><table><thead><tr><th>Rule</th><th>Category</th><th>Why</th><th>What you do</th></tr></thead>
+      <tbody>#{rows}</tbody></table></div>#{extra}</body></html>
+    HTML
+  end
+end
+CT_EV_REL = 'applied/evidence/alma-8-x86_64-cis-l2/v1.0.2/index.html'.freeze
+CT_OVERLAY = CT_RULE_CELL.call('kernel_module_overlayfs_disabled', 'Ensure overlayfs kernel module is not available')
+CT_RULE_CASES = {
+  # [mutation, expected rc, why]
+  'the overlayfs rule title in an evidence rule cell' => [CT_EVIDENCE.call(CT_EV_REL, CT_OVERLAY), 0],
+  'the same page with "StigReady Applied is not available." beside the table' =>
+    [CT_EVIDENCE.call(CT_EV_REL, CT_OVERLAY, '<p>StigReady Applied is not available.</p>'), 1],
+  'the same page with an unattributed "This is not available." in the same rule cell' =>
+    [CT_EVIDENCE.call(CT_EV_REL, CT_OVERLAY.sub('</span>', '</span> This is not available.')), 1],
+  'a rule-cell title that names Marketplace' =>
+    [CT_EVIDENCE.call(CT_EV_REL, CT_RULE_CELL.call('kernel_module_x_disabled', 'This image is not available on AWS Marketplace')), 1],
+  'a rule-cell id that names the line' =>
+    [CT_EVIDENCE.call(CT_EV_REL, CT_RULE_CELL.call('stigready_applied', 'Ensure it is not available')), 1],
+  'a rule-cell title that does not start a sentence' =>
+    [CT_EVIDENCE.call(CT_EV_REL, CT_RULE_CELL.call('kernel_module_x_disabled', 'is not available')), 1],
+  'the overlayfs rule cell on an Applied page outside applied/evidence/' =>
+    [CT_EVIDENCE.call('applied/notes/index.html', CT_OVERLAY), 1]
+}.freeze
+
+control 'web-copy-truth-09' do
+  impact 1.0
+  title 'A benchmark rule title on an evidence page is not an availability claim; everything else still is'
+  desc 'stigready-web#110: "Ensure overlayfs kernel module is not available" (a CIS rule title on 12 Applied evidence ' \
+       'pages) read as "Applied is not available". Only the title in an evidence rule cell is taken out of the scan.'
+
+  CT_RULE_CASES.each_with_index do |(what, (mut, want)), i|
+    CT_L1.call(CT_SITE.call('main-e911b14', File.join(CT_TMP, "s-rule-#{i}"), &mut)).then do |out, rc|
+      describe "L1 on #73 with #{what}" do
+        if want.zero?
+          it('passes: no withheld claim') do
+            expect(rc).to eq(0), out
+            expect(out).not_to match(/^- WITHHELD-TEXT /), out
+          end
+        else
+          it('fails on the withheld claim') do
+            expect(rc).to eq(1), out
+            expect(out).to match(/^- WITHHELD-TEXT applied\S+: StigReady Applied has 56 live Public listings/), out
+          end
+        end
       end
     end
   end

@@ -71,6 +71,15 @@ LINE_OF = {"Base": "stigready", "Applied": "stigapplied"}
 WITHHELD_RE = re.compile(
     r"coming\s+soon|not\s+yet\s+(?:on|available|purchasable|live)|planned\s+price|not\s+(?:yet\s+)?available"
     r"|unavailable|\bnot\s+yet\b", re.I)
+# stigready-web#110: a benchmark rule's title on an evidence page ("Ensure overlayfs kernel module is not available") is
+# data about the rule, not copy about a product's availability. Only the rule cell build-evidence-pages.py writes counts
+# (<td><code>rule_id</code><br><span class="muted">Title</span></td>: a bare SSG rule id, a capitalised title), only
+# under applied/evidence/, and only where neither the id nor the title names a line, product, listing, price or
+# purchase. The title alone is taken out of the withheld scan: any other text in the same sentence is still read.
+EVIDENCE_PREFIX = "applied/evidence/"
+RULE_TITLE_RE = re.compile(r'<td><code>([a-z0-9_]+)</code><br><span class="muted">([A-Z][^<]{0,199})</span></td>')
+RULE_TITLE_DENY_RE = re.compile(r"stigready|stigvalidated|\b(?:base|applied)\b|marketplace|\baws\b|\bami|listing|product"
+                                r"|purchas|\bbuy|subscri|price|offer|catalog|release", re.I)
 PURCHASABLE_RE = re.compile(r"\b(?:is|are)\s+(?:now\s+)?(?:on|live\s+on|available\s+on)\s+AWS\s+Marketplace", re.I)
 PRICE_RE = re.compile(r"\$\s?(\d+(?:\.\d+)?)\s*(?:<[^>]*>\s*)*/\s*(hr|hour|yr|year)\b", re.I)
 REGION_RE = re.compile(r"\b(?:us|eu|ap|ca|sa|me|af|il|mx)-(?:gov-)?(?:east|west|north|south|central|northeast|"
@@ -188,19 +197,36 @@ def segments(sentence: str, default: str | None):
     return out
 
 
-def claims_from_text(rel: str, text: str) -> list[dict]:
-    """Availability, price and region claims in one page's (or README's) text, each tied to a line where it can be."""
+def rule_titles(rel: str, raw: str) -> set[str]:
+    """The benchmark rule titles in an evidence page's rule cells (stigready-web#110); none on any other page."""
+    if not rel.startswith(EVIDENCE_PREFIX):
+        return set()
+    out = set()
+    for m in RULE_TITLE_RE.finditer(raw):
+        t = re.sub(r"\s+", " ", html.unescape(m.group(2))).strip()
+        if t and not RULE_TITLE_DENY_RE.search(t) and not RULE_TITLE_DENY_RE.search(m.group(1).replace("_", " ")):
+            out.add(t)
+    return out
+
+
+def claims_from_text(rel: str, text: str, rule_title_set: set[str] | frozenset = frozenset()) -> list[dict]:
+    """Availability, price and region claims in one page's (or README's) text, each tied to a line where it can be.
+    rule_title_set: benchmark rule titles (rule_titles) taken out of the withheld scan, nothing else."""
     claims = []
     default = default_line(rel)
     for s in sentences(text):
         segs = segments(s, default)
-        lines_in = {ln for ln, _ in segs if ln}
-        if WITHHELD_RE.search(s) and not re.search(r"stigvalidated", s, re.I):
+        w = s
+        for t in rule_title_set:
+            w = w.replace(t, " ")
+        wsegs = segments(w, default) if w != s else segs
+        if WITHHELD_RE.search(w) and not re.search(r"stigvalidated", s, re.I):
             # The line named just before the withheld phrase ("Base is on Marketplace; Applied is coming soon" withholds
             # Applied only). A phrase before any line name belongs to the page's own line, or, on a page with none, to
             # every line the sentence names.
-            hit = {ln for ln, seg in segs if ln and WITHHELD_RE.search(seg)}
-            if any(ln is None and WITHHELD_RE.search(seg) for ln, seg in segs):
+            lines_in = {ln for ln, _ in wsegs if ln}
+            hit = {ln for ln, seg in wsegs if ln and WITHHELD_RE.search(seg)}
+            if any(ln is None and WITHHELD_RE.search(seg) for ln, seg in wsegs):
                 hit |= {default} if default else lines_in
             for ln in sorted(hit):
                 claims.append({"kind": "withheld", "line": ln, "page": rel, "text": s[:240]})
@@ -335,7 +361,8 @@ def load_site(root: Path, node: str = "node", renderer: Path = RENDERER) -> dict
     claims, linked, rows, errors, unevaluable = [], [], [], [], []
     for r in rendered:
         rel = r["page"]
-        claims += claims_from_text(rel, meta_text(pages[rel]) + "\n" + r.get("text_all", r.get("text", "")))
+        claims += claims_from_text(rel, meta_text(pages[rel]) + "\n" + r.get("text_all", r.get("text", "")),
+                                   rule_titles(rel, pages[rel]))
         if is_catalog_page(rel, pages[rel]):
             unevaluable += [f"{rel}: {why}" for why in r.get("unevaluable") or []]
         errors += [f"{rel}: {e}" for e in r.get("errors") or []]
