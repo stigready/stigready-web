@@ -33,6 +33,9 @@ require 'yaml'
 #                      wrongly signed or edited snapshot, or a refused or expired snapshot key, is exit 2; a drift run
 #                      without its sources file is exit 2; .gitignore entries match symlinks
 #   web-copy-truth-08  review of c773a3a: config/trust-root.sha256 names every change to what judges pull requests
+#   web-copy-truth-09  0114 amendment 2026-12-03: an available -> coming-soon row passes only with a Marketplace read
+#                      under 26 h old that shows it non-Public (signed snapshot or a passed main Cairn run); else
+#                      the owner signature
 #
 
 ROOT_CT  = File.expand_path(File.join(File.dirname(__FILE__), '..', '..', '..', '..'))
@@ -843,6 +846,177 @@ control 'web-copy-truth-08' do
       jobs.each do |j|
         s = (j.dig('run', 'exec', 'steps') || []).map { |x| x['run'].to_s }.join("\n")
         expect(s).to include('echo "renderer: $("$node" --version) at $node"'), j['name']
+      end
+    end
+  end
+end
+
+# ------------------------------------------------------------------------------- downgrade evidence (0114 amendment)
+
+# A row moved off sale with evidence: the snapshot no longer lists it as Public and counts it as non-Public.
+CT_DG_HEAD = lambda do |name, &edit|
+  dir = File.join(CT_TMP, "dg-#{name}")
+  FileUtils.mkdir_p(dir)
+  cat = JSON.parse(File.read(File.join(FIX_CT, 'sites', 'main-e911b14', 'catalog.json')))
+  edit.call(cat)
+  File.write(File.join(dir, 'catalog.json'), JSON.generate(cat))
+  dir
+end
+CT_DG_KEYS = [%w[stigready base alma-10 x86_64], %w[stigapplied cis-l1 alma-10 arm64]].freeze
+CT_DG_MATCH = ->(p, k) { [p['line'], p['profile'], p['os_key'], p['arch']] == k }
+CT_DG_OFF = lambda do |cat|
+  cat['products'].each do |p|
+    next unless CT_DG_KEYS.any? { |k| CT_DG_MATCH.call(p, k) }
+
+    p['availability'] = 'coming-soon'
+    p['marketplace_url'] = nil
+  end
+end
+CT_DG_BASE = File.join(FIX_CT, 'sites', 'main-e911b14')
+CT_DG = lambda do |head, *src, now: NOW_CT, env: {}|
+  CT_RUN.call('--mode', 'downgrade', '--base-site', CT_DG_BASE, '--site', head, *src, '--now', now, env: env)
+end
+CT_DG_SIGNED = lambda do |snap|
+  ['--snapshot', snap, '--snapshot-signers', CT_SNAP_SIGNERS]
+end
+
+control 'web-copy-truth-09' do
+  impact 1.0
+  title '0114 amendment 2026-12-03: an available -> coming-soon row needs a fresh read showing it non-Public'
+  desc 'A row moved off sale passes only when a Marketplace read under 26 h old shows that product non-Public. A row ' \
+       'still Public, a removed row, a stale, missing, unsigned or unidentified snapshot, and a Cairn run that is not ' \
+       'a passed main run of marketplace-live-snapshot never pass.'
+
+  off = CT_DG_HEAD.call('off', &CT_DG_OFF)
+  gone = CT_DG_HEAD.call('gone') { |c| c['products'].reject! { |p| CT_DG_MATCH.call(p, CT_DG_KEYS[0]) } }
+  same = CT_DG_HEAD.call('same') { |_c| nil }
+  restricted = CT_SNAP_WITH.call('dg-restricted.json') do |s|
+    s['products'].reject! { |p| CT_DG_KEYS.any? { |k| CT_DG_MATCH.call(p, k) } }
+    s['not_public'] = { 'Restricted' => 2 }
+  end
+  undercount = CT_SNAP_WITH.call('dg-undercount.json') do |s|
+    s['products'].reject! { |p| CT_DG_KEYS.any? { |k| CT_DG_MATCH.call(p, k) } }
+    s['not_public'] = { 'Restricted' => 1 }
+  end
+  unid = CT_SNAP_WITH.call('dg-unid.json') do |s|
+    s['products'].reject! { |p| CT_DG_KEYS.any? { |k| CT_DG_MATCH.call(p, k) } }
+    s['not_public'] = { 'Restricted' => 2 }
+    s['unidentified'] = 1
+  end
+  unsigned = File.join(CT_TMP, 'dg-unsigned.json')
+  FileUtils.cp(restricted, unsigned)
+
+  CT_DG.call(off, *CT_DG_SIGNED.call(restricted)).then do |out, rc|
+    describe 'two rows moved to coming-soon, both non-Public in a fresh signed snapshot' do
+      it('pass, each named EVIDENCED') do
+        expect(rc).to eq(0), out
+        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64: available -> 'coming-soon'})
+        expect(out).to match(%r{^- EVIDENCED stigapplied/cis-l1/alma-10/arm64: available -> 'coming-soon'})
+      end
+    end
+  end
+  CT_DG.call(same, *CT_DG_SIGNED.call(SNAP_SIGNED)).then do |out, rc|
+    describe 'no row moved off sale' do
+      it('passes with no finding') do
+        expect(rc).to eq(0), out
+        expect(out).to match(/\*\*0 finding\(s\)\*\*/)
+      end
+    end
+  end
+  CT_DG.call(off, *CT_DG_SIGNED.call(SNAP_SIGNED)).then do |out, rc|
+    describe 'rows moved to coming-soon while the snapshot still shows them Public' do
+      it('fails STILL-PUBLIC: it needs the owner signature') do
+        expect(rc).to eq(1), out
+        expect(out).to match(%r{^- STILL-PUBLIC stigready/base/alma-10/x86_64: .*needs the L2 owner signature})
+      end
+    end
+  end
+  CT_DG.call(gone, *CT_DG_SIGNED.call(restricted)).then do |out, rc|
+    describe 'an available row removed from catalog.json, even when it is non-Public' do
+      it('fails REMOVED: the amendment covers only a move to not available') do
+        expect(rc).to eq(1), out
+        expect(out).to match(%r{^- REMOVED stigready/base/alma-10/x86_64})
+      end
+    end
+  end
+  [['stale (30 h)', CT_DG_SIGNED.call(restricted), '2026-10-27T16:10:00Z', /h old \(limit 26 h\)/],
+   ['missing', CT_DG_SIGNED.call(File.join(CT_TMP, 'dg-nope.json')), NOW_CT, /unreadable/],
+   ['unsigned', CT_DG_SIGNED.call(unsigned), NOW_CT, /no signature/],
+   ['unidentified', CT_DG_SIGNED.call(unid), NOW_CT, /could not identify/],
+   ['undercounting', CT_DG_SIGNED.call(undercount), NOW_CT, /counts 1 non-Public listing/],
+   ['absent (no source)', [], NOW_CT, /exactly one of --snapshot and --cairn-run/]].each do |what, src, now, why|
+    CT_DG.call(off, *src, now: now).then do |out, rc|
+      describe "a #{what} snapshot" do
+        it('is exit 2, never a pass') do
+          expect(rc).to eq(2), out
+          expect(out).to match(why)
+        end
+      end
+    end
+  end
+
+  # --cairn-run: a stub Cairn serves a run record, its artifact list and the file.
+  run_id = '20261203T120000Z-abcdef'
+  raw = File.read(restricted)
+  stub = lambda do |record: {}, sha: nil|
+    rec = { 'id' => run_id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual',
+            'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(record)
+    arts = [{ 'instance' => 'marketplace-live-snapshot',
+              'files' => [{ 'path' => 'deliveries/marketplace-live/marketplace-live.json', 'size' => raw.bytesize,
+                            'sha256' => sha || OpenSSL::Digest::SHA256.hexdigest(raw) }] }]
+    routes = { "/api/projects/stigready/runs/#{run_id}" => JSON.generate(rec),
+               "/api/projects/stigready/runs/#{run_id}/artifacts" => JSON.generate(arts),
+               "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/deliveries/marketplace-live/marketplace-live.json" => raw }
+    srv = File.join(CT_TMP, 'cairn-stub.py')
+    File.write(srv, <<~PY)
+      import http.server, json, sys
+      R = json.load(open(sys.argv[1]))
+      class H(http.server.BaseHTTPRequestHandler):
+          def do_GET(self):
+              ok = self.headers.get("Authorization") == "Bearer t0k" and self.path in R
+              body = R[self.path].encode() if ok else b"no"
+              self.send_response(200 if ok else 404); self.end_headers(); self.wfile.write(body)
+          def log_message(self, *a): pass
+      s = http.server.HTTPServer(("127.0.0.1", 0), H); print(s.server_port, flush=True); s.serve_forever()
+    PY
+    rfile = File.join(CT_TMP, 'cairn-routes.json')
+    File.write(rfile, JSON.generate(routes))
+    io = IO.popen(['python3', '-I', srv, rfile])
+    port = io.gets.to_i
+    begin
+      CT_DG.call(off, '--cairn-run', run_id, env: { 'CAIRN_URL' => "http://127.0.0.1:#{port}", 'CAIRN_TOKEN' => 't0k' })
+    ensure
+      Process.kill('TERM', io.pid)
+      io.close
+    end
+  end
+  stub.call.then do |out, rc|
+    describe 'a passed main run of marketplace-live-snapshot read through Cairn' do
+      it('passes, naming the run') do
+        expect(rc).to eq(0), out
+        expect(out).to match(/from Cairn run #{run_id}/)
+        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
+      end
+    end
+  end
+  [['a pull request run', { 'pr' => 12, 'trigger' => 'pull_request' }, nil],
+   ['a run of another branch', { 'ref' => 'fix/x' }, nil],
+   ['a failed snapshot job', { 'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'failed' }] }, nil],
+   ['an artifact whose bytes differ from its listed sha256', {}, '0' * 64]].each do |what, rec, sha|
+    stub.call(record: rec, sha: sha).then do |out, rc|
+      describe "a Cairn source that is #{what}" do
+        it('is exit 2, never a pass') do
+          expect(rc).to eq(2), out
+          expect(out).to match(/production state unknown/)
+        end
+      end
+    end
+  end
+  CT_DG.call(off, '--cairn-run', run_id, env: { 'CAIRN_TOKEN' => '' }).then do |out, rc|
+    describe 'a Cairn source with no token' do
+      it('is exit 2') do
+        expect(rc).to eq(2), out
+        expect(out).to match(/needs CAIRN_TOKEN/)
       end
     end
   end

@@ -13,6 +13,11 @@ Modes:
   --mode trust-root
                   config/trust-root-paths (what judges pull requests) against config/trust-root.sha256: names every
                   entry that differs (--write regenerates the manifest). L2, the removal gate, is a separate PR.
+  --mode downgrade
+                  (0114 amendment 2026-12-03) --base-site's catalog.json against --site's: every row that moves from
+                  available to not available must be non-Public in a Marketplace read under 26 h old (--snapshot,
+                  signed, or --cairn-run, a passed main run of stigready's marketplace-live-snapshot read through
+                  Cairn). A row removed, or one still Public, is a finding: it needs the L2 owner signature.
   --mode drift    (L3) Fetches the live site (--site-url, every page of its sitemap, the scripts and stylesheets they
                   load, and /catalog.json), the public role
                   READMEs and the stigvalidated pages (config/copy-truth-sources.yml), checks them against the
@@ -406,6 +411,12 @@ def load_snapshot(path: Path, now: dt.datetime, max_age_hours: float, sig: Path 
     except OSError as exc:
         raise CannotCheck(f"snapshot {path}: unreadable ({type(exc).__name__}): production state unknown") from exc
     verify_snapshot(raw, path, sig or path.with_name(path.name + ".sig"), signers or DEFAULT_SNAPSHOT_SIGNERS)
+    return parse_snapshot(raw, str(path), now, max_age_hours)
+
+
+def parse_snapshot(raw: bytes, path: str, now: dt.datetime, max_age_hours: float) -> dict:
+    """The checks on an authenticated snapshot's content: schema, age, at least one Public listing. Callers
+    authenticate the bytes first (load_snapshot: the SSH signature; cairn_snapshot: Cairn's run store)."""
     try:
         snap = json.loads(raw.decode("utf-8"))
     except ValueError as exc:
@@ -896,12 +907,126 @@ def _report(title: str, fails: list[str], warns: list[str], extra: list[str]) ->
     return "\n".join(out) + "\n"
 
 
+# ------------------------------------------------------------------------------------------- downgrade evidence (0114)
+
+# Decision 0114, amendment 2026-12-03 (owner): a catalog row that moves from available to coming-soon (or any other
+# not-available state) is not removal-class when the latest Marketplace read is under 26 h old and shows that product
+# non-Public. Every other count-lowering change still needs the L2 owner signature. This mode judges catalog.json rows
+# only; what the pages render is judged by copy-truth (L1) and, once built, copy-removal-gate (L2).
+SNAPSHOT_JOB = "marketplace-live-snapshot"
+SNAPSHOT_PROJECT = "stigready"
+SNAPSHOT_FILE = "marketplace-live.json"
+
+
+def load_catalog(root: Path) -> dict[tuple, dict]:
+    f = root / "catalog.json"
+    try:
+        if f.is_symlink():
+            raise CannotCheck(f"{f}: a symlink: refused")
+        doc = json.loads(f.read_text(encoding="utf-8"))
+        rows = doc["products"]
+        out: dict[tuple, dict] = {}
+        for p in rows:
+            k = ident(p)
+            if k in out:
+                raise CannotCheck(f"{f}: two rows for {ident_str(k)}")
+            out[k] = p
+        return out
+    except CannotCheck:
+        raise
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise CannotCheck(f"{f}: unreadable catalog ({type(exc).__name__})") from exc
+
+
+def check_downgrades(base: dict[tuple, dict], head: dict[tuple, dict], snap: dict) -> tuple[list[str], list[str]]:
+    """(fails, evidenced). A fail is a count-lowering change that this rule does not cover: it needs the L2 owner
+    signature. Evidenced lines are the downgrades the snapshot proves, for the report."""
+    if snap.get("unidentified"):
+        raise CannotCheck(f"snapshot generated {snap.get('generated')} has {snap['unidentified']} listing(s) it could "
+                          "not identify: a downgraded product may be one of them, production state unknown")
+    public = {ident(p) for p in snap["products"] if isinstance(p, dict) and p.get("visibility") == "Public"}
+    fails, evidenced = [], []
+    for k, b in sorted(base.items(), key=lambda kv: ident_str(kv[0])):
+        if b.get("availability") != "available":
+            continue
+        h = head.get(k)
+        if h is None:
+            fails.append(f"REMOVED {ident_str(k)}: an available row is gone from catalog.json (needs the L2 owner "
+                         "signature)")
+        elif h.get("availability") == "available":
+            continue
+        elif k in public:
+            fails.append(f"STILL-PUBLIC {ident_str(k)}: available -> {h.get('availability')!r}, but the snapshot of "
+                         f"{snap['generated']} shows it Public (needs the L2 owner signature)")
+        else:
+            evidenced.append(f"{ident_str(k)}: available -> {h.get('availability')!r}; not Public in the snapshot of "
+                             f"{snap['generated']}")
+    not_public = sum(v for v in (snap.get("not_public") or {}).values() if isinstance(v, int))
+    if evidenced and not_public < len(evidenced):
+        raise CannotCheck(f"snapshot generated {snap['generated']} counts {not_public} non-Public listing(s) but "
+                          f"{len(evidenced)} row(s) move off sale as non-Public: production state unknown")
+    return fails, evidenced
+
+
+def _cairn_get(base_url: str, path: str, token: str) -> bytes:
+    req = urllib.request.Request(base_url.rstrip("/") + path,
+                                 headers={"User-Agent": "stigready-copy-truth/1", "Authorization": f"Bearer {token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise CannotCheck(f"Cairn {path}: {type(exc).__name__}: production state unknown") from exc
+
+
+def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str) -> tuple[dict, str]:
+    """The snapshot as Cairn's run store holds it: the marketplace-live.json artifact of a PASSED branch run of
+    stigready's marketplace-live-snapshot on main. Cairn authenticates the read (CAIRN_TOKEN), and only a branch run
+    of that job, which holds marketplace-ro, writes the artifact. Pull request runs have no token, so this path
+    is for reviewers; the pipeline jobs read the signed file (load_snapshot)."""
+    if not token:
+        raise CannotCheck("--cairn-run needs CAIRN_TOKEN: production state unknown")
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}", run):
+        raise CannotCheck(f"--cairn-run {run!r} is not a Cairn run id")
+    q = urllib.parse.quote
+    try:
+        rec = json.loads(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}", token))
+        jobs = {j.get("name"): j.get("status") for j in rec.get("jobs") or []}
+        ok = (rec.get("project") == SNAPSHOT_PROJECT and rec.get("ref") == "main" and not rec.get("pr")
+              and rec.get("trigger") != "pull_request" and jobs.get(SNAPSHOT_JOB) == "passed")
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise CannotCheck(f"Cairn run {run}: unreadable record ({type(exc).__name__})") from exc
+    if not ok:
+        raise CannotCheck(f"Cairn run {run} is not a passed main-branch run of {SNAPSHOT_PROJECT}/{SNAPSHOT_JOB} "
+                          f"(ref {rec.get('ref')!r}, trigger {rec.get('trigger')!r}, pr {rec.get('pr')!r}, "
+                          f"{SNAPSHOT_JOB} {jobs.get(SNAPSHOT_JOB)!r}): production state unknown")
+    try:
+        arts = json.loads(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts", token))
+        # [{instance, files: [{path, size, sha256}]}] (cairn internal/archive ArtifactIndex)
+        hits = [dict(f, instance=i.get("instance")) for i in arts for f in i.get("files") or []
+                if str(f.get("path", "")).rsplit("/", 1)[-1] == SNAPSHOT_FILE]
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise CannotCheck(f"Cairn run {run}: unreadable artifact list ({type(exc).__name__})") from exc
+    if len(hits) != 1 or not re.fullmatch(r"[0-9a-f]{64}", str(hits[0].get("sha256", ""))):
+        raise CannotCheck(f"Cairn run {run}: {len(hits)} {SNAPSHOT_FILE} artifact(s) with a sha256, want exactly 1: "
+                          "production state unknown")
+    a = hits[0]
+    raw = _cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts/"
+                               f"{q(str(a['instance']))}/{q(a['path'])}", token)
+    if not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), a["sha256"]):
+        raise CannotCheck(f"Cairn run {run}: {a['path']} does not match the sha256 Cairn lists: production state unknown")
+    return parse_snapshot(raw, f"Cairn run {run} {a['path']}", now, max_age_hours), f"Cairn run {run} ({a['path']})"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--mode", choices=["pr", "drift", "trust-root"], required=True)
+    ap.add_argument("--mode", choices=["pr", "drift", "trust-root", "downgrade"], required=True)
     ap.add_argument("--site", type=Path, default=Path("."), help="pr: the site checkout to check (the PR head)")
     ap.add_argument("--repo", type=Path, default=Path("."), help="trust-root: the tree to check")
-    ap.add_argument("--snapshot", type=Path, help="pr/drift: marketplace-live.json")
+    ap.add_argument("--snapshot", type=Path, help="pr/drift/downgrade: marketplace-live.json (signed)")
+    ap.add_argument("--base-site", type=Path, help="downgrade: the base checkout (its catalog.json)")
+    ap.add_argument("--cairn-run", help="downgrade: read the snapshot from this passed main run of stigready's "
+                                        "marketplace-live-snapshot through Cairn (CAIRN_URL, CAIRN_TOKEN) instead of "
+                                        "--snapshot")
     ap.add_argument("--snapshot-sig", type=Path, help="pr/drift: its signature (default: <snapshot>.sig)")
     ap.add_argument("--snapshot-signers", type=Path, default=DEFAULT_SNAPSHOT_SIGNERS,
                     help=f"pr/drift: the snapshot keys (default: {SNAPSHOT_SIGNERS_PATH} of this checker's tree)")
@@ -946,6 +1071,25 @@ def main(argv=None) -> int:
                          [f"Compared against {where}. Each line is a change to what judges pull requests; "
                           "review/security reviews it." if diff else f"The trust root matches {where}."]))
             return 1 if diff else 0
+
+        if a.mode == "downgrade":
+            if not a.base_site:
+                raise CannotCheck("--base-site is required")
+            if bool(a.snapshot) == bool(a.cairn_run):
+                raise CannotCheck("give exactly one of --snapshot and --cairn-run: production state unknown")
+            if a.cairn_run:
+                snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours,
+                                           os.environ.get("CAIRN_URL") or "http://cairn.service.consul:8091",
+                                           os.environ.get("CAIRN_TOKEN", ""))
+            else:
+                snap = load_snapshot(a.snapshot, now, a.max_age_hours, a.snapshot_sig, a.snapshot_signers)
+                src = f"{a.snapshot} (signed)"
+            fails, ok = check_downgrades(load_catalog(a.base_site), load_catalog(a.site), snap)
+            emit(_report("downgrade evidence (decision 0114 amendment 2026-12-03)", fails, [],
+                         [f"Snapshot generated {snap['generated']}, from {src}. A finding needs the L2 owner "
+                          "signature; an evidenced row does not."]
+                         + ([""] + [f"- EVIDENCED {e}" for e in ok] if ok else [])))
+            return 1 if fails else 0
 
         if a.mode == "pr":
             if not a.snapshot:
