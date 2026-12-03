@@ -925,6 +925,10 @@ SNAPSHOT_JOB = "marketplace-live-snapshot"
 SNAPSHOT_PROJECT = "stigready"
 SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
+# --cairn-run only (reviews of stigready-web#119, round 2): the snapshot schedule reads every 6 h, so a passed read more
+# than 7 h old (the cadence plus a margin) means either the schedule stopped or the run list was answered by someone
+# else offering an older signed read (the channel rollback). Either way it is not "the newest read": exit 2.
+CAIRN_RUN_MAX_AGE_HOURS = 7.0
 FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
 DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
 # stigready#6220: the Cairn artifact's BYTES are trusted only by their signature, never by the channel (plain http, DNS,
@@ -933,8 +937,8 @@ DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
 # --snapshot does, and binds the read to the run: the signed file must name the selected run (`run.id`), and its signed
 # `generated` must not precede the time in that signed run id. With no key listed it is refused before any request.
 # RESIDUAL (reviews of stigready-web#119, deferred there): "is this the NEWEST passed read" still comes from Cairn's run
-# list over the channel. Someone who can answer for cairn.service.consul can offer an older genuinely signed read of
-# the last 26 h (--max-age-hours) as the newest. Run this from base/main (its signers file is the trust root).
+# list over the channel. Someone who can answer for cairn.service.consul can offer an older genuinely signed read as the
+# newest; CAIRN_RUN_MAX_AGE_HOURS bounds that to the last 7 h (one schedule interval plus a margin). Run this from base/main (its signers file is the trust root).
 SNAPSHOT_SIG_FILE = SNAPSHOT_FILE + ".sig"
 # glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
 # try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
@@ -1135,13 +1139,13 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
                           "production state unknown")
     # The run's start is read from the SIGNED run id (Cairn's id is its creation time, to the second), not from the
     # record the channel serves; the record's `created` must agree with it, or the record is not this run's.
-    started = dt.datetime.strptime(run[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
     try:
+        started = dt.datetime.strptime(run[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
         created = _utc_instant(rec["created"])
         gen = _utc_instant(snap["generated"])
     except (KeyError, ValueError) as exc:
-        raise CannotCheck(f"{label}: run created {rec.get('created')!r} or generated {snap.get('generated')!r} is not "
-                          f"a UTC time ({type(exc).__name__}): production state unknown") from exc
+        raise CannotCheck(f"{label}: run id {run}, run created {rec.get('created')!r} or generated "
+                          f"{snap.get('generated')!r} is not a UTC time ({type(exc).__name__}): production state unknown") from exc
     if not dt.timedelta(0) <= created - started < dt.timedelta(seconds=2):
         raise CannotCheck(f"{label}: run record created {rec['created']} does not match its run id {run}: "
                           "production state unknown")
@@ -1258,6 +1262,7 @@ def main(argv=None) -> int:
                         raise CannotCheck(f"CAIRN_URL {url!r} is not the fleet's Cairn ({DEFAULT_CAIRN_URL}): a fixture,"
                                           f" refused without {FIXTURE_ENV}=1: production state unknown")
                     fixtures.append(f"Cairn at {url}")
+                a.max_age_hours = min(a.max_age_hours, CAIRN_RUN_MAX_AGE_HOURS)
                 snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""),
                                            signers)
                 inputs += [f"Cairn run {a.cairn_run}", f"signers {signers} sha256 {_sha256_file(signers)}"]

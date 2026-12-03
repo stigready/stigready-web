@@ -1149,6 +1149,20 @@ control 'web-copy-truth-09' do
       end
     end
   end
+  # The --cairn-run age bound: 7 h (the 6-hourly schedule plus a margin), below the --snapshot route's 26 h.
+  stub.call(now: '2026-10-26T17:30:00Z').then do |out, rc|
+    describe 'a Cairn source whose signed read is 7.4 h old (inside 26 h, past the 7 h --cairn-run bound)' do
+      it('is exit 2: not the newest read (a stopped schedule, or an older read offered as newest)') do
+        expect(rc).to eq(2), out
+        expect(out).to match(/is 7\.4 h old \(limit 7 h\)/)
+      end
+    end
+  end
+  stub.call(now: '2026-10-26T16:30:00Z').then do |out, rc|
+    describe 'a Cairn source whose signed read is 6.4 h old' do
+      it('still passes: inside the 7 h bound') { signed_ok.call(out, rc) }
+    end
+  end
   stub.call(signers: nil).then do |out, rc|
     seen = File.read(clog)
     describe "a Cairn source checked against this repo's config/snapshot-signers while it lists no key" do
