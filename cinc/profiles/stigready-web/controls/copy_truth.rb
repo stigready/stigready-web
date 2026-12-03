@@ -873,9 +873,10 @@ CT_DG_OFF = lambda do |cat|
   end
 end
 CT_DG_BASE = File.join(FIX_CT, 'sites', 'main-e911b14')
-CT_DG_CLOCK = { 'COPY_TRUTH_FIXTURE_CLOCK' => '1' }.freeze
+CT_DG_CLOCK = { 'COPY_TRUTH_FIXTURES' => '1' }.freeze
 CT_DG = lambda do |head, *src, now: NOW_CT, env: {}, extra: []|
-  CT_RUN.call('--mode', 'downgrade', '--base-site', CT_DG_BASE, '--site', head, *src, '--now', now, *extra,
+  clock = now ? ['--now', now] : []
+  CT_RUN.call('--mode', 'downgrade', '--base-site', CT_DG_BASE, '--site', head, *src, *clock, *extra,
               env: CT_DG_CLOCK.merge(env))
 end
 CT_DG_SIGNED = lambda do |snap|
@@ -936,6 +937,8 @@ control 'web-copy-truth-09' do
         expect(out).to match(%r{^- EVIDENCED stigapplied/cis-l1/alma-10/arm64: available -> 'coming-soon'})
         expect(out).to match(/Checked \S+ \(fixture clock\): age [0-9.]+ h, limit 26 h\./)
         expect(out).to match(/is not checked here and still needs the signature/)
+        expect(out).to match(/^Inputs: snapshot \S+ sha256 [0-9a-f]{64}; signers \S+ sha256 [0-9a-f]{64}; base catalog /)
+        expect(out).to match(/^FIXTURE INPUTS \(not evidence for a real PR\): clock --now \S+; snapshot signers /)
       end
     end
   end
@@ -987,8 +990,14 @@ control 'web-copy-truth-09' do
   end
 
   # The amendment's 26 h and the real clock cannot be loosened from the command line; the arguments are required.
-  [['--max-age-hours above 26', { extra: ['--max-age-hours', '500'] }, /above the amendment's 26 h/],
-   ['--now without the fixture clock env', { env: { 'COPY_TRUTH_FIXTURE_CLOCK' => '' } }, /--now is a fixture clock/]
+  [['--max-age-hours above 26', { extra: ['--max-age-hours', '500'] }, /not a number in \(0, 26\]/],
+   ['--max-age-hours nan', { extra: ['--max-age-hours', 'nan'] }, /not a number in \(0, 26\]/],
+   ['--max-age-hours inf', { extra: ['--max-age-hours', 'inf'] }, /not a number in \(0, 26\]/],
+   ['--max-age-hours 0', { extra: ['--max-age-hours', '0'] }, /not a number in \(0, 26\]/],
+   ['--max-age-hours -5', { extra: ['--max-age-hours=-5'] }, /not a number in \(0, 26\]/],
+   ['--now without the fixtures env', { env: { 'COPY_TRUTH_FIXTURES' => '' } }, /--now is a fixture clock/],
+   ['caller-chosen --snapshot-signers without the fixtures env',
+    { now: nil, env: { 'COPY_TRUTH_FIXTURES' => '' } }, /is not this checker's config\/snapshot-signers/]
   ].each do |what, kw, why|
     CT_DG.call(off, *CT_DG_SIGNED.call(restricted), **kw).then do |out, rc|
       describe "a downgrade run with #{what}" do
@@ -1029,11 +1038,11 @@ control 'web-copy-truth-09' do
       'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(over)
   end
   other_rec = ->(id) { { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'commit', 'jobs' => [] } }
-  stub = lambda do |record: {}, sha: nil, arts: nil, list: nil, run: run_id|
+  stub = lambda do |record: {}, sha: nil, arts: nil, list: nil, run: run_id, redirect_list: false, env: {}, now: NOW_CT|
     rec = snap_rec.call(run_id, record)
     arts ||= [{ 'instance' => 'marketplace-live-snapshot', 'files' => [file.merge(sha ? { 'sha256' => sha } : {})] }]
     list ||= [other_rec.call('20261203T130000Z-000001'), rec, other_rec.call('20261203T110000Z-000002')]
-    routes = { '/api/projects/stigready/runs' => JSON.generate(list),
+    routes = { '/api/projects/stigready/runs' => redirect_list ? 'REDIRECT http://127.0.0.1:9/steal' : JSON.generate(list),
                "/api/projects/stigready/runs/#{run_id}" => JSON.generate(rec),
                "/api/projects/stigready/runs/#{run_id}/artifacts" => JSON.generate(arts),
                "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/deliveries/marketplace-live/marketplace-live.json" => raw }
@@ -1044,6 +1053,8 @@ control 'web-copy-truth-09' do
       class H(http.server.BaseHTTPRequestHandler):
           def do_GET(self):
               ok = self.headers.get("Authorization") == "Bearer t0k" and self.path in R
+              if ok and R[self.path].startswith("REDIRECT "):
+                  self.send_response(302); self.send_header("Location", R[self.path][9:]); self.end_headers(); return
               body = R[self.path].encode() if ok else b"no"
               self.send_response(200 if ok else 404); self.end_headers(); self.wfile.write(body)
           def log_message(self, *a): pass
@@ -1054,7 +1065,8 @@ control 'web-copy-truth-09' do
     io = IO.popen(['python3', '-I', srv, rfile])
     port = io.gets.to_i
     begin
-      CT_DG.call(off, '--cairn-run', run, env: { 'CAIRN_URL' => "http://127.0.0.1:#{port}", 'CAIRN_TOKEN' => 't0k' })
+      CT_DG.call(off, '--cairn-run', run, now: now,
+                 env: { 'CAIRN_URL' => "http://127.0.0.1:#{port}", 'CAIRN_TOKEN' => 't0k' }.merge(env))
     ensure
       Process.kill('TERM', io.pid)
       io.close
@@ -1062,9 +1074,11 @@ control 'web-copy-truth-09' do
   end
   stub.call.then do |out, rc|
     describe 'a passed main run of marketplace-live-snapshot read through Cairn' do
-      it('passes, naming the run') do
+      it('passes, naming the run, the Cairn URL and the fixture Cairn') do
         expect(rc).to eq(0), out
         expect(out).to match(/from Cairn run #{run_id}/)
+        expect(out).to match(%r{^Inputs: Cairn URL http://127\.0\.0\.1:\d+; base catalog })
+        expect(out).to match(%r{FIXTURE INPUTS .*Cairn at http://127\.0\.0\.1:\d+})
         expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
       end
     end
@@ -1091,7 +1105,11 @@ control 'web-copy-truth-09' do
     /older than Cairn's run list/],
    ['an empty run list', { list: [] }, /empty or not run ids/],
    ['a malformed run id', { run: '../../etc' }, /is not a Cairn run id/],
-   ['an unknown run (404)', { run: '20261203T120000Z-000000' }, /HTTPError: production state unknown/]
+   ['an unknown run (404)', { run: '20261203T120000Z-000000' }, /HTTPError: production state unknown/],
+   ['a redirect (302) of the run list, which would re-send the token', { redirect_list: true },
+    %r{Cairn /api/projects/stigready/runs: HTTPError: production state unknown}],
+   ['a caller-chosen CAIRN_URL without the fixtures env', { now: nil, env: { 'COPY_TRUTH_FIXTURES' => '' } },
+    /is not the fleet's Cairn/]
   ].each do |what, kw, why|
     stub.call(**kw).then do |out, rc|
       describe "a Cairn source that is #{what}" do

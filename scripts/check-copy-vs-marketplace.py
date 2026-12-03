@@ -18,8 +18,11 @@ Modes:
                   available to not available must be non-Public in a Marketplace read under 26 h old (--snapshot,
                   signed, or --cairn-run, the NEWEST passed main run of stigready's marketplace-live-snapshot read
                   through Cairn). A row removed, or one still Public, is a finding: it needs the L2 owner signature.
-                  The 26 h limit is fixed in this mode (no --max-age-hours above 26; --now only with
-                  COPY_TRUTH_FIXTURE_CLOCK=1). It judges available -> not-available catalog.json rows only.
+                  No trust input can be loosened or replaced from the command line or environment in this mode:
+                  --max-age-hours must be finite and in (0, 26]; --now, a --snapshot-signers other than
+                  config/snapshot-signers, and a CAIRN_URL other than the fleet's are fixtures, refused unless
+                  COPY_TRUTH_FIXTURES=1, and the report names every input it used (paths, sha256s, URL, fixtures).
+                  It judges available -> not-available catalog.json rows only.
   --mode drift    (L3) Fetches the live site (--site-url, every page of its sitemap, the scripts and stylesheets they
                   load, and /catalog.json), the public role
                   READMEs and the stigvalidated pages (config/copy-truth-sources.yml), checks them against the
@@ -51,6 +54,7 @@ import hmac
 import html
 import html.parser
 import json
+import math
 import os
 import re
 import subprocess
@@ -919,7 +923,8 @@ SNAPSHOT_JOB = "marketplace-live-snapshot"
 SNAPSHOT_PROJECT = "stigready"
 SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
-FIXTURE_CLOCK_ENV = "COPY_TRUTH_FIXTURE_CLOCK"
+FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
+DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
 
 
 def load_catalog(root: Path) -> dict[tuple, dict]:
@@ -991,6 +996,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 _CAIRN_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _sha256_file(f: Path) -> str:
+    try:
+        return hashlib.sha256(f.read_bytes()).hexdigest()
+    except OSError as exc:
+        raise CannotCheck(f"{f}: unreadable ({type(exc).__name__})") from exc
 
 
 def _cairn_get(base_url: str, path: str, token: str) -> bytes:
@@ -1089,7 +1101,7 @@ def main(argv=None) -> int:
                     help=f"pr/drift/downgrade: the snapshot keys (default: {SNAPSHOT_SIGNERS_PATH} of this checker's tree)")
     ap.add_argument("--max-age-hours", type=float, default=26.0, help="downgrade: at most 26")
     ap.add_argument("--now", help=f"ISO time to judge snapshot age by (fixtures; downgrade: only with "
-                                  f"{FIXTURE_CLOCK_ENV}=1)")
+                                  f"{FIXTURE_ENV}=1)")
     ap.add_argument("--node", default=os.environ.get("COPY_TRUTH_NODE") or "node", help="the Node binary")
     ap.add_argument("--renderer", type=Path, default=RENDERER)
     ap.add_argument("--site-url", default="https://stigready.com")
@@ -1133,25 +1145,52 @@ def main(argv=None) -> int:
             return 1 if diff else 0
 
         if a.mode == "downgrade":
+            # Every input that decides the verdict is either fixed here or named in the report, so a quoted exit 0
+            # shows what it rests on (image-security rounds 1 and 2 of stigready-web#118).
+            fixtures_ok = os.environ.get(FIXTURE_ENV) == "1"
+            fixtures = []
             if not a.base_site:
                 raise CannotCheck("--base-site is required")
             if not site_given:
                 raise CannotCheck("--site is required (the PR head checkout)")
-            if a.max_age_hours > DOWNGRADE_MAX_AGE_HOURS:
-                raise CannotCheck(f"--max-age-hours {a.max_age_hours:g} is above the amendment's "
-                                  f"{DOWNGRADE_MAX_AGE_HOURS:g} h: refused")
-            if a.now and os.environ.get(FIXTURE_CLOCK_ENV) != "1":
-                raise CannotCheck(f"--now is a fixture clock: refused in downgrade mode without {FIXTURE_CLOCK_ENV}=1")
+            if not (math.isfinite(a.max_age_hours) and 0 < a.max_age_hours <= DOWNGRADE_MAX_AGE_HOURS):
+                raise CannotCheck(f"--max-age-hours {a.max_age_hours!r} is not a number in (0, "
+                                  f"{DOWNGRADE_MAX_AGE_HOURS:g}] h, the amendment's limit: refused")
+            if a.now:
+                if not fixtures_ok:
+                    raise CannotCheck(f"--now is a fixture clock: refused in downgrade mode without {FIXTURE_ENV}=1")
+                fixtures.append(f"clock --now {a.now}")
             if bool(a.snapshot) == bool(a.cairn_run):
                 raise CannotCheck("give exactly one of --snapshot and --cairn-run: production state unknown")
+            inputs = []
             if a.cairn_run:
-                snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours,
-                                           os.environ.get("CAIRN_URL") or "http://cairn.service.consul:8091",
-                                           os.environ.get("CAIRN_TOKEN", ""))
+                url = os.environ.get("CAIRN_URL") or DEFAULT_CAIRN_URL
+                if url.rstrip("/") != DEFAULT_CAIRN_URL:
+                    if not fixtures_ok:
+                        raise CannotCheck(f"CAIRN_URL {url!r} is not the fleet's Cairn ({DEFAULT_CAIRN_URL}): a fixture,"
+                                          f" refused without {FIXTURE_ENV}=1: production state unknown")
+                    fixtures.append(f"Cairn at {url}")
+                snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""))
+                inputs.append(f"Cairn URL {url}")
             else:
-                snap = load_snapshot(a.snapshot, now, a.max_age_hours, a.snapshot_sig, a.snapshot_signers)
+                signers = a.snapshot_signers
+                try:
+                    same = signers.resolve() == DEFAULT_SNAPSHOT_SIGNERS.resolve()
+                except OSError:
+                    same = False
+                if not same:
+                    if not fixtures_ok:
+                        raise CannotCheck(f"--snapshot-signers {signers} is not this checker's {SNAPSHOT_SIGNERS_PATH}: "
+                                          f"a fixture, refused without {FIXTURE_ENV}=1: production state unknown")
+                    fixtures.append(f"snapshot signers {signers}")
+                snap = load_snapshot(a.snapshot, now, a.max_age_hours, a.snapshot_sig, signers)
                 src = f"{a.snapshot} (signed)"
-            fails, ok = check_downgrades(load_catalog(a.base_site), load_catalog(a.site), snap)
+                inputs += [f"snapshot {a.snapshot} sha256 {_sha256_file(a.snapshot)}",
+                           f"signers {signers} sha256 {_sha256_file(signers)}"]
+            base_cat, head_cat = load_catalog(a.base_site), load_catalog(a.site)
+            inputs += [f"base catalog {a.base_site / 'catalog.json'} sha256 {_sha256_file(a.base_site / 'catalog.json')}",
+                       f"head catalog {a.site / 'catalog.json'} sha256 {_sha256_file(a.site / 'catalog.json')}"]
+            fails, ok = check_downgrades(base_cat, head_cat, snap)
             gen = dt.datetime.fromisoformat(str(snap["generated"]).replace("Z", "+00:00"))
             gen = gen if gen.tzinfo else gen.replace(tzinfo=dt.timezone.utc)
             clock = " (fixture clock)" if a.now else ""
@@ -1159,6 +1198,9 @@ def main(argv=None) -> int:
                          [f"Snapshot generated {snap['generated']}, from {src}. Checked "
                           f"{now.strftime('%Y-%m-%dT%H:%M:%SZ')}{clock}: age {(now - gen).total_seconds() / 3600:.1f} h,"
                           f" limit {a.max_age_hours:g} h.",
+                          "Inputs: " + "; ".join(inputs) + ".",
+                          ("FIXTURE INPUTS (not evidence for a real PR): " + "; ".join(fixtures) + ".") if fixtures
+                          else "Fixture inputs: none.",
                           "This mode judges only catalog.json rows that move from available to not available. A "
                           "finding needs the L2 owner signature; an evidenced row does not. Every other "
                           "count-lowering change (a removed or hidden row on a page, a lost price, region or link, a "
