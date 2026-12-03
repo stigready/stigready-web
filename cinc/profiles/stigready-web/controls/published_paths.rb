@@ -27,7 +27,7 @@ module PublishedPaths
     applied/*.html blog/*.html blog/rss.xml
     applied/evidence/index.html applied/evidence/*/index.html applied/evidence/*/*/index.html applied/evidence/*/*/sbom.cdx.json.gz
     data-practices/*.html privacy/*.html terms/*.html
-    assets/*.png assets/*.svg assets/css/site.css assets/vendor/*
+    assets/*.png assets/*.svg assets/css/site.css assets/fonts/inter-latin-var.woff2 assets/fonts/inter-OFL.txt assets/vendor/*
   ].freeze
 
   # Extensions Jekyll converts instead of copying.
