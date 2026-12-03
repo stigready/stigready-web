@@ -1049,8 +1049,7 @@ control 'web-copy-truth-09' do
            'sha256' => OpenSSL::Digest::SHA256.hexdigest(raw) }
   snap_rec = lambda do |id, over = {}|
     { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual', 'created' => '2026-10-26T10:05:00.063956749Z',
-      'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' },
-                 { 'name' => 'marketplace-live-sign', 'status' => 'passed' }] }.merge(over)
+      'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(over)
   end
   other_rec = ->(id) { { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'commit', 'jobs' => [] } }
   clog = File.join(CT_TMP, 'cairn-stub.log')
@@ -1065,14 +1064,14 @@ control 'web-copy-truth-09' do
                     body: raw, sig: File.read("#{signed_path}.sig"), signers: CT_SNAP_SIGNERS|
     rec = snap_rec.call(run_id, record)
     sig_file = sig ? [{ 'path' => sig_base, 'size' => sig.bytesize, 'sha256' => OpenSSL::Digest::SHA256.hexdigest(sig) }] : []
-    arts ||= [{ 'instance' => 'marketplace-live-sign',
+    arts ||= [{ 'instance' => 'marketplace-live-snapshot',
                 'files' => [file.merge('size' => body.bytesize, 'sha256' => sha || OpenSSL::Digest::SHA256.hexdigest(body))] + sig_file }]
     list ||= [other_rec.call('20261203T130000Z-000001'), rec, other_rec.call('20261203T110000Z-000002')]
     routes = { '/api/projects/stigready/runs' => redirect_list ? 'REDIRECT http://127.0.0.1:9/steal' : JSON.generate(list),
                "/api/projects/stigready/runs/#{run_id}" => JSON.generate(rec),
                "/api/projects/stigready/runs/#{run_id}/artifacts" => JSON.generate(arts),
-               "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-sign/deliveries/marketplace-live/marketplace-live.json" => body }
-    routes["/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-sign/#{sig_base}"] = sig if sig
+               "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/deliveries/marketplace-live/marketplace-live.json" => body }
+    routes["/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/#{sig_base}"] = sig if sig
     srv = File.join(CT_TMP, 'cairn-stub.py')
     File.write(srv, <<~PY)
       import http.server, json, sys
@@ -1136,7 +1135,7 @@ control 'web-copy-truth-09' do
    ['a run record whose created time does not match its run id (a served record)',
     { record: { 'created' => '2026-10-26T09:00:00Z' } }, /does not match its run id/],
    ['a .sig whose bytes differ from its listed sha256',
-    { arts: [{ 'instance' => 'marketplace-live-sign',
+    { arts: [{ 'instance' => 'marketplace-live-snapshot',
                'files' => [file, { 'path' => sig_base, 'size' => 1, 'sha256' => '0' * 64 }] }] }, /\.sig does not match the sha256/],
    ['a run record with no created time', { record: { 'created' => nil } }, /is not a UTC time/],
   ].each do |what, kw, why|
@@ -1197,35 +1196,26 @@ control 'web-copy-truth-09' do
     end
   end
   newer = snap_rec.call('20261203T125000Z-fedcba')
-  two = [{ 'instance' => 'marketplace-live-sign', 'files' => [file, file.merge('path' => 'b/marketplace-live.json')] }]
+  two = [{ 'instance' => 'marketplace-live-snapshot', 'files' => [file, file.merge('path' => 'b/marketplace-live.json')] }]
   [['a pull request run (pr set)', { record: { 'pr' => 12 } }, /not a passed main-branch run/],
    ['a pull request run (trigger only)', { record: { 'trigger' => 'pull_request' } }, /not a passed main-branch run/],
    ['a run of another project', { record: { 'project' => 'cairn' } }, /not a passed main-branch run/],
    ['a run of another branch', { record: { 'ref' => 'fix/x' } }, /not a passed main-branch run/],
    ['a failed snapshot job', { record: { 'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'failed' }] } },
     /not a passed main-branch run/],
-   ['a passed read whose sign job failed (no signed read)',
-    { record: { 'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' },
-                           { 'name' => 'marketplace-live-sign', 'status' => 'failed' }] } },
-    /not a passed main-branch run.*marketplace-live-sign 'failed'/],
-   ['a passed read with no sign job (the layout before stigready#6445 round 3)',
-    { record: { 'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] } },
-    /not a passed main-branch run.*marketplace-live-sign None/],
-   ['the file and .sig only in the snapshot job\'s instance, not the sign job\'s',
-    { arts: [{ 'instance' => 'marketplace-live-snapshot', 'files' => [file] }] }, /0 marketplace-live\.json artifact/],
+   ['a run with no read-and-sign job', { record: { 'jobs' => [{ 'name' => 'other', 'status' => 'passed' }] } },
+    /not a passed main-branch run.*marketplace-live-snapshot None/],
+   ['the file and .sig only in another job\'s instance (the round-6 sign job, a copy)',
+    { arts: [{ 'instance' => 'marketplace-live-sign', 'files' => [file] }] }, /0 marketplace-live\.json artifact/],
    ['an artifact whose bytes differ from its listed sha256', { sha: '0' * 64 }, /does not match the sha256/],
    ['an artifact with a sha256 that is not hex', { sha: 'z' * 64 }, /want exactly 1/],
-   ['a run with no marketplace-live.json artifact', { arts: [{ 'instance' => 'marketplace-live-sign', 'files' => [] }] },
+   ['a run with no marketplace-live.json artifact', { arts: [{ 'instance' => 'marketplace-live-snapshot', 'files' => [] }] },
     /0 marketplace-live\.json artifact/],
    ['a run with two marketplace-live.json artifacts', { arts: two }, /2 marketplace-live\.json artifact/],
    ['an artifact uploaded by another job of the run', { arts: [{ 'instance' => 'other-job', 'files' => [file] }] },
     /0 marketplace-live\.json artifact/],
    ['not the newest read (a newer passed snapshot run exists)',
     { list: [newer, snap_rec.call(run_id), other_rec.call('20261203T110000Z-000002')] }, /is not the newest read/],
-   ['not the newest read (a newer run read the snapshot but its sign job failed)',
-    { list: [snap_rec.call('20261203T125000Z-fedcba', 'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' },
-                                                                  { 'name' => 'marketplace-live-sign', 'status' => 'failed' }]),
-             snap_rec.call(run_id), other_rec.call('20261203T110000Z-000002')] }, /is not the newest read/],
    ['older than the run list (newest cannot be shown)',
     { list: [other_rec.call('20261203T130000Z-000001'), other_rec.call('20261203T125900Z-000003')] },
     /older than Cairn's run list/],

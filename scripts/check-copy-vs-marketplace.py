@@ -922,10 +922,10 @@ def _report(title: str, fails: list[str], warns: list[str], extra: list[str]) ->
 # non-Public. Every other count-lowering change still needs the L2 owner signature. This mode judges catalog.json rows
 # only; what the pages render is judged by copy-truth (L1) and, once built, copy-removal-gate (L2).
 SNAPSHOT_JOB = "marketplace-live-snapshot"
-# stigready#6445: signing is its own job, on its own runner class, logging in to Vault with its Nomad workload identity. Its
-# artifact holds the snapshot it fetched from SNAPSHOT_JOB (the same bytes, at the same path) and the .sig; the signed
-# file still names SNAPSHOT_JOB, the read that produced it.
-SIGN_JOB = "marketplace-live-sign"
+# stigready#6445 round 7: one job reads the snapshot and signs it (its `sign` step, on its own runner class, logging in
+# to Vault with its Nomad workload identity), so the file and its .sig are in SNAPSHOT_JOB's own instance. No other
+# job's artifact, and no copy of one, is trusted.
+SIGN_JOB = SNAPSHOT_JOB
 SNAPSHOT_PROJECT = "stigready"
 SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
@@ -946,7 +946,7 @@ DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
 # list over the channel. Someone who can answer for cairn.service.consul can offer an older genuinely signed read as the
 # newest; CAIRN_RUN_MAX_AGE_HOURS bounds that to the last 7 h (one schedule interval plus a margin). Run this from base/main (its signers file is the trust root).
 # Availability: the run must still be in Cairn's run list (the newest 20 runs; 56 min of stigready runs on 2026-12-03), which
-# is the real limit on how old a usable --cairn-run is; past it, start a fresh marketplace-live-sign run.
+# is the real limit on how old a usable --cairn-run is; past it, start a fresh marketplace-live-snapshot run.
 SNAPSHOT_SIG_FILE = SNAPSHOT_FILE + ".sig"
 # glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
 # try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
@@ -1076,18 +1076,18 @@ def newest_passed_read(run: str, base_url: str, token: str) -> None:
                           f"{SNAPSHOT_JOB}: production state unknown")
     if run < min(ids):
         raise CannotCheck(f"Cairn run {run} is older than Cairn's run list (oldest listed {min(ids)}): it cannot be "
-                          f"shown to be the newest read; start a fresh {SIGN_JOB} run (`cairn run {SNAPSHOT_PROJECT} {SIGN_JOB}`: its "
-                          "needs closure reads, then signs): production state unknown")
+                          f"shown to be the newest read; start a fresh {SNAPSHOT_JOB} run (`cairn run {SNAPSHOT_PROJECT} {SNAPSHOT_JOB}`: it "
+                          "reads, then signs): production state unknown")
 
 
 def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str,
                    signers: Path = DEFAULT_SNAPSHOT_SIGNERS) -> tuple[dict, str]:
     """The snapshot as Cairn's run store holds it: the marketplace-live.json artifact, and its .sig, of the
-    marketplace-live-sign instance of a branch run of stigready on main in which marketplace-live-snapshot and
-    marketplace-live-sign both PASSED, and it must be the NEWEST run whose snapshot read passed (0114 amendment point 1, "the
+    marketplace-live-snapshot instance of a branch run of stigready on main in which marketplace-live-snapshot (which
+    reads and signs) PASSED, and it must be the NEWEST run whose snapshot read passed (0114 amendment point 1, "the
     latest read"): an older read could show Restricted a product that is Public again. Cairn's run list holds the
     newest 20 runs (56 min of stigready runs on 2026-12-03), so a run older than that window cannot be shown to be the newest
-    and is refused: start a fresh marketplace-live-sign run (its needs closure reads, then signs). The token authenticates this client to Cairn, not Cairn to it (plain http on the LAN); the sha256
+    and is refused: start a fresh marketplace-live-snapshot run (it reads, then signs). The token authenticates this client to Cairn, not Cairn to it (plain http on the LAN); the sha256
     check catches a truncated or corrupted transfer. Only a branch run of that job, which holds marketplace-ro, writes
     the artifact. Pull request runs have no token, so this path is for reviewers; the pipeline jobs read the signed
     file (load_snapshot)."""
@@ -1100,14 +1100,13 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
         rec = json.loads(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}", token))
         jobs = {j.get("name"): j.get("status") for j in rec.get("jobs") or []}
         ok = (rec.get("project") == SNAPSHOT_PROJECT and rec.get("ref") == "main" and not rec.get("pr")
-              and rec.get("trigger") != "pull_request" and jobs.get(SNAPSHOT_JOB) == "passed"
-              and jobs.get(SIGN_JOB) == "passed")
+              and rec.get("trigger") != "pull_request" and jobs.get(SNAPSHOT_JOB) == "passed")
     except (ValueError, AttributeError, TypeError) as exc:
         raise CannotCheck(f"Cairn run {run}: unreadable record ({type(exc).__name__})") from exc
     if not ok:
         raise CannotCheck(f"Cairn run {run} is not a passed main-branch run of {SNAPSHOT_PROJECT}/{SNAPSHOT_JOB} "
                           f"(ref {rec.get('ref')!r}, trigger {rec.get('trigger')!r}, pr {rec.get('pr')!r}, "
-                          f"{SNAPSHOT_JOB} {jobs.get(SNAPSHOT_JOB)!r}, {SIGN_JOB} {jobs.get(SIGN_JOB)!r}): "
+                          f"{SNAPSHOT_JOB} {jobs.get(SNAPSHOT_JOB)!r}): "
                           "production state unknown")
     newest_passed_read(run, base_url, token)
     try:
@@ -1125,7 +1124,7 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
                                f"{q(str(a['instance']))}/{q(a['path'])}", token)
     if not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), a["sha256"]):
         raise CannotCheck(f"Cairn run {run}: {a['path']} does not match the sha256 Cairn lists: production state unknown")
-    # The bytes are trusted by their signature alone (stigready#6220): the .sig beside the file in the sign job's instance.
+    # The bytes are trusted by their signature alone (stigready#6220): the .sig beside the file in the same instance.
     sig_path = a["path"] + ".sig"
     sigs = [f for i in arts for f in i.get("files") or []
             if i.get("instance") == SIGN_JOB and f.get("path") == sig_path]
