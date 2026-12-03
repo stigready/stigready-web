@@ -34,7 +34,8 @@ require 'yaml'
 #                      without its sources file is exit 2; .gitignore entries match symlinks
 #   web-copy-truth-08  review of c773a3a: config/trust-root.sha256 names every change to what judges pull requests
 #   web-copy-truth-09  0114 amendment 2026-12-03: an available -> coming-soon row passes only with a Marketplace read
-#                      under 26 h old that shows it non-Public (signed snapshot, or the newest passed main Cairn run);
+#                      under 26 h old that shows it non-Public (a signed snapshot; the Cairn route exits 2 until its
+#                      artifact is signed, stigready#6220, and its read checks run only under the fixtures env);
 #                      else the owner signature. The 26 h limit and the clock cannot be loosened from the command line
 #
 
@@ -888,7 +889,9 @@ control 'web-copy-truth-09' do
   title '0114 amendment 2026-12-03: an available -> coming-soon row needs a fresh read showing it non-Public'
   desc 'A row moved off sale passes only when a Marketplace read under 26 h old shows that product non-Public. A row ' \
        'still Public, a removed row, a stale, missing, unsigned or unidentified snapshot, and a Cairn run that is not ' \
-       'a passed main run of marketplace-live-snapshot never pass.'
+       'a passed main run of marketplace-live-snapshot never pass. Until stigready#6220 signs the Cairn artifact, ' \
+       'no --cairn-run passes at all: it is refused before any request, and with the fixtures env its read checks ' \
+       'run and it is still refused.'
 
   off = CT_DG_HEAD.call('off', &CT_DG_OFF)
   gone = CT_DG_HEAD.call('gone') { |c| c['products'].reject! { |p| CT_DG_MATCH.call(p, CT_DG_KEYS[0]) } }
@@ -1038,6 +1041,8 @@ control 'web-copy-truth-09' do
       'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(over)
   end
   other_rec = ->(id) { { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'commit', 'jobs' => [] } }
+  clog = File.join(CT_TMP, 'cairn-stub.log')
+  unsigned_fx = /unsigned Cairn artifact: signed snapshots required \(stigready#6220\).*\(fixture run: Cairn run #{run_id} passed the read checks\)/
   stub = lambda do |record: {}, sha: nil, arts: nil, list: nil, run: run_id, redirect_list: false, env: {}, now: NOW_CT|
     rec = snap_rec.call(run_id, record)
     arts ||= [{ 'instance' => 'marketplace-live-snapshot', 'files' => [file.merge(sha ? { 'sha256' => sha } : {})] }]
@@ -1052,6 +1057,8 @@ control 'web-copy-truth-09' do
       R = json.load(open(sys.argv[1]))
       class H(http.server.BaseHTTPRequestHandler):
           def do_GET(self):
+              with open(sys.argv[2], "a") as f:
+                  f.write(self.path + chr(10))
               ok = self.headers.get("Authorization") == "Bearer t0k" and self.path in R
               if ok and R[self.path].startswith("REDIRECT "):
                   self.send_response(302); self.send_header("Location", R[self.path][9:]); self.end_headers(); return
@@ -1062,7 +1069,8 @@ control 'web-copy-truth-09' do
     PY
     rfile = File.join(CT_TMP, 'cairn-routes.json')
     File.write(rfile, JSON.generate(routes))
-    io = IO.popen(['python3', '-I', srv, rfile])
+    File.write(clog, '')
+    io = IO.popen(['python3', '-I', srv, rfile, clog])
     port = io.gets.to_i
     begin
       CT_DG.call(off, '--cairn-run', run, now: now,
@@ -1072,14 +1080,36 @@ control 'web-copy-truth-09' do
       io.close
     end
   end
+  # Option (b), 2026-12-03: until stigready#6220 signs the artifact, a Cairn read never evidences a row.
   stub.call.then do |out, rc|
-    describe 'a passed main run of marketplace-live-snapshot read through Cairn' do
-      it('passes, naming the run, the Cairn URL and the fixture Cairn') do
-        expect(rc).to eq(0), out
-        expect(out).to match(/from Cairn run #{run_id}/)
-        expect(out).to match(%r{^Inputs: Cairn URL http://127\.0\.0\.1:\d+; base catalog })
-        expect(out).to match(%r{FIXTURE INPUTS .*Cairn at http://127\.0\.0\.1:\d+})
-        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
+    describe 'a passed main run of marketplace-live-snapshot read through Cairn (fixtures env)' do
+      it('runs every read check and is still exit 2: an unsigned Cairn artifact is no evidence') do
+        expect(rc).to eq(2), out
+        expect(out).to match(unsigned_fx)
+        expect(out).not_to match(/EVIDENCED/)
+      end
+    end
+  end
+  stub.call(now: nil, env: { 'COPY_TRUTH_FIXTURES' => '' }).then do |out, rc|
+    seen = File.read(clog)
+    describe 'a Cairn source outside the fixtures env' do
+      it('is exit 2 before any request: no token leaves the host') do
+        expect(rc).to eq(2), out
+        expect(out).to match(/unsigned Cairn artifact: signed snapshots required \(stigready#6220\): production state unknown/)
+        expect(out).not_to match(/fixture run/)
+        expect(seen).to eq(''), "Cairn received: #{seen}"
+      end
+    end
+  end
+  %w[LOCALDOMAIN RES_OPTIONS HOSTALIASES].each do |var|
+    stub.call(env: { var => var == 'RES_OPTIONS' ? 'ndots:5' : '/tmp/x' }).then do |out, rc|
+      seen = File.read(clog)
+      describe "a Cairn source with #{var} set" do
+        it('is refused before any request: the resolver could answer for Cairn') do
+          expect(rc).to eq(2), out
+          expect(out).to match(/#{var} set: the resolver could answer for Cairn: refused/)
+          expect(seen).to eq(''), "Cairn received: #{seen}"
+        end
       end
     end
   end
@@ -1108,8 +1138,6 @@ control 'web-copy-truth-09' do
    ['an unknown run (404)', { run: '20261203T120000Z-000000' }, /HTTPError: production state unknown/],
    ['a redirect (302) of the run list, which would re-send the token', { redirect_list: true },
     %r{Cairn /api/projects/stigready/runs: HTTPError: production state unknown}],
-   ['a caller-chosen CAIRN_URL without the fixtures env', { now: nil, env: { 'COPY_TRUTH_FIXTURES' => '' } },
-    /is not the fleet's Cairn/]
   ].each do |what, kw, why|
     stub.call(**kw).then do |out, rc|
       describe "a Cairn source that is #{what}" do
@@ -1151,8 +1179,8 @@ control 'web-copy-truth-09' do
     describe 'a Cairn source read with http_proxy / HTTP_PROXY set to another server' do
       it('ignores the proxy: the read goes direct, and the proxy gets no request and no token') do
         expect(seen).to eq(''), "the proxy received: #{seen}"
-        expect(rc).to eq(0), out
-        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
+        expect(rc).to eq(2), out
+        expect(out).to match(unsigned_fx)
       end
     end
   end
@@ -1161,9 +1189,9 @@ control 'web-copy-truth-09' do
                                                                          'status' => 'failed' }]),
                    other_rec.call('20261203T124000Z-000004'), snap_rec.call(run_id)]).then do |out, rc|
     describe 'a Cairn source whose only newer snapshot run failed' do
-      it('passes: a failed run is no read') do
-        expect(rc).to eq(0), out
-        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
+      it('passes the newest-run check (a failed run is no read), then is refused as unsigned') do
+        expect(rc).to eq(2), out
+        expect(out).to match(unsigned_fx)
       end
     end
   end

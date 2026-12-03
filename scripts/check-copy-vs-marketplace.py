@@ -16,8 +16,10 @@ Modes:
   --mode downgrade
                   (0114 amendment 2026-12-03) --base-site's catalog.json against --site's: every row that moves from
                   available to not available must be non-Public in a Marketplace read under 26 h old (--snapshot,
-                  signed, or --cairn-run, the NEWEST passed main run of stigready's marketplace-live-snapshot read
-                  through Cairn). A row removed, or one still Public, is a finding: it needs the L2 owner signature.
+                  signed). --cairn-run (the NEWEST passed main run of stigready's marketplace-live-snapshot read
+                  through Cairn) exits 2 until its artifact is signed and verified (stigready#6220); with
+                  COPY_TRUTH_FIXTURES=1 it runs its read checks and still exits 2. A row removed, or one still
+                  Public, is a finding: it needs the L2 owner signature.
                   No trust input can be loosened or replaced from the command line or environment in this mode:
                   --max-age-hours must be finite and in (0, 26]; --now, a --snapshot-signers other than
                   config/snapshot-signers, and a CAIRN_URL other than the fleet's are fixtures, refused unless
@@ -925,6 +927,14 @@ SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
 FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
 DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
+# Until the Cairn artifact is signed and verified (stigready#6220), --cairn-run never evidences a row: its channel
+# (plain http, DNS, the run list) is a trust input, and three review rounds of stigready-web#118 found a new way
+# through it each time. Decision of 2026-12-03 (option b): the route fails closed; the snapshot route needs a
+# signature already.
+UNSIGNED_CAIRN = "unsigned Cairn artifact: signed snapshots required (stigready#6220): production state unknown"
+# glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
+# try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
+RESOLVER_ENV = ("LOCALDOMAIN", "RES_OPTIONS", "HOSTALIASES")
 
 
 def load_catalog(root: Path) -> dict[tuple, dict]:
@@ -1097,7 +1107,7 @@ def main(argv=None) -> int:
     ap.add_argument("--base-site", type=Path, help="downgrade: the base checkout (its catalog.json)")
     ap.add_argument("--cairn-run", help="downgrade: read the snapshot from this passed main run of stigready's "
                                         "marketplace-live-snapshot through Cairn (CAIRN_URL, CAIRN_TOKEN) instead of "
-                                        "--snapshot")
+                                        "--snapshot. Exits 2 until the artifact is signed (stigready#6220)")
     ap.add_argument("--snapshot-sig", type=Path, help="pr/drift/downgrade: its signature (default: <snapshot>.sig)")
     ap.add_argument("--snapshot-signers", type=Path, default=DEFAULT_SNAPSHOT_SIGNERS,
                     help=f"pr/drift/downgrade: the snapshot keys (default: {SNAPSHOT_SIGNERS_PATH} of this checker's tree)")
@@ -1166,14 +1176,22 @@ def main(argv=None) -> int:
                 raise CannotCheck("give exactly one of --snapshot and --cairn-run: production state unknown")
             inputs = []
             if a.cairn_run:
+                set_resolver = [v for v in RESOLVER_ENV if os.environ.get(v)]
+                if set_resolver:
+                    raise CannotCheck(f"{', '.join(set_resolver)} set: the resolver could answer for Cairn: refused")
+                if not fixtures_ok:
+                    # Before any request: no token leaves this host for a read that cannot pass.
+                    raise CannotCheck(UNSIGNED_CAIRN)
                 url = os.environ.get("CAIRN_URL") or DEFAULT_CAIRN_URL
                 if url.rstrip("/") != DEFAULT_CAIRN_URL:
                     if not fixtures_ok:
                         raise CannotCheck(f"CAIRN_URL {url!r} is not the fleet's Cairn ({DEFAULT_CAIRN_URL}): a fixture,"
                                           f" refused without {FIXTURE_ENV}=1: production state unknown")
                     fixtures.append(f"Cairn at {url}")
-                snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""))
-                inputs.append(f"Cairn URL {url}")
+                cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""))
+                # Fixture runs keep the run, newest-run, identity and sha256 checks tested for the signed route;
+                # passing them is still no evidence.
+                raise CannotCheck(f"{UNSIGNED_CAIRN} (fixture run: Cairn run {a.cairn_run} passed the read checks)")
             else:
                 signers = a.snapshot_signers
                 try:
