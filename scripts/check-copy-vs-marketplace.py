@@ -922,6 +922,10 @@ def _report(title: str, fails: list[str], warns: list[str], extra: list[str]) ->
 # non-Public. Every other count-lowering change still needs the L2 owner signature. This mode judges catalog.json rows
 # only; what the pages render is judged by copy-truth (L1) and, once built, copy-removal-gate (L2).
 SNAPSHOT_JOB = "marketplace-live-snapshot"
+# stigready#6445 round 3: signing is its own job, on a runner class pinned to qemu-1 (the AppRole's one address). Its
+# artifact holds the snapshot it fetched from SNAPSHOT_JOB (the same bytes, at the same path) and the .sig; the signed
+# file still names SNAPSHOT_JOB, the read that produced it.
+SIGN_JOB = "marketplace-live-sign"
 SNAPSHOT_PROJECT = "stigready"
 SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
@@ -1073,8 +1077,9 @@ def newest_passed_read(run: str, base_url: str, token: str) -> None:
 
 def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str,
                    signers: Path = DEFAULT_SNAPSHOT_SIGNERS) -> tuple[dict, str]:
-    """The snapshot as Cairn's run store holds it: the marketplace-live.json artifact of a PASSED branch run of
-    stigready's marketplace-live-snapshot on main, and it must be the NEWEST such run (0114 amendment point 1, "the
+    """The snapshot as Cairn's run store holds it: the marketplace-live.json artifact, and its .sig, of the
+    marketplace-live-sign instance of a branch run of stigready on main in which marketplace-live-snapshot and
+    marketplace-live-sign both PASSED, and it must be the NEWEST run whose snapshot read passed (0114 amendment point 1, "the
     latest read"): an older read could show Restricted a product that is Public again. Cairn's run list holds the
     newest 20 runs, so a run older than that window cannot be shown to be the newest and is refused: start a fresh
     snapshot run. The token authenticates this client to Cairn, not Cairn to it (plain http on the LAN); the sha256
@@ -1090,19 +1095,21 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
         rec = json.loads(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}", token))
         jobs = {j.get("name"): j.get("status") for j in rec.get("jobs") or []}
         ok = (rec.get("project") == SNAPSHOT_PROJECT and rec.get("ref") == "main" and not rec.get("pr")
-              and rec.get("trigger") != "pull_request" and jobs.get(SNAPSHOT_JOB) == "passed")
+              and rec.get("trigger") != "pull_request" and jobs.get(SNAPSHOT_JOB) == "passed"
+              and jobs.get(SIGN_JOB) == "passed")
     except (ValueError, AttributeError, TypeError) as exc:
         raise CannotCheck(f"Cairn run {run}: unreadable record ({type(exc).__name__})") from exc
     if not ok:
         raise CannotCheck(f"Cairn run {run} is not a passed main-branch run of {SNAPSHOT_PROJECT}/{SNAPSHOT_JOB} "
                           f"(ref {rec.get('ref')!r}, trigger {rec.get('trigger')!r}, pr {rec.get('pr')!r}, "
-                          f"{SNAPSHOT_JOB} {jobs.get(SNAPSHOT_JOB)!r}): production state unknown")
+                          f"{SNAPSHOT_JOB} {jobs.get(SNAPSHOT_JOB)!r}, {SIGN_JOB} {jobs.get(SIGN_JOB)!r}): "
+                          "production state unknown")
     newest_passed_read(run, base_url, token)
     try:
         arts = json.loads(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts", token))
         # [{instance, files: [{path, size, sha256}]}] (cairn internal/archive ArtifactIndex)
         hits = [dict(f, instance=i.get("instance")) for i in arts for f in i.get("files") or []
-                if i.get("instance") == SNAPSHOT_JOB and str(f.get("path", "")).rsplit("/", 1)[-1] == SNAPSHOT_FILE]
+                if i.get("instance") == SIGN_JOB and str(f.get("path", "")).rsplit("/", 1)[-1] == SNAPSHOT_FILE]
     except (ValueError, AttributeError, TypeError) as exc:
         raise CannotCheck(f"Cairn run {run}: unreadable artifact list ({type(exc).__name__})") from exc
     if len(hits) != 1 or not re.fullmatch(r"[0-9a-f]{64}", str(hits[0].get("sha256", ""))):
@@ -1113,16 +1120,16 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
                                f"{q(str(a['instance']))}/{q(a['path'])}", token)
     if not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), a["sha256"]):
         raise CannotCheck(f"Cairn run {run}: {a['path']} does not match the sha256 Cairn lists: production state unknown")
-    # The bytes are trusted by their signature alone (stigready#6220): the .sig beside the file in the same instance.
+    # The bytes are trusted by their signature alone (stigready#6220): the .sig beside the file in the sign job's instance.
     sig_path = a["path"] + ".sig"
     sigs = [f for i in arts for f in i.get("files") or []
-            if i.get("instance") == SNAPSHOT_JOB and f.get("path") == sig_path]
+            if i.get("instance") == SIGN_JOB and f.get("path") == sig_path]
     label = f"Cairn run {run} {a['path']}"
     with tempfile.TemporaryDirectory() as d:
         sig = Path(d) / SNAPSHOT_SIG_FILE
         if len(sigs) == 1:
             sig_raw = _cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts/"
-                                           f"{q(SNAPSHOT_JOB)}/{q(sig_path)}", token)
+                                           f"{q(SIGN_JOB)}/{q(sig_path)}", token)
             if not hmac.compare_digest(hashlib.sha256(sig_raw).hexdigest(), str(sigs[0].get("sha256", ""))):
                 raise CannotCheck(f"Cairn run {run}: {sig_path} does not match the sha256 Cairn lists: "
                                   "production state unknown")
