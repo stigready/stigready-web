@@ -11,8 +11,8 @@ WEB_ROOT = File.expand_path(File.join(File.dirname(__FILE__), '..', '..', '..', 
 WEB_PAGES = Dir.chdir(WEB_ROOT) { IO.popen(%w[git ls-files -z -- *.html], &:read).split("\0").sort }
 # No third-party script is allowed: every script is self-hosted (the site runs no analytics).
 ALLOWED_SCRIPT_HOSTS = [].freeze
-# The one third-party stylesheet the site allows (Google Fonts, as the CSP's style-src names it).
-ALLOWED_STYLESHEET_HOSTS = ['https://fonts.googleapis.com/css2'].freeze
+# No third-party stylesheet is allowed: Inter is self-hosted under assets/fonts (stigready-web#92).
+ALLOWED_STYLESHEET_HOSTS = [].freeze
 # The only sources a page's CSP may give script-src and style-src. Keywords are matched as written
 # (lower case). script-src has no 'unsafe-inline': each inline script is admitted by its 'sha256-...' hash
 # (CSP_HASH_SOURCE, checked against the page by web-csp-inline-scripts-hashed). style-src keeps 'unsafe-inline' for
@@ -20,7 +20,9 @@ ALLOWED_STYLESHEET_HOSTS = ['https://fonts.googleapis.com/css2'].freeze
 # else fails, including *, data:, blob:, a scheme alone (https:) and any other host.
 CSP_SCRIPT_SOURCES = ["'self'"].freeze
 CSP_HASH_SOURCE = %r{\A'sha256-[A-Za-z0-9+/]+=*'\z}
-CSP_STYLE_SOURCES = ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'].freeze
+CSP_STYLE_SOURCES = ["'self'", "'unsafe-inline'"].freeze
+# font-src is the site alone: a third-party font host fails the control.
+CSP_FONT_SOURCES = ["'self'"].freeze
 # A <meta> start tag (same quoting rule as WEB_TAG).
 WEB_META = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/i
 # A <script> or <link> start tag. A quoted attribute value may hold '>', so the tag ends at the first unquoted one.
@@ -146,7 +148,7 @@ control 'web-csp-on-every-page' do
   title 'Every page carries a Content-Security-Policy meta tag whose script-src and style-src admit no third party'
   desc 'Assert what the policy says, not only that the tag is present. ' \
        'script-src must be stated, with no third-party host, no * and no data:; ' \
-       'style-src may add only fonts.googleapis.com. This closes the parser evasions the src/href controls miss, ' \
+       'style-src and font-src admit no third-party host. This closes the parser evasions the src/href controls miss, ' \
        'because the browser enforces the policy whatever the markup looks like.'
   WEB_PAGES.each do |rel|
     policies = WebAssets.csp_policies(WEB_BODIES[rel])
@@ -163,8 +165,12 @@ control 'web-csp-on-every-page' do
         subject { WebAssets.disallowed(policy['script-src'], CSP_SCRIPT_SOURCES, hashes: true) }
         it { should be_empty }
       end
-      describe "#{rel} CSP #{i + 1} style-src sources not allowed (only fonts.googleapis.com is added)" do
+      describe "#{rel} CSP #{i + 1} style-src sources not allowed (no third party)" do
         subject { WebAssets.disallowed(policy.fetch('style-src', policy['default-src']), CSP_STYLE_SOURCES) }
+        it { should be_empty }
+      end
+      describe "#{rel} CSP #{i + 1} font-src sources not allowed (self only)" do
+        subject { WebAssets.disallowed(policy.fetch('font-src', policy['default-src']), CSP_FONT_SOURCES) }
         it { should be_empty }
       end
     end
