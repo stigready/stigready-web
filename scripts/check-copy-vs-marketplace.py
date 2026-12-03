@@ -927,11 +927,12 @@ SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
 FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
 DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
-# Until the Cairn artifact is signed and verified (stigready#6220), --cairn-run never evidences a row: its channel
-# (plain http, DNS, the run list) is a trust input, and three review rounds of stigready-web#118 found a new way
-# through it each time. Decision of 2026-12-03 (option b): the route fails closed; the snapshot route needs a
-# signature already.
-UNSIGNED_CAIRN = "unsigned Cairn artifact: signed snapshots required (stigready#6220): production state unknown"
+# stigready#6220: the Cairn artifact is trusted only by its signature, never by the channel (plain http, DNS, the run
+# list: three review rounds of stigready-web#118 found a new way through the channel each time). --cairn-run verifies
+# marketplace-live.json.sig from the same run against this checker's config/snapshot-signers, exactly as --snapshot
+# does, and refuses a replay: the signed file must name this run (`run.id`) and be generated after the run was created.
+# With no key listed it is refused before any request.
+SNAPSHOT_SIG_FILE = SNAPSHOT_FILE + ".sig"
 # glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
 # try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
 RESOLVER_ENV = ("LOCALDOMAIN", "RES_OPTIONS", "HOSTALIASES")
@@ -1053,7 +1054,8 @@ def newest_passed_read(run: str, base_url: str, token: str) -> None:
                           f"shown to be the newest read; start a fresh {SNAPSHOT_JOB} run: production state unknown")
 
 
-def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str) -> tuple[dict, str]:
+def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str,
+                   signers: Path = DEFAULT_SNAPSHOT_SIGNERS) -> tuple[dict, str]:
     """The snapshot as Cairn's run store holds it: the marketplace-live.json artifact of a PASSED branch run of
     stigready's marketplace-live-snapshot on main, and it must be the NEWEST such run (0114 amendment point 1, "the
     latest read"): an older read could show Restricted a product that is Public again. Cairn's run list holds the
@@ -1094,7 +1096,35 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
                                f"{q(str(a['instance']))}/{q(a['path'])}", token)
     if not hmac.compare_digest(hashlib.sha256(raw).hexdigest(), a["sha256"]):
         raise CannotCheck(f"Cairn run {run}: {a['path']} does not match the sha256 Cairn lists: production state unknown")
-    return parse_snapshot(raw, f"Cairn run {run} {a['path']}", now, max_age_hours), f"Cairn run {run} ({a['path']})"
+    # The bytes are trusted by their signature alone (stigready#6220): the .sig beside the file in the same instance.
+    sig_path = a["path"] + ".sig"
+    sigs = [f for i in arts for f in i.get("files") or []
+            if i.get("instance") == SNAPSHOT_JOB and f.get("path") == sig_path]
+    label = f"Cairn run {run} {a['path']}"
+    with tempfile.TemporaryDirectory() as d:
+        sig = Path(d) / SNAPSHOT_SIG_FILE
+        if len(sigs) == 1:
+            sig.write_bytes(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts/"
+                                                 f"{q(SNAPSHOT_JOB)}/{q(sig_path)}", token))
+        verify_snapshot(raw, Path(label), sig, signers)   # no .sig artifact: sig does not exist, so this refuses
+    snap = parse_snapshot(raw, label, now, max_age_hours)
+    # Replay: a signed read of another run (an older one, or another job's) is not this run's read.
+    want = {"project": SNAPSHOT_PROJECT, "job": SNAPSHOT_JOB, "id": run}
+    if snap.get("run") != want:
+        raise CannotCheck(f"{label}: the signed file names run {snap.get('run')!r}, not {want}: a replayed snapshot, "
+                          "production state unknown")
+    try:
+        created = dt.datetime.fromisoformat(str(rec["created"]).replace("Z", "+00:00"))
+        gen = dt.datetime.fromisoformat(str(snap["generated"]).replace("Z", "+00:00"))
+        if created.tzinfo is None or gen.tzinfo is None:
+            raise ValueError("no zone")
+    except (KeyError, ValueError) as exc:
+        raise CannotCheck(f"{label}: run created {rec.get('created')!r} or generated {snap.get('generated')!r} is not "
+                          f"a UTC time ({type(exc).__name__}): production state unknown") from exc
+    if gen < created:
+        raise CannotCheck(f"{label}: generated {snap['generated']} is before run {run} was created "
+                          f"({rec['created']}): not this run's read, production state unknown")
+    return snap, f"Cairn run {run} ({a['path']}, signed)"
 
 
 def main(argv=None) -> int:
@@ -1175,34 +1205,39 @@ def main(argv=None) -> int:
             if bool(a.snapshot) == bool(a.cairn_run):
                 raise CannotCheck("give exactly one of --snapshot and --cairn-run: production state unknown")
             inputs = []
+            signers = a.snapshot_signers
+            try:
+                same = signers.resolve() == DEFAULT_SNAPSHOT_SIGNERS.resolve()
+            except OSError:
+                same = False
+            if not same:
+                if not fixtures_ok:
+                    raise CannotCheck(f"--snapshot-signers {signers} is not this checker's {SNAPSHOT_SIGNERS_PATH}: "
+                                      f"a fixture, refused without {FIXTURE_ENV}=1: production state unknown")
+                fixtures.append(f"snapshot signers {signers}")
             if a.cairn_run:
                 set_resolver = [v for v in RESOLVER_ENV if os.environ.get(v)]
                 if set_resolver:
                     raise CannotCheck(f"{', '.join(set_resolver)} set: the resolver could answer for Cairn: refused")
-                if not fixtures_ok:
+                try:
+                    listed, _ = allowed_signers("" if signers.is_symlink() else signers.read_text(encoding="utf-8"),
+                                                SNAPSHOT_SIGNER_ID, SNAPSHOT_NAMESPACE, SNAPSHOT_KEY_TYPES)
+                except OSError:
+                    listed = ""
+                if not listed:
                     # Before any request: no token leaves this host for a read that cannot pass.
-                    raise CannotCheck(UNSIGNED_CAIRN)
+                    raise CannotCheck(f"{signers} lists no snapshot key: a Cairn artifact cannot be authenticated "
+                                      "(stigready#6220): production state unknown")
                 url = os.environ.get("CAIRN_URL") or DEFAULT_CAIRN_URL
                 if url.rstrip("/") != DEFAULT_CAIRN_URL:
                     if not fixtures_ok:
                         raise CannotCheck(f"CAIRN_URL {url!r} is not the fleet's Cairn ({DEFAULT_CAIRN_URL}): a fixture,"
                                           f" refused without {FIXTURE_ENV}=1: production state unknown")
                     fixtures.append(f"Cairn at {url}")
-                cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""))
-                # Fixture runs keep the run, newest-run, identity and sha256 checks tested for the signed route;
-                # passing them is still no evidence.
-                raise CannotCheck(f"{UNSIGNED_CAIRN} (fixture run: Cairn run {a.cairn_run} passed the read checks)")
+                snap, src = cairn_snapshot(a.cairn_run, now, a.max_age_hours, url, os.environ.get("CAIRN_TOKEN", ""),
+                                           signers)
+                inputs += [f"Cairn run {a.cairn_run}", f"signers {signers} sha256 {_sha256_file(signers)}"]
             else:
-                signers = a.snapshot_signers
-                try:
-                    same = signers.resolve() == DEFAULT_SNAPSHOT_SIGNERS.resolve()
-                except OSError:
-                    same = False
-                if not same:
-                    if not fixtures_ok:
-                        raise CannotCheck(f"--snapshot-signers {signers} is not this checker's {SNAPSHOT_SIGNERS_PATH}: "
-                                          f"a fixture, refused without {FIXTURE_ENV}=1: production state unknown")
-                    fixtures.append(f"snapshot signers {signers}")
                 snap = load_snapshot(a.snapshot, now, a.max_age_hours, a.snapshot_sig, signers)
                 src = f"{a.snapshot} (signed)"
                 inputs += [f"snapshot {a.snapshot} sha256 {_sha256_file(a.snapshot)}",

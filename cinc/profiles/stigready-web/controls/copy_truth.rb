@@ -889,9 +889,9 @@ control 'web-copy-truth-09' do
   title '0114 amendment 2026-12-03: an available -> coming-soon row needs a fresh read showing it non-Public'
   desc 'A row moved off sale passes only when a Marketplace read under 26 h old shows that product non-Public. A row ' \
        'still Public, a removed row, a stale, missing, unsigned or unidentified snapshot, and a Cairn run that is not ' \
-       'a passed main run of marketplace-live-snapshot never pass. Until stigready#6220 signs the Cairn artifact, ' \
-       'no --cairn-run passes at all: it is refused before any request, and with the fixtures env its read checks ' \
-       'run and it is still refused.'
+       'a passed main run of marketplace-live-snapshot never pass. A --cairn-run read passes only with the artifact\'s ' \
+       '.sig by a listed key and the signed file naming that run, generated after it was created (stigready#6220); ' \
+       'with no key listed it is refused before any request.'
 
   off = CT_DG_HEAD.call('off', &CT_DG_OFF)
   gone = CT_DG_HEAD.call('gone') { |c| c['products'].reject! { |p| CT_DG_MATCH.call(p, CT_DG_KEYS[0]) } }
@@ -1031,26 +1031,45 @@ control 'web-copy-truth-09' do
     end
   end
 
-  # --cairn-run: a stub Cairn serves the run list, a run record, its artifact list and the file.
+  # --cairn-run: a stub Cairn serves the run list, a run record, its artifact list, the file and its .sig.
+  # stigready#6220: the file names its run and is signed like the --snapshot route's; the record carries `created`.
   run_id = '20261203T120000Z-abcdef'
-  raw = File.read(restricted)
+  cairn_snap = lambda do |name, run_obj = { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, key = CT_SNAP_KEY|
+    doc = JSON.parse(File.read(restricted))
+    doc['run'] = run_obj
+    path = File.join(CT_TMP, name)
+    File.write(path, JSON.generate(doc))
+    CT_SIGN_SNAP.call(path, key)
+  end
+  signed_path = cairn_snap.call('cairn-signed.json')
+  raw = File.read(signed_path)
   file = { 'path' => 'deliveries/marketplace-live/marketplace-live.json', 'size' => raw.bytesize,
            'sha256' => OpenSSL::Digest::SHA256.hexdigest(raw) }
   snap_rec = lambda do |id, over = {}|
-    { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual',
+    { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual', 'created' => '2026-10-26T10:05:00.123Z',
       'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(over)
   end
   other_rec = ->(id) { { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'commit', 'jobs' => [] } }
   clog = File.join(CT_TMP, 'cairn-stub.log')
-  unsigned_fx = /unsigned Cairn artifact: signed snapshots required \(stigready#6220\).*\(fixture run: Cairn run #{run_id} passed the read checks\)/
-  stub = lambda do |record: {}, sha: nil, arts: nil, list: nil, run: run_id, redirect_list: false, env: {}, now: NOW_CT|
+  unsigned_fx = /no signature marketplace-live\.json\.sig: production state unknown/
+  signed_ok = lambda do |out, rc|
+    expect(rc).to eq(0), out
+    expect(out).to match(/signed\)/)
+    expect(out).to match(/EVIDENCED/)
+  end
+  sig_base = 'deliveries/marketplace-live/marketplace-live.json.sig'
+  stub = lambda do |record: {}, sha: nil, arts: nil, list: nil, run: run_id, redirect_list: false, env: {}, now: NOW_CT,
+                    body: raw, sig: File.read("#{signed_path}.sig"), signers: CT_SNAP_SIGNERS|
     rec = snap_rec.call(run_id, record)
-    arts ||= [{ 'instance' => 'marketplace-live-snapshot', 'files' => [file.merge(sha ? { 'sha256' => sha } : {})] }]
+    sig_file = sig ? [{ 'path' => sig_base, 'size' => sig.bytesize, 'sha256' => OpenSSL::Digest::SHA256.hexdigest(sig) }] : []
+    arts ||= [{ 'instance' => 'marketplace-live-snapshot',
+                'files' => [file.merge('size' => body.bytesize, 'sha256' => sha || OpenSSL::Digest::SHA256.hexdigest(body))] + sig_file }]
     list ||= [other_rec.call('20261203T130000Z-000001'), rec, other_rec.call('20261203T110000Z-000002')]
     routes = { '/api/projects/stigready/runs' => redirect_list ? 'REDIRECT http://127.0.0.1:9/steal' : JSON.generate(list),
                "/api/projects/stigready/runs/#{run_id}" => JSON.generate(rec),
                "/api/projects/stigready/runs/#{run_id}/artifacts" => JSON.generate(arts),
-               "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/deliveries/marketplace-live/marketplace-live.json" => raw }
+               "/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/deliveries/marketplace-live/marketplace-live.json" => body }
+    routes["/api/projects/stigready/runs/#{run_id}/artifacts/marketplace-live-snapshot/#{sig_base}"] = sig if sig
     srv = File.join(CT_TMP, 'cairn-stub.py')
     File.write(srv, <<~PY)
       import http.server, json, sys
@@ -1073,20 +1092,62 @@ control 'web-copy-truth-09' do
     io = IO.popen(['python3', '-I', srv, rfile, clog])
     port = io.gets.to_i
     begin
-      CT_DG.call(off, '--cairn-run', run, now: now,
+      CT_DG.call(off, '--cairn-run', run, now: now, extra: signers ? ['--snapshot-signers', signers] : [],
                  env: { 'CAIRN_URL' => "http://127.0.0.1:#{port}", 'CAIRN_TOKEN' => 't0k' }.merge(env))
     ensure
       Process.kill('TERM', io.pid)
       io.close
     end
   end
-  # Option (b), 2026-12-03: until stigready#6220 signs the artifact, a Cairn read never evidences a row.
-  stub.call.then do |out, rc|
-    describe 'a passed main run of marketplace-live-snapshot read through Cairn (fixtures env)' do
+  # stigready#6220: the unsigned case stays (option (b) of 2026-12-03); the signed one now evidences.
+  stub.call(sig: nil).then do |out, rc|
+    describe 'a passed main run of marketplace-live-snapshot read through Cairn with no .sig artifact (unsigned)' do
       it('runs every read check and is still exit 2: an unsigned Cairn artifact is no evidence') do
         expect(rc).to eq(2), out
         expect(out).to match(unsigned_fx)
         expect(out).not_to match(/EVIDENCED/)
+      end
+    end
+  end
+  stub.call.then do |out, rc|
+    describe 'a passed main run read through Cairn, signed by a listed key, naming this run (signed)' do
+      it('is exit 0 and evidences the rows the signed read shows non-Public') { signed_ok.call(out, rc) }
+    end
+  end
+  other_key = File.join(CT_TMP, 'cairn-otherkey')
+  Open3.capture2e('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'other', '-f', other_key) unless File.file?(other_key)
+  wrong = cairn_snap.call('cairn-wrongkey.json', { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, other_key)
+  replay = cairn_snap.call('cairn-replay.json', { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => '20261203T110000Z-0a0b0c' })
+  nobind = cairn_snap.call('cairn-nobind.json', nil)
+  [['a bad signature (the bytes changed after signing)',
+    { body: raw.sub('"not_public"', '"x":1,"not_public"') }, /signature does not verify/],
+   ['a signature by a key the signers do not list (wrong key)',
+    { body: File.read(wrong), sig: File.read("#{wrong}.sig") }, /signature does not verify/],
+   ['a signed read of another run (replay)',
+    { body: File.read(replay), sig: File.read("#{replay}.sig") }, /names run .* a replayed snapshot/],
+   ['a signed read that names no run (replay)',
+    { body: File.read(nobind), sig: File.read("#{nobind}.sig") }, /names run None.* a replayed snapshot/],
+   ['a signed read generated before the run was created (replay)',
+    { record: { 'created' => '2026-10-26T10:07:00Z' } }, /is before run .* was created/],
+   ['a run record with no created time', { record: { 'created' => nil } }, /is not a UTC time/],
+  ].each do |what, kw, why|
+    stub.call(**kw).then do |out, rc|
+      describe "a Cairn source with #{what}" do
+        it('is exit 2, never a pass') do
+          expect(rc).to eq(2), out
+          expect(out).to match(why)
+          expect(out).not_to match(/EVIDENCED/)
+        end
+      end
+    end
+  end
+  stub.call(signers: nil).then do |out, rc|
+    seen = File.read(clog)
+    describe "a Cairn source checked against this repo's config/snapshot-signers while it lists no key" do
+      it('is exit 2 before any request: no token leaves the host') do
+        expect(rc).to eq(2), out
+        expect(out).to match(/lists no snapshot key: a Cairn artifact cannot be authenticated \(stigready#6220\)/)
+        expect(seen).to eq(''), "Cairn received: #{seen}"
       end
     end
   end
@@ -1095,8 +1156,7 @@ control 'web-copy-truth-09' do
     describe 'a Cairn source outside the fixtures env' do
       it('is exit 2 before any request: no token leaves the host') do
         expect(rc).to eq(2), out
-        expect(out).to match(/unsigned Cairn artifact: signed snapshots required \(stigready#6220\): production state unknown/)
-        expect(out).not_to match(/fixture run/)
+        expect(out).to match(/is not this checker's config\/snapshot-signers|is a fixture clock/)
         expect(seen).to eq(''), "Cairn received: #{seen}"
       end
     end
@@ -1179,8 +1239,7 @@ control 'web-copy-truth-09' do
     describe 'a Cairn source read with http_proxy / HTTP_PROXY set to another server' do
       it('ignores the proxy: the read goes direct, and the proxy gets no request and no token') do
         expect(seen).to eq(''), "the proxy received: #{seen}"
-        expect(rc).to eq(2), out
-        expect(out).to match(unsigned_fx)
+        signed_ok.call(out, rc)
       end
     end
   end
@@ -1189,13 +1248,12 @@ control 'web-copy-truth-09' do
                                                                          'status' => 'failed' }]),
                    other_rec.call('20261203T124000Z-000004'), snap_rec.call(run_id)]).then do |out, rc|
     describe 'a Cairn source whose only newer snapshot run failed' do
-      it('passes the newest-run check (a failed run is no read), then is refused as unsigned') do
-        expect(rc).to eq(2), out
-        expect(out).to match(unsigned_fx)
+      it('passes the newest-run check (a failed run is no read), and the signed read evidences') do
+        signed_ok.call(out, rc)
       end
     end
   end
-  CT_DG.call(off, '--cairn-run', run_id, env: { 'CAIRN_TOKEN' => '' }).then do |out, rc|
+  CT_DG.call(off, '--cairn-run', run_id, extra: ['--snapshot-signers', CT_SNAP_SIGNERS], env: { 'CAIRN_TOKEN' => '' }).then do |out, rc|
     describe 'a Cairn source with no token' do
       it('is exit 2') do
         expect(rc).to eq(2), out
