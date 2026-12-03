@@ -1120,6 +1120,42 @@ control 'web-copy-truth-09' do
       end
     end
   end
+  # A proxy in the environment must not carry the read or the token: urllib honours http_proxy / HTTP_PROXY unless
+  # the opener has an empty ProxyHandler, and a proxy could then serve forged evidence under "Fixture inputs: none."
+  # The proxy stub logs every request it gets; the read must go direct to the stub Cairn and the log stay empty.
+  psrv = File.join(CT_TMP, 'proxy-stub.py')
+  plog = File.join(CT_TMP, 'proxy-stub.log')
+  File.write(psrv, <<~PY)
+    import http.server, sys
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            auth = "yes" if self.headers.get("Authorization") else "no"
+            with open(sys.argv[1], "a") as f:
+                f.write(self.path + " auth=" + auth + chr(10))
+            self.send_response(502); self.end_headers()
+        def log_message(self, *a): pass
+    s = http.server.HTTPServer(("127.0.0.1", 0), H); print(s.server_port, flush=True); s.serve_forever()
+  PY
+  File.write(plog, '')
+  pio = IO.popen(['python3', '-I', psrv, plog])
+  pport = pio.gets.to_i
+  raise 'proxy stub did not start' unless pport.positive?
+  begin
+    proxy = "http://127.0.0.1:#{pport}"
+    stub.call(env: { 'http_proxy' => proxy, 'HTTP_PROXY' => proxy, 'no_proxy' => '', 'NO_PROXY' => '' })
+  ensure
+    Process.kill('TERM', pio.pid)
+    pio.close
+  end.then do |out, rc|
+    seen = File.read(plog)
+    describe 'a Cairn source read with http_proxy / HTTP_PROXY set to another server' do
+      it('ignores the proxy: the read goes direct, and the proxy gets no request and no token') do
+        expect(seen).to eq(''), "the proxy received: #{seen}"
+        expect(rc).to eq(0), out
+        expect(out).to match(%r{^- EVIDENCED stigready/base/alma-10/x86_64})
+      end
+    end
+  end
   # A newer snapshot run that failed, or a newer run of another job, is no newer read.
   stub.call(list: [snap_rec.call('20261203T125000Z-fedcba', 'jobs' => [{ 'name' => 'marketplace-live-snapshot',
                                                                          'status' => 'failed' }]),

@@ -995,7 +995,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_CAIRN_OPENER = urllib.request.build_opener(_NoRedirect)
+# An empty ProxyHandler: urllib would otherwise route the read, and the token, through any http_proxy / HTTP_PROXY
+# in the environment (python3 -I does not stop it), so a proxy could replace the evidence unreported.
+_CAIRN_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
 
 
 def _sha256_file(f: Path) -> str:
