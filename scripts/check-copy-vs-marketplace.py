@@ -922,7 +922,7 @@ def _report(title: str, fails: list[str], warns: list[str], extra: list[str]) ->
 # non-Public. Every other count-lowering change still needs the L2 owner signature. This mode judges catalog.json rows
 # only; what the pages render is judged by copy-truth (L1) and, once built, copy-removal-gate (L2).
 SNAPSHOT_JOB = "marketplace-live-snapshot"
-# stigready#6445 round 3: signing is its own job, on a runner class pinned to qemu-1 (the AppRole's one address). Its
+# stigready#6445: signing is its own job, on its own runner class, logging in to Vault with its Nomad workload identity. Its
 # artifact holds the snapshot it fetched from SNAPSHOT_JOB (the same bytes, at the same path) and the .sig; the signed
 # file still names SNAPSHOT_JOB, the read that produced it.
 SIGN_JOB = "marketplace-live-sign"
@@ -931,7 +931,9 @@ SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
 # --cairn-run only (reviews of stigready-web#119, round 2): the snapshot schedule reads every 6 h, so a passed read more
 # than 7 h old (the cadence plus a margin) means either the schedule stopped or the run list was answered by someone
-# else offering an older signed read (the channel rollback). Either way it is not "the newest read": exit 2.
+# else offering an older signed read (the channel rollback). Either way it is not "the newest read": exit 2. The tighter
+# limit in practice is Cairn's run list (the newest 20 runs of the project, 56 min of stigready runs at 16:41 UTC
+# 2026-12-03): a run that has left it is refused however young (see cairn_snapshot).
 CAIRN_RUN_MAX_AGE_HOURS = 7.0
 FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
 DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
@@ -943,6 +945,8 @@ DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
 # RESIDUAL (reviews of stigready-web#119, deferred there): "is this the NEWEST passed read" still comes from Cairn's run
 # list over the channel. Someone who can answer for cairn.service.consul can offer an older genuinely signed read as the
 # newest; CAIRN_RUN_MAX_AGE_HOURS bounds that to the last 7 h (one schedule interval plus a margin). Run this from base/main (its signers file is the trust root).
+# Availability: the run must still be in Cairn's run list (the newest 20 runs; 56 min of stigready runs on 2026-12-03), which
+# is the real limit on how old a usable --cairn-run is; past it, start a fresh marketplace-live-sign run.
 SNAPSHOT_SIG_FILE = SNAPSHOT_FILE + ".sig"
 # glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
 # try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
@@ -1072,7 +1076,8 @@ def newest_passed_read(run: str, base_url: str, token: str) -> None:
                           f"{SNAPSHOT_JOB}: production state unknown")
     if run < min(ids):
         raise CannotCheck(f"Cairn run {run} is older than Cairn's run list (oldest listed {min(ids)}): it cannot be "
-                          f"shown to be the newest read; start a fresh {SNAPSHOT_JOB} run: production state unknown")
+                          f"shown to be the newest read; start a fresh {SIGN_JOB} run (`cairn run {SNAPSHOT_PROJECT} {SIGN_JOB}`: its "
+                          "needs closure reads, then signs): production state unknown")
 
 
 def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: str, token: str,
@@ -1081,8 +1086,8 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
     marketplace-live-sign instance of a branch run of stigready on main in which marketplace-live-snapshot and
     marketplace-live-sign both PASSED, and it must be the NEWEST run whose snapshot read passed (0114 amendment point 1, "the
     latest read"): an older read could show Restricted a product that is Public again. Cairn's run list holds the
-    newest 20 runs, so a run older than that window cannot be shown to be the newest and is refused: start a fresh
-    snapshot run. The token authenticates this client to Cairn, not Cairn to it (plain http on the LAN); the sha256
+    newest 20 runs (56 min of stigready runs on 2026-12-03), so a run older than that window cannot be shown to be the newest
+    and is refused: start a fresh marketplace-live-sign run (its needs closure reads, then signs). The token authenticates this client to Cairn, not Cairn to it (plain http on the LAN); the sha256
     check catches a truncated or corrupted transfer. Only a branch run of that job, which holds marketplace-ro, writes
     the artifact. Pull request runs have no token, so this path is for reviewers; the pipeline jobs read the signed
     file (load_snapshot)."""
