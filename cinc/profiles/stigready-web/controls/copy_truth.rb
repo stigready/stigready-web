@@ -1033,10 +1033,12 @@ control 'web-copy-truth-09' do
 
   # --cairn-run: a stub Cairn serves the run list, a run record, its artifact list, the file and its .sig.
   # stigready#6220: the file names its run and is signed like the --snapshot route's; the record carries `created`.
-  run_id = '20261203T120000Z-abcdef'
-  cairn_snap = lambda do |name, run_obj = { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, key = CT_SNAP_KEY|
+  # Cairn's run id is its creation time; the fixture snapshot was generated at 2026-10-26T10:06:46Z.
+  run_id = '20261026T100500Z-abcdef'
+  cairn_snap = lambda do |name, run_obj = { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, key = CT_SNAP_KEY, generated: nil|
     doc = JSON.parse(File.read(restricted))
     doc['run'] = run_obj
+    doc['generated'] = generated if generated
     path = File.join(CT_TMP, name)
     File.write(path, JSON.generate(doc))
     CT_SIGN_SNAP.call(path, key)
@@ -1046,7 +1048,7 @@ control 'web-copy-truth-09' do
   file = { 'path' => 'deliveries/marketplace-live/marketplace-live.json', 'size' => raw.bytesize,
            'sha256' => OpenSSL::Digest::SHA256.hexdigest(raw) }
   snap_rec = lambda do |id, over = {}|
-    { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual', 'created' => '2026-10-26T10:05:00.123Z',
+    { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'manual', 'created' => '2026-10-26T10:05:00.063956749Z',
       'jobs' => [{ 'name' => 'marketplace-live-snapshot', 'status' => 'passed' }] }.merge(over)
   end
   other_rec = ->(id) { { 'id' => id, 'project' => 'stigready', 'ref' => 'main', 'trigger' => 'commit', 'jobs' => [] } }
@@ -1119,6 +1121,7 @@ control 'web-copy-truth-09' do
   wrong = cairn_snap.call('cairn-wrongkey.json', { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, other_key)
   replay = cairn_snap.call('cairn-replay.json', { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => '20261203T110000Z-0a0b0c' })
   nobind = cairn_snap.call('cairn-nobind.json', nil)
+  early = cairn_snap.call('cairn-early.json', { 'project' => 'stigready', 'job' => 'marketplace-live-snapshot', 'id' => run_id }, generated: '2026-10-26T10:04:00Z')
   [['a bad signature (the bytes changed after signing)',
     { body: raw.sub('"not_public"', '"x":1,"not_public"') }, /signature does not verify/],
    ['a signature by a key the signers do not list (wrong key)',
@@ -1127,8 +1130,13 @@ control 'web-copy-truth-09' do
     { body: File.read(replay), sig: File.read("#{replay}.sig") }, /names run .* a replayed snapshot/],
    ['a signed read that names no run (replay)',
     { body: File.read(nobind), sig: File.read("#{nobind}.sig") }, /names run None.* a replayed snapshot/],
-   ['a signed read generated before the run was created (replay)',
-    { record: { 'created' => '2026-10-26T10:07:00Z' } }, /is before run .* was created/],
+   ['a signed read generated before the run started (replay)',
+    { body: File.read(early), sig: File.read("#{early}.sig") }, /is before run .* started/],
+   ['a run record whose created time does not match its run id (a served record)',
+    { record: { 'created' => '2026-10-26T09:00:00Z' } }, /does not match its run id/],
+   ['a .sig whose bytes differ from its listed sha256',
+    { arts: [{ 'instance' => 'marketplace-live-snapshot',
+               'files' => [file, { 'path' => sig_base, 'size' => 1, 'sha256' => '0' * 64 }] }] }, /\.sig does not match the sha256/],
    ['a run record with no created time', { record: { 'created' => nil } }, /is not a UTC time/],
   ].each do |what, kw, why|
     stub.call(**kw).then do |out, rc|

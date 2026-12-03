@@ -927,11 +927,14 @@ SNAPSHOT_FILE = "marketplace-live.json"
 DOWNGRADE_MAX_AGE_HOURS = 26.0
 FIXTURE_ENV = "COPY_TRUTH_FIXTURES"
 DEFAULT_CAIRN_URL = "http://cairn.service.consul:8091"
-# stigready#6220: the Cairn artifact is trusted only by its signature, never by the channel (plain http, DNS, the run
-# list: three review rounds of stigready-web#118 found a new way through the channel each time). --cairn-run verifies
-# marketplace-live.json.sig from the same run against this checker's config/snapshot-signers, exactly as --snapshot
-# does, and refuses a replay: the signed file must name this run (`run.id`) and be generated after the run was created.
-# With no key listed it is refused before any request.
+# stigready#6220: the Cairn artifact's BYTES are trusted only by their signature, never by the channel (plain http, DNS,
+# the run list: three review rounds of stigready-web#118 found a new way through the channel each time). --cairn-run
+# verifies marketplace-live.json.sig from the same run against this checker's config/snapshot-signers, exactly as
+# --snapshot does, and binds the read to the run: the signed file must name the selected run (`run.id`), and its signed
+# `generated` must not precede the time in that signed run id. With no key listed it is refused before any request.
+# RESIDUAL (reviews of stigready-web#119, deferred there): "is this the NEWEST passed read" still comes from Cairn's run
+# list over the channel. Someone who can answer for cairn.service.consul can offer an older genuinely signed read of
+# the last 26 h (--max-age-hours) as the newest. Run this from base/main (its signers file is the trust root).
 SNAPSHOT_SIG_FILE = SNAPSHOT_FILE + ".sig"
 # glibc reads these per process: they can send cairn.service.consul to another name or address (HOSTALIASES), or
 # try a caller's search domain first (LOCALDOMAIN with RES_OPTIONS ndots). Refused, not trusted.
@@ -1028,6 +1031,16 @@ def _cairn_get(base_url: str, path: str, token: str) -> bytes:
         raise CannotCheck(f"Cairn {path}: {type(exc).__name__}: production state unknown") from exc
 
 
+def _utc_instant(v) -> dt.datetime:
+    """A UTC instant from Cairn's RFC 3339 text, which carries nanoseconds (2026-12-03T14:58:27.063956749Z): the fraction
+    is cut to microseconds so every Python 3 parses it. No zone is a ValueError."""
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})", str(v))
+    if not m:
+        raise ValueError(f"not an RFC 3339 UTC time: {v!r}")
+    frac = f".{m.group(2)[:6]}" if m.group(2) else ""
+    return dt.datetime.fromisoformat(m.group(1) + frac + ("+00:00" if m.group(3) == "Z" else m.group(3)))
+
+
 def _passed_read(rec) -> bool:
     jobs = {j.get("name"): j.get("status") for j in rec.get("jobs") or [] if isinstance(j, dict)}
     return (rec.get("project") == SNAPSHOT_PROJECT and rec.get("ref") == "main" and not rec.get("pr")
@@ -1104,8 +1117,15 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
     with tempfile.TemporaryDirectory() as d:
         sig = Path(d) / SNAPSHOT_SIG_FILE
         if len(sigs) == 1:
-            sig.write_bytes(_cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts/"
-                                                 f"{q(SNAPSHOT_JOB)}/{q(sig_path)}", token))
+            sig_raw = _cairn_get(base_url, f"/api/projects/{SNAPSHOT_PROJECT}/runs/{q(run)}/artifacts/"
+                                           f"{q(SNAPSHOT_JOB)}/{q(sig_path)}", token)
+            if not hmac.compare_digest(hashlib.sha256(sig_raw).hexdigest(), str(sigs[0].get("sha256", ""))):
+                raise CannotCheck(f"Cairn run {run}: {sig_path} does not match the sha256 Cairn lists: "
+                                  "production state unknown")
+            sig.write_bytes(sig_raw)
+        elif sigs:
+            raise CannotCheck(f"Cairn run {run}: {len(sigs)} {SNAPSHOT_SIG_FILE} artifacts, want at most 1: "
+                              "production state unknown")
         verify_snapshot(raw, Path(label), sig, signers)   # no .sig artifact: sig does not exist, so this refuses
     snap = parse_snapshot(raw, label, now, max_age_hours)
     # Replay: a signed read of another run (an older one, or another job's) is not this run's read.
@@ -1113,17 +1133,21 @@ def cairn_snapshot(run: str, now: dt.datetime, max_age_hours: float, base_url: s
     if snap.get("run") != want:
         raise CannotCheck(f"{label}: the signed file names run {snap.get('run')!r}, not {want}: a replayed snapshot, "
                           "production state unknown")
+    # The run's start is read from the SIGNED run id (Cairn's id is its creation time, to the second), not from the
+    # record the channel serves; the record's `created` must agree with it, or the record is not this run's.
+    started = dt.datetime.strptime(run[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
     try:
-        created = dt.datetime.fromisoformat(str(rec["created"]).replace("Z", "+00:00"))
-        gen = dt.datetime.fromisoformat(str(snap["generated"]).replace("Z", "+00:00"))
-        if created.tzinfo is None or gen.tzinfo is None:
-            raise ValueError("no zone")
+        created = _utc_instant(rec["created"])
+        gen = _utc_instant(snap["generated"])
     except (KeyError, ValueError) as exc:
         raise CannotCheck(f"{label}: run created {rec.get('created')!r} or generated {snap.get('generated')!r} is not "
                           f"a UTC time ({type(exc).__name__}): production state unknown") from exc
-    if gen < created:
-        raise CannotCheck(f"{label}: generated {snap['generated']} is before run {run} was created "
-                          f"({rec['created']}): not this run's read, production state unknown")
+    if not dt.timedelta(0) <= created - started < dt.timedelta(seconds=2):
+        raise CannotCheck(f"{label}: run record created {rec['created']} does not match its run id {run}: "
+                          "production state unknown")
+    if gen < started:
+        raise CannotCheck(f"{label}: generated {snap['generated']} is before run {run} started: not this run's read, "
+                          "production state unknown")
     return snap, f"Cairn run {run} ({a['path']}, signed)"
 
 
