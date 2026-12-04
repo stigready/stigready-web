@@ -427,6 +427,16 @@
                 </ul>
             </div>
 
+            <!-- TODO(galaxy): publish only when roles are live on Galaxy. Fill in the verified namespace URL and the
+                 live role list, then remove this comment wrapper. Do not name a role that is not live.
+            <div id="stigforge-galaxy" class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-10 scroll-mt-24">
+                <h3 class="text-xl font-bold text-white mb-2">Install from Ansible Galaxy</h3>
+                <p class="text-gray-400 text-sm mb-3">Live on Galaxy: TODO(galaxy) list live roles. Pin the version.</p>
+                <pre class="bg-gray-900 border border-gray-700 rounded-lg p-4 text-sm text-gray-200 overflow-x-auto"><code>ansible-galaxy role install TODO_NAMESPACE.TODO_ROLE,0.3.58</code></pre>
+                <p class="text-gray-400 text-sm mt-3">Or in requirements.yml: TODO(galaxy).</p>
+            </div>
+            -->
+
             <div class="bg-gray-800 rounded-xl border border-gray-700 p-6">
                 <h3 class="text-xl font-bold text-white mb-2">Scores</h3>
                 <p class="text-gray-400 text-sm mb-4">Measured by OpenSCAP against the SSG profile on the StigReady Applied image build (with the refined value and datastream change described above), for the role version shown; not in the role repo.</p>
@@ -451,6 +461,13 @@
 
             <!-- stigvalidated: coming soon until its criteria hold: no figures,
                  no "verified" or "independently checked", no private repo links, kept out of the meta description. -->
+            <!-- TODO(stigvalidated): outline to fill from verified facts only, then make visible.
+                 1. What it is (CINC Auditor profile per role; confirm wording).
+                 2. Which roles and repos are public (link only live repos).
+                 3. How to run it against a host (command, verified in a public repo).
+                 4. Where the per-image comparison with OpenSCAP is published.
+                 5. License and support (confirm against each repo's LICENSE).
+            -->
             <div id="stigvalidated" class="bg-gray-800 rounded-xl border border-gray-700 p-6 mt-4 scroll-mt-24">
                 <h3 class="text-xl font-bold text-white mb-2">stigvalidated <span class="text-xs text-yellow-500 font-semibold uppercase tracking-widest ml-1">Coming soon</span></h3>
                 <p class="text-gray-400 text-sm mb-3">A second set of tests for each StigForge role: a CINC Auditor test for each SSG rule the role applies that has an OVAL check, written from that check.</p>
