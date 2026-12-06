@@ -200,4 +200,4 @@ jobs:
 
   # Reviews off (Steve, 2026-12-04): the three Cairn review jobs (review/security, review/marketing, review/qa) are
   # removed with the Anthropic key they used. Nothing here calls a model; the review runner class, review_agents and
-  # review image are removed from cairn-server.yml (stigready/cairn#282). CINC reviews-off-01 keeps it so.
+  # review image are removed from cairn-server.yml (Cairn PR 282). CINC reviews-off-01 keeps it so.
