@@ -19,7 +19,6 @@ exclude:
   - NOTICE
   - cinc
   - scripts
-  - approvals
   - config
   - tailwind.config.js
   - assets/css/tailwind.input.css
