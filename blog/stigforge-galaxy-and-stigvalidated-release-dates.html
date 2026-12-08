@@ -7,7 +7,7 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StigForge on Ansible Galaxy and stigvalidated: release dates — StigReady blog</title>
-    <meta name="description" content="Updated 2026-12-02: the Galaxy date moves. StigForge Ansible roles go to Ansible Galaxy at version 0.3.58, role by role from about 2026-12-07; stigvalidated CINC Auditor test profiles go public repository by repository from about 2026-12-03. Neither is live yet.">
+    <meta name="description" content="Updated 2026-12-08: no StigForge role is on Ansible Galaxy yet and no stigvalidated test profile is public. Version 0.3.58 goes to Galaxy role by role once an image built with it passes our checks; neither release has a date now.">
     <meta name="robots" content="index,follow">
     <meta name="theme-color" content="#0C2340">
     <link rel="canonical" href="https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">
@@ -16,12 +16,12 @@
     <meta property="og:site_name" content="StigReady">
     <meta property="og:url" content="https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">
     <meta property="og:title" content="StigForge on Ansible Galaxy and stigvalidated: release dates — StigReady blog">
-    <meta property="og:description" content="Updated 2026-12-02: the Galaxy date moves. StigForge Ansible roles go to Ansible Galaxy at version 0.3.58, role by role from about 2026-12-07; stigvalidated CINC Auditor test profiles go public repository by repository from about 2026-12-03. Neither is live yet.">
+    <meta property="og:description" content="Updated 2026-12-08: no StigForge role is on Ansible Galaxy yet and no stigvalidated test profile is public. Version 0.3.58 goes to Galaxy role by role once an image built with it passes our checks; neither release has a date now.">
     <meta property="og:image" content="https://stigready.com/assets/logo.png">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:site" content="@Stigready">
     <meta name="twitter:title" content="StigForge on Ansible Galaxy and stigvalidated: release dates — StigReady blog">
-    <meta name="twitter:description" content="Updated 2026-12-02: the Galaxy date moves. StigForge Ansible roles go to Ansible Galaxy at version 0.3.58, role by role from about 2026-12-07; stigvalidated CINC Auditor test profiles go public repository by repository from about 2026-12-03. Neither is live yet.">
+    <meta name="twitter:description" content="Updated 2026-12-08: no StigForge role is on Ansible Galaxy yet and no stigvalidated test profile is public. Version 0.3.58 goes to Galaxy role by role once an image built with it passes our checks; neither release has a date now.">
     <meta name="twitter:image" content="https://stigready.com/assets/logo.png">
     <script type="application/ld+json">
     {
@@ -29,11 +29,11 @@
       "@type": "BlogPosting",
       "headline": "StigForge on Ansible Galaxy and stigvalidated: release dates",
       "datePublished": "2026-11-23",
-      "dateModified": "2026-12-02",
+      "dateModified": "2026-12-08",
       "author": { "@type": "Organization", "name": "StigReady" },
       "publisher": { "@type": "Organization", "name": "StigReady", "url": "https://stigready.com/" },
       "mainEntityOfPage": "https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html",
-      "description": "Updated 2026-12-02: the Galaxy date moves. StigForge Ansible roles go to Ansible Galaxy at version 0.3.58, role by role from about 2026-12-07; stigvalidated CINC Auditor test profiles go public repository by repository from about 2026-12-03. Neither is live yet."
+      "description": "Updated 2026-12-08: no StigForge role is on Ansible Galaxy yet and no stigvalidated test profile is public. Version 0.3.58 goes to Galaxy role by role once an image built with it passes our checks; neither release has a date now."
     }
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
@@ -77,9 +77,10 @@
 
     <main class="flex-1 py-16 px-4">
         <article class="max-w-3xl mx-auto">
-            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-11-23, updated 2026-12-02 · Announcement</p>
+            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-11-23, updated 2026-12-08 · Announcement</p>
             <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">StigForge on Ansible Galaxy and stigvalidated: <span class="gold">release dates</span></h1>
             <p class="text-lg text-gray-300 mb-8">We have set target dates for two releases. These are targets, not promises: if a date moves, we will update this post with the new date and the reason. Neither release is live today.</p>
+            <p><strong>Update, 2026-12-08:</strong> the dates we gave have passed and nothing has shipped, so the table below no longer carries dates instead of moving them again. As of today no StigForge role is on Ansible Galaxy and no stigvalidated repository is public. The plan is unchanged: version 0.3.58 goes to Galaxy role by role, each once a StigReady image built with it has passed our checks, and the RHEL 8 roles wait for new RHEL 8 image baselines. We will put a date here only when the work behind it is done. The GitHub repositories are still the place to get the roles, and the warning in the 2026-12-02 update about <code>scripts/score-results.py</code> still applies.</p>
             <p><strong>Update, 2026-12-02:</strong> the Galaxy date moves, and no role is on Galaxy yet. We found that the scoring guide and <code>scripts/score-results.py</code> shipped with the 0.3.57 roles can report a passing score for an OpenSCAP result from a different benchmark or profile, so we will not publish 0.3.57 to Galaxy. The fix, and a fix to the RHEL 8 CIS role, go into version 0.3.58, which all eight roles will share, built from one StigForge commit. Each role goes to Galaxy once a StigReady image built with its 0.3.58 release has passed our checks: the first from about Monday, December 7, and six of the eight by about Friday, December 11. The two RHEL 8 roles first need new RHEL 8 image baselines: <code>rhel8_stig</code> is targeted for about December 15 and <code>rhel8_cis</code> for about December 18 at the earliest. If you use a StigForge role from GitHub at any tag up to <code>v0.3.51</code>, from a repository&#8217;s <code>main</code> branch, or <a href="https://github.com/stigready/rhel9-cis" rel="noopener noreferrer">stigready/rhel9-cis</a> at <code>v0.3.57</code>, do not rely on its <code>scripts/score-results.py</code> result; read the <code>oscap xccdf eval</code> output for your profile directly until 0.3.58 is out. The stigvalidated dates below are unchanged by this update.</p>
 
             <p><strong>Update, 2026-11-26:</strong> both releases move earlier, and each now goes out one piece at a time instead of all at once. We first set Tuesday, December 8 for Galaxy and Thursday, December 17 for stigvalidated. We are now working to release as soon as possible: each role goes to Galaxy as soon as it has passed its own checks, from about November 29, and each stigvalidated repository goes public as soon as the images for its role have passed theirs, from about December 3. Nothing waits for the slowest one. Until all eight are out, we will name only the ones that are live, and this post will say which.</p>
@@ -89,8 +90,8 @@
                     <tr><th>Release</th><th>Target</th><th>Live today?</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td>StigForge roles on Ansible Galaxy</td><td>Version 0.3.58, role by role, from about Monday, December 7, 2026; six of the eight by about Friday, December 11; <code>rhel8_stig</code> about December 15 and <code>rhel8_cis</code> about December 18 (first set: Tuesday, December 8; then from about Sunday, November 29)</td><td>No. The <code>stigready</code> namespace exists on Galaxy, with no roles in it yet. The roles are public on GitHub now.</td></tr>
-                    <tr><td>stigvalidated test profiles on GitHub</td><td>As soon as possible, repository by repository, from about Thursday, December 3, 2026 (first set: Thursday, December 17)</td><td>No. Nothing is published yet.</td></tr>
+                    <tr><td>StigForge roles on Ansible Galaxy</td><td>No date set. Version 0.3.58, role by role, once an image built with each role has passed our checks (earlier posts said from about December 7, then December 8)</td><td>No. The <code>stigready</code> namespace exists on Galaxy, with no roles in it yet. The roles are public on GitHub now.</td></tr>
+                    <tr><td>stigvalidated test profiles on GitHub</td><td>No date set (earlier posts said from about December 3, then December 17)</td><td>No. Nothing is published yet.</td></tr>
                 </tbody>
             </table>
 
