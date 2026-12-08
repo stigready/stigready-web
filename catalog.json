@@ -88,8 +88,8 @@
       "score": 98.7,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-fx44zhkn3zklk",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -103,8 +103,8 @@
       "score": 98.6,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-eyfwnyoyac4y6",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -118,8 +118,8 @@
       "score": 95.5,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-ht3keot2zy2g2",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-20"
     },
     {
@@ -178,8 +178,8 @@
       "score": 98.9,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-5qfxum5mm5nw2",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -193,8 +193,8 @@
       "score": 99.0,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-gwrwdwyqijt22",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -208,8 +208,8 @@
       "score": 95.9,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-rgeykpmdx6ppo",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -763,8 +763,8 @@
       "score": 99.2,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-6uugsude573uq",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-20"
     },
     {
@@ -778,8 +778,8 @@
       "score": 98.9,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-er7kp5ryqklyw",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-21"
     },
     {
@@ -808,8 +808,8 @@
       "score": 99.2,
       "boot_verified": true,
       "version": "1.0.1",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-lr2datxiek5fy",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -823,8 +823,8 @@
       "score": 98.9,
       "boot_verified": true,
       "version": "1.0.2",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-pwfmu7ba5y33m",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-19"
     },
     {
@@ -898,8 +898,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.8",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-4afqnjtjtawxk",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     },
     {
@@ -928,8 +928,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.8",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-3fgkiwkrqwb3o",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     },
     {
@@ -1153,8 +1153,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.6",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-q5rpt52ihx6sa",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     },
     {
@@ -1168,8 +1168,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.7",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-okzgzzzg2du32",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     },
     {
@@ -1183,8 +1183,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.6",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-kwe2bc4jwiiio",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     },
     {
@@ -1198,8 +1198,8 @@
       "score": null,
       "boot_verified": true,
       "version": "1.0.7",
-      "availability": "available",
-      "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-kqjq7rjoi3q4y",
+      "availability": "coming-soon",
+      "marketplace_url": null,
       "support_until": "2028-10-18"
     }
   ]
