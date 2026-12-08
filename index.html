@@ -78,7 +78,7 @@
               "name": "What is the difference between StigReady Base and Applied pricing?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — full CIS Level 1/2 or STIG remediation with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
+                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — CIS Level 1/2 or STIG remediation of the rules each profile can automate (for example, RHEL 9 STIG applies 423 of 493 rules; counts per image are on the Applied page) with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
               }
             },
             {
@@ -487,7 +487,7 @@
                     <p class="text-gray-500 text-sm mb-5">Same rate on every instance type; EC2 instance costs billed separately by AWS</p>
                     <ul class="space-y-2 text-sm text-gray-300">
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Everything in Base</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Full STIG or CIS Level 1/2 remediation</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>STIG or CIS Level 1/2 remediation: each image applies the rules its profile can automate (for example, RHEL 9 STIG: 423 of 493 rules)</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Scored in-build against the SSG profile, refined values shown on each evidence page</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>90% floor · no-regression ratchet</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Evidence bundle on request: ARF, HTML report, POA&amp;M, SBOM, CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed)</li>

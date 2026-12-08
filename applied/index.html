@@ -119,9 +119,12 @@
                 <span class="gold">with OpenSCAP proof</span>
             </h1>
             <p class="text-lg text-gray-300 mb-6 max-w-2xl mx-auto">
-                Full CIS Benchmark Level&nbsp;1/2 or STIG remediation on the StigReady base —
+                CIS Benchmark Level&nbsp;1/2 or STIG remediation on the StigReady base, applying the rules each profile can automate —
                 scored in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page. The number your auditor
                 asks for, published with every image.
+            </p>
+            <p class="text-gray-300 mb-6 max-w-2xl mx-auto text-sm">
+                STIG rules applied, per image (rules in the SSG STIG profile that the build applies): RHEL 8, Rocky Linux 8 and AlmaLinux 8, <strong class="text-white">347 of 404</strong>; RHEL 9, Rocky Linux 9 and AlmaLinux 9, <strong class="text-white">423 of 493</strong>; RHEL 10 and Rocky Linux 10, <strong class="text-white">420 of 508</strong>; Ubuntu 24.04, <strong class="text-white">171 of 230</strong>. The rest are installer-time, held or exempt with a reason shown on the evidence page, or have no automated fix in SSG 0.1.82. CIS images apply the rules the CIS profile can automate; their exemptions are listed per image.
             </p>
             <p class="text-gray-400 mb-10 max-w-2xl mx-auto text-sm">
                 Evidence for every image (OpenSCAP ARF, HTML report, POA&amp;M, SBOM, and a CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed)) is available from support@stigready.com on request.
