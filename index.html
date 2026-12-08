@@ -78,7 +78,7 @@
               "name": "What is the difference between StigReady Base and Applied pricing?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — full CIS Level 1/2 or STIG remediation with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
+                "text": "StigReady Base is $0.02/hr or $149/yr per instance — STIG disk layout, SSH hardening, and cloud-ready defaults; you bring your own CIS/STIG profiles. StigReady Applied is $0.08/hr or $649/yr per instance — CIS Level 1/2 or STIG remediation of the rules each profile can automate (for example, RHEL 9 STIG applies 423 of 493 rules; counts per image are on the Applied page) with published OpenSCAP scores and an evidence bundle. Both fees are Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size."
               }
             },
             {
@@ -110,7 +110,7 @@
               "name": "Are StigReady AMIs available on AWS Marketplace?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes. StigReady Base (24 images) and StigReady Applied (56 images) are on AWS Marketplace: the Base and Applied catalogs on stigready.com link each image to its listing. Annual pricing is on each listing; email contact@stigready.com for Private Offers or volume pricing. We do not publish AMI IDs on this site."
+                "text": "Yes. 18 of the 24 StigReady Base images and 46 of the 56 StigReady Applied images are on AWS Marketplace now: the Base and Applied catalogs on stigready.com link each image that is available to its listing, and show Coming soon, with no link, for the rest. Annual pricing is on each listing; email contact@stigready.com for Private Offers or volume pricing. We do not publish AMI IDs on this site."
               }
             }
           ]
@@ -232,7 +232,7 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
                     <div>
                         <h3 class="text-xl font-bold text-white">Base Catalog</h3>
-                        <p class="text-gray-400 text-sm mt-1">Release 1 · 24 images · Rocky / Alma / RHEL 8–10, Ubuntu 24.04 / 26.04, Amazon Linux 2023 · x86_64 + arm64</p>
+                        <p class="text-gray-400 text-sm mt-1">Release 1 · 24 images, 18 on AWS Marketplace now · Rocky / Alma / RHEL 8–10, Ubuntu 24.04 / 26.04, Amazon Linux 2023 · x86_64 + arm64</p>
                     </div>
                     <div class="flex gap-2 flex-wrap" id="base-arch-filters">
                         <button class="px-3 py-1.5 rounded text-sm font-medium bg-yellow-600 text-white transition"
@@ -299,7 +299,7 @@
                     <div class="text-center">
                         <div class="bg-yellow-600 text-white w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center font-bold text-xl">1</div>
                         <h4 class="text-lg font-bold mb-2">Pick your OS</h4>
-                        <p class="text-gray-400 text-sm">Choose from the RHEL family (Rocky / Alma / BYOL RHEL 8–10), Ubuntu 24.04 or 26.04, or Amazon Linux 2023. x86_64 and arm64. The Base catalog above links each image to its AWS Marketplace listing. <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">Contact us</a> with questions, or browse our <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>.</p>
+                        <p class="text-gray-400 text-sm">Choose from the RHEL family (Rocky / Alma / BYOL RHEL 8–10), Ubuntu 24.04 or 26.04, or Amazon Linux 2023. x86_64 and arm64. The Base catalog above links each available image to its AWS Marketplace listing; the rest show Coming soon. <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">Contact us</a> with questions, or browse our <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>.</p>
                     </div>
                     <div class="text-center">
                         <div class="bg-yellow-600 text-white w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center font-bold text-xl">2</div>
@@ -487,7 +487,7 @@
                     <p class="text-gray-500 text-sm mb-5">Same rate on every instance type; EC2 instance costs billed separately by AWS</p>
                     <ul class="space-y-2 text-sm text-gray-300">
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Everything in Base</li>
-                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Full STIG or CIS Level 1/2 remediation</li>
+                        <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>STIG or CIS Level 1/2 remediation: each image applies the rules its profile can automate (for example, RHEL 9 STIG: 423 of 493 rules)</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Scored in-build against the SSG profile, refined values shown on each evidence page</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>90% floor · no-regression ratchet</li>
                         <li class="flex gap-2"><i data-lucide="check" class="w-4 h-4 text-yellow-500 shrink-0 mt-0.5"></i>Evidence bundle on request: ARF, HTML report, POA&amp;M, SBOM, CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed)</li>
@@ -523,7 +523,7 @@
                 </div>
                 <div>
                     <dt class="font-semibold text-white mb-2">Are listings live on AWS Marketplace?</dt>
-                    <dd class="text-gray-400 text-sm">Yes. StigReady Base (24 images) and StigReady Applied (56 images) are: the <a href="#base-tier" class="text-yellow-500 hover:underline">Base</a> and <a href="#applied-tier" class="text-yellow-500 hover:underline">Applied</a> catalogs link each image to its listing, or browse our <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>. Annual pricing is on each listing; email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a> for Private Offers or volume pricing. We do not publish AMI IDs here.</dd>
+                    <dd class="text-gray-400 text-sm">Yes. 18 of the 24 StigReady Base images and 46 of the 56 StigReady Applied images are on AWS Marketplace now: the <a href="#base-tier" class="text-yellow-500 hover:underline">Base</a> and <a href="#applied-tier" class="text-yellow-500 hover:underline">Applied</a> catalogs link each available image to its listing and show Coming soon, with no link, for the rest, or browse our <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>. Annual pricing is on each listing; email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a> for Private Offers or volume pricing. We do not publish AMI IDs here.</dd>
                 </div>
             </dl>
         </div>
