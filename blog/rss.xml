@@ -12,7 +12,7 @@
       <link>https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html</link>
       <guid isPermaLink="true">https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html</guid>
       <pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate>
-      <description>Target dates: StigForge roles on Ansible Galaxy on 2026-12-08, stigvalidated test profiles public on 2026-12-17. Neither is live yet.</description>
+      <description>Updated 2026-12-08: no StigForge role is on Ansible Galaxy yet and no stigvalidated test profile is public; neither release has a date now.</description>
     </item>
     <item>
       <title>Check a hardened RHEL 9 STIG AMI yourself: launch, set credentials, scan with OpenSCAP</title>
