@@ -174,11 +174,18 @@
                     <div class="text-xs text-gray-400 mt-0.5">$0.08/hr · Evidence bundle on request</div>
                 </a>
             </div>
-            <a href="#stigforge" class="block max-w-xl mx-auto mb-8 bg-gray-800 border border-gray-700 hover:border-yellow-600 text-white px-6 py-3 rounded-lg transition text-left">
-                <div class="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-0.5">StigForge</div>
-                <div class="font-bold">Public CIS / STIG Ansible roles</div>
-                <div class="text-xs text-gray-400 mt-0.5">Generated from SSG; scored by OpenSCAP on the images that bake them</div>
-            </a>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+                <a href="#stigforge" class="bg-gray-800 border border-gray-700 hover:border-yellow-600 text-white px-6 py-3 rounded-lg transition text-left">
+                    <div class="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-0.5">StigForge</div>
+                    <div class="font-bold">Public CIS / STIG Ansible roles</div>
+                    <div class="text-xs text-gray-400 mt-0.5">Generated from SSG; scored by OpenSCAP on the images that bake them. On GitHub now; our Ansible Galaxy namespace <span class="font-mono">stigready</span> has no roles yet.</div>
+                </a>
+                <a href="#stigvalidated" class="bg-gray-800 border border-gray-700 hover:border-yellow-600 text-white px-6 py-3 rounded-lg transition text-left">
+                    <div class="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-0.5">stigvalidated <span class="ml-1 uppercase tracking-widest">· Coming soon</span></div>
+                    <div class="font-bold">A second set of tests for each StigForge role</div>
+                    <div class="text-xs text-gray-400 mt-0.5">CINC Auditor tests written from SSG OVAL checks · nothing published yet</div>
+                </a>
+            </div>
             <div class="flex flex-col sm:flex-row justify-center gap-3 items-center">
                 <a href="mailto:contact@stigready.com"
                    class="inline-block bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-md font-bold text-lg transition">
@@ -421,7 +428,7 @@
 
             <div id="ansible-roles" class="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-10">
                 <h3 class="text-xl font-bold text-white mb-2">Roles</h3>
-                <p class="text-gray-400 text-sm mb-4">Public under <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig" class="text-yellow-500 hover:underline">github.com/stigready</a>.</p>
+                <p class="text-gray-400 text-sm mb-4">Public under <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig" class="text-yellow-500 hover:underline">github.com/stigready</a>. Our Ansible Galaxy namespace is <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" class="text-yellow-500 hover:underline" rel="noopener noreferrer">stigready</a>; no roles are published there yet (<a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html" class="text-yellow-500 hover:underline">release status</a>).</p>
                 <ul id="stigforge-role-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm mb-2">
                     <li class="text-gray-500">Loading…</li>
                 </ul>
