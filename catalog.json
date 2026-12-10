@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-10-26",
+  "generated": "2026-12-10",
   "products": [
     {
       "line": "stigapplied",
@@ -10,12 +10,12 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 98.7,
+      "score": null,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-legomgpozhorc",
-      "support_until": "2028-10-21"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -25,12 +25,12 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 98.7,
+      "score": null,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-svh2d7xet6tti",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -130,7 +130,7 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 98.9,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -145,7 +145,7 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 98.9,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.1",
       "availability": "available",
@@ -160,7 +160,7 @@
       "profile": "stig",
       "benchmark": "DISA RHEL 9 STIG",
       "fips": true,
-      "score": 95.8,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -177,10 +177,10 @@
       "fips": false,
       "score": 98.9,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-19"
+      "support_until": "2028-12-02"
     },
     {
       "line": "stigapplied",
@@ -192,10 +192,10 @@
       "fips": false,
       "score": 99.0,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.3",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-19"
+      "support_until": "2028-12-02"
     },
     {
       "line": "stigapplied",
@@ -222,10 +222,10 @@
       "fips": false,
       "score": 99.0,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.7",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-27lgkmv6o2xrk",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -237,10 +237,10 @@
       "fips": false,
       "score": 98.8,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-26ybrhglhdhwc",
-      "support_until": "2028-10-21"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigapplied",
@@ -267,10 +267,10 @@
       "fips": false,
       "score": 99.0,
       "boot_verified": true,
-      "version": "1.0.3",
+      "version": "1.0.8",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-4ctg4slpbsq5s",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -282,10 +282,10 @@
       "fips": false,
       "score": 98.8,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.7",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-fmopjb7sads5w",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -295,7 +295,7 @@
       "profile": "stig",
       "benchmark": "RHEL 10 STIG (Red Hat SSG content)",
       "fips": true,
-      "score": 97.2,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.1",
       "availability": "available",
@@ -400,7 +400,7 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 99.3,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.4",
       "availability": "available",
@@ -415,7 +415,7 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 99.2,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.3",
       "availability": "available",
@@ -445,7 +445,7 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 99.3,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.4",
       "availability": "available",
@@ -460,7 +460,7 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 99.2,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.4",
       "availability": "available",
@@ -475,7 +475,7 @@
       "profile": "stig",
       "benchmark": "DISA STIG",
       "fips": true,
-      "score": 96.4,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.3",
       "availability": "available",
@@ -492,10 +492,10 @@
       "fips": false,
       "score": 98.7,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-7vncf75lpyazy",
-      "support_until": "2028-10-20"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigapplied",
@@ -505,12 +505,12 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 98.6,
+      "score": null,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-4egjngwoa2ym6",
-      "support_until": "2028-10-20"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigapplied",
@@ -537,10 +537,10 @@
       "fips": false,
       "score": 98.7,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.7",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-rahgza5zk34dm",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigapplied",
@@ -552,10 +552,10 @@
       "fips": false,
       "score": 98.6,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.6",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-tzfagameesg56",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigapplied",
@@ -567,10 +567,10 @@
       "fips": true,
       "score": 96.6,
       "boot_verified": true,
-      "version": "1.0.1",
+      "version": "1.0.3",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-jyaelwvo5figu",
-      "support_until": "2028-10-19"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigapplied",
@@ -670,7 +670,7 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 98.9,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.1",
       "availability": "available",
@@ -685,7 +685,7 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 98.9,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.1",
       "availability": "available",
@@ -700,7 +700,7 @@
       "profile": "stig",
       "benchmark": "DISA RHEL 9 STIG",
       "fips": true,
-      "score": 95.6,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -715,7 +715,7 @@
       "profile": "cis-l1",
       "benchmark": "CIS Level 1",
       "fips": false,
-      "score": 98.9,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -730,7 +730,7 @@
       "profile": "cis-l2",
       "benchmark": "CIS Level 2",
       "fips": false,
-      "score": 99.0,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -835,7 +835,7 @@
       "profile": "stig",
       "benchmark": "DISA STIG",
       "fips": true,
-      "score": 93.6,
+      "score": null,
       "boot_verified": true,
       "version": "1.0.2",
       "availability": "available",
@@ -852,10 +852,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.13",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-ecio23vmv52ba",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigready",
@@ -867,10 +867,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.13",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-o7g4ftwo2ogxm",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigready",
@@ -897,10 +897,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.12",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-09"
     },
     {
       "line": "stigready",
@@ -927,10 +927,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.11",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-03"
     },
     {
       "line": "stigready",
@@ -972,10 +972,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.7",
+      "version": "1.0.12",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-shmrip65fxckk",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-24"
     },
     {
       "line": "stigready",
@@ -987,10 +987,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.27",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-u7w6ab7k5z5ou",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-21"
     },
     {
       "line": "stigready",
@@ -1062,10 +1062,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.6",
+      "version": "1.0.12",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-fexxr26qmi2km",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigready",
@@ -1077,10 +1077,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.15",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-w6amwabp375sk",
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-25"
     },
     {
       "line": "stigready",
@@ -1152,10 +1152,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.6",
+      "version": "1.0.7",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-06"
     },
     {
       "line": "stigready",
@@ -1167,10 +1167,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.7",
+      "version": "1.0.11",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-02"
     },
     {
       "line": "stigready",
@@ -1182,10 +1182,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.6",
+      "version": "1.0.8",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-11-07"
     },
     {
       "line": "stigready",
@@ -1197,10 +1197,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.7",
+      "version": "1.0.10",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-03"
     }
   ]
 }
