@@ -1,0 +1,19 @@
+# StigReady
+
+> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $649/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
+
+## Products
+- [Home: Base, Applied, pricing, FAQ](https://stigready.com/): catalog, pricing and FAQ
+- [StigReady Applied](https://stigready.com/applied/): CIS L1/L2 and STIG images with OpenSCAP scores
+- [Build evidence index](https://stigready.com/applied/evidence/): per-image score, exemptions, SBOM and signed digests
+- [AWS Marketplace seller profile](https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk): all listings
+
+## How-tos
+- [Check a hardened RHEL 9 STIG AMI yourself](https://stigready.com/blog/check-rhel9-stig-ami-openscap.html)
+- [Base vs Applied: which do you need?](https://stigready.com/blog/base-vs-applied.html)
+- [OpenSCAP evidence bundles](https://stigready.com/blog/openscap-evidence-bundles.html)
+- [Graviton and arm64 hardened AMIs](https://stigready.com/blog/graviton-arm64-hardened-amis.html)
+
+## Optional
+- [StigForge Ansible roles (GitHub)](https://github.com/orgs/stigready/repositories?q=cis+OR+stig)
+- [Data practices](https://stigready.com/data-practices/)

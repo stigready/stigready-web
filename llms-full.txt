@@ -1,0 +1,48 @@
+# StigReady
+
+> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $649/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
+
+This is the long form of https://stigready.com/llms.txt. Every statement here is also made on stigready.com. For which images are on AWS Marketplace now, use the machine-readable catalog, https://stigready.com/catalog.json (one row per image, with its availability and Marketplace listing URL), not this file.
+
+## Pricing
+- StigReady Base: $0.02/hr or $149/yr per instance. STIG disk layout, SSH hardening and cloud-ready defaults; you bring your own CIS/STIG profiles (for example the public StigForge roles).
+- StigReady Applied: $0.08/hr or $649/yr per instance. CIS Level 1/2 or STIG remediation of the rules each profile can automate, with published OpenSCAP scores and an evidence bundle.
+- Both are AWS Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size.
+- Annual pricing is on each listing. For Private Offers or volume pricing, email contact@stigready.com.
+
+## Products
+- [Home: Base, Applied, pricing, FAQ](https://stigready.com/): catalog, pricing and FAQ
+- [StigReady Applied](https://stigready.com/applied/): CIS L1/L2 and STIG images with OpenSCAP scores
+- [Build evidence index](https://stigready.com/applied/evidence/): per-image score, exemptions, CVE counts, SBOM and signed digests
+- [Image catalog (JSON)](https://stigready.com/catalog.json): every Base and Applied image, with availability and Marketplace listing URL
+- [AWS Marketplace seller profile](https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk): all listings
+
+## What each tier is
+- Base: the STIG disk layout (separate /home, /tmp, /var and audit mounts), SSH hardening, IMDSv2 enforced, SSM Agent pre-installed, cloud-init key-pair injection. Boot-tested on Nitro EC2. x86_64 and arm64 (Graviton).
+- Applied: CIS Benchmark Level 1, CIS Benchmark Level 2 or STIG remediation, on x86_64 and arm64 (Graviton). Each image has a public evidence page with its OpenSCAP score, exemptions with reasons, CVE counts, SBOM and signed digests.
+- Applied operating systems: RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8, 9 and 10, and Ubuntu 24.04. Which of these are on Marketplace today is in catalog.json.
+- Applied STIGs: the DISA STIG on RHEL 8 and 9 and Ubuntu 24.04; the DISA RHEL 8 or 9 STIG on Rocky Linux and AlmaLinux 8 and 9; the SCAP Security Guide's RHEL 10 STIG on RHEL 10 and Rocky Linux 10 (not DISA's RHEL 10 STIG V1R1).
+
+## How scores are measured
+Scores are measured in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page. Each evidence page states its own score, exemptions and scope.
+
+## How-tos
+- [Check a hardened RHEL 9 STIG AMI yourself](https://stigready.com/blog/check-rhel9-stig-ami-openscap.html): run the same OpenSCAP scan we run on a StigReady Applied RHEL 9 DISA STIG image, on your own instance, and compare it with our published score.
+- [Base vs Applied: which do you need?](https://stigready.com/blog/base-vs-applied.html): Base is layout and cloud hardening; Applied is scored CIS/STIG remediation with an evidence bundle.
+- [OpenSCAP evidence bundles](https://stigready.com/blog/openscap-evidence-bundles.html): the OpenSCAP ARF/HTML evidence auditors open; Applied scored bundles on request.
+- [Graviton and arm64 hardened AMIs](https://stigready.com/blog/graviton-arm64-hardened-amis.html): the same layout as x86, with scored Applied evidence or Base plus your own roles.
+- [STIG disk layout that won't fight you](https://stigready.com/blog/stig-disk-layout-that-wont-fight-you.html): the STIG LVM layout baked in at install.
+- [Base plus StigForge roles](https://stigready.com/blog/base-plus-stigforge-roles.html): use Base with the public StigForge CIS/STIG roles, or choose Applied for scored AMIs out of the box.
+- [RHEL 9 Base with the StigForge STIG role](https://stigready.com/blog/rhel9-base-stigforge-stig.html)
+- [Ubuntu 24.04 Base with the StigForge CIS role](https://stigready.com/blog/ubuntu24-base-stigforge-cis.html)
+
+## Contact
+- Sales, Private Offers and volume pricing: contact@stigready.com
+- Evidence bundles (OpenSCAP ARF result, HTML report, POA&M, SBOM and CVE scan) on request: support@stigready.com
+
+## Optional
+- [StigForge Ansible roles (GitHub)](https://github.com/orgs/stigready/repositories?q=cis+OR+stig)
+- [Data practices](https://stigready.com/data-practices/)
+
+## Notices
+StigReady is not affiliated with or endorsed by DISA, DoD, NIST or CIS, and does not claim certified, authorized or accredited status. All trademarks are the property of their respective owners.
