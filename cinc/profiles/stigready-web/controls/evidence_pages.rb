@@ -237,8 +237,17 @@ end
 control 'web-evidence-pages-say-what-was-assessed' do
   impact 1.0
   title 'Evidence pages name each STIG honestly and never print a CVE count Trivy could not assess'
+  # stigready-web#129: the fixed floor of 56 went stale once the extract covers only the Applied rows catalog.json
+  # marks available. The expected count comes from catalog.json (repo root), never from config/applied-evidence.json, so
+  # a truncated evidence extract cannot validate itself; an empty available set fails too.
+  available_applied_rows = EV_CATALOG.fetch('products', []).count { |p| p['line'] == 'stigapplied' && p['availability'] == 'available' }
+  describe 'available Applied rows of catalog.json' do
+    it("is more than 0 (#{available_applied_rows})") { expect(available_applied_rows).to be > 0 }
+  end
   describe 'version pages found' do
-    it { expect(EV_PAGES.size).to be >= 56 }
+    it("is one per available Applied row of catalog.json (#{EV_PAGES.size} pages, #{available_applied_rows} rows)") do
+      expect(EV_PAGES.size).to eq(available_applied_rows)
+    end
   end
   EV_PAGES_OF.call(%r{/(rhel|rocky|alma)-10-}).each do |rel, body|
     describe "#{rel} (EL 10: Trivy does not assess the OS packages)" do
