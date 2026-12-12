@@ -197,7 +197,51 @@ def accounts(regex: str | None) -> list[str] | None:
     return m.group(1).split("|") if m else None
 
 
-def head(title: str, desc: str, canonical: str) -> str:
+LOGO = f"{SITE}/assets/logo.png"
+# Search-result limits the SEO/AEO baseline (2026-12-11) holds every page to; main() refuses a page over either.
+MAX_TITLE = 60
+MAX_DESC = 160
+ORG = {"@type": "Organization", "name": "StigReady", "url": f"{SITE}/"}
+
+
+def jsonld(nodes: list[dict]) -> str:
+    """One JSON-LD block. An application/ld+json block is data, not script: the page CSP needs no hash for it
+    (scripts/csp-script-hashes.py skips JSON types). '<' is escaped so no text can close the element."""
+    doc = {"@context": "https://schema.org", "@graph": nodes}
+    return json.dumps(doc, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+
+
+def first_fit(limit: int, *options: str) -> str:
+    """The first wording within the limit; the last is used (and refused by main()) if none fits."""
+    return next((o for o in options if len(o) <= limit), options[-1])
+
+
+def breadcrumb(*trail: tuple[str, str]) -> dict:
+    """BreadcrumbList from (name, site-relative path) pairs; the home page is always first."""
+    items = [("StigReady", ""), *trail]
+    return {"@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": f"{SITE}/{p}"}
+                                for i, (n, p) in enumerate(items, 1)]}
+
+
+def product_node(c: dict, row: dict, rel_path: str, desc: str, version: bool) -> dict:
+    """schema.org Product for one image, from the build record and catalog.json only. An Offer appears only for a
+    row catalog.json marks available, with its own AWS Marketplace listing URL; no price is stated (the page shows none)."""
+    node: dict = {"@type": "Product", "@id": f"{SITE}/{rel_path}#product", "name": product_name(c),
+                  "description": desc, "url": f"{SITE}/{rel_path}", "brand": {"@type": "Brand", "name": "StigReady"},
+                  "category": "Hardened Amazon Machine Image"}
+    if version:
+        node["additionalProperty"] = [
+            {"@type": "PropertyValue", "name": "Version", "value": c["version"]},
+            {"@type": "PropertyValue", "name": "OpenSCAP score", "value": round(c["scorecard"]["score"], 1), "unitText": "percent"}]
+    if row.get("availability") == "available":
+        node["offers"] = {"@type": "Offer", "url": row["marketplace_url"], "availability": "https://schema.org/InStock",
+                          "seller": ORG}
+    return node
+
+
+def head(title: str, desc: str, canonical: str, nodes: list[dict]) -> str:
+    url = f"{SITE}/{canonical}"
     return f"""<!DOCTYPE html>
 <!-- SPDX-FileCopyrightText: 2026 StigReady -->
 <!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
@@ -212,8 +256,30 @@ def head(title: str, desc: str, canonical: str) -> str:
     <meta name="author" content="StigReady">
     <meta name="robots" content="index,follow">
     <meta name="theme-color" content="#0C2340">
-    <link rel="canonical" href="{SITE}/{canonical}">
+    <link rel="canonical" href="{url}">
     <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <link rel="apple-touch-icon" href="https://stigready.com/assets/logo.png">
+
+    <!-- Open Graph, as on the home page -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="{url}">
+    <meta property="og:title" content="{e(title)}">
+    <meta property="og:description" content="{e(desc)}">
+    <meta property="og:image" content="{LOGO}">
+    <meta property="og:image:alt" content="StigReady logo">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="{e(title)}">
+    <meta name="twitter:description" content="{e(desc)}">
+    <meta name="twitter:image" content="{LOGO}">
+
+    <script type="application/ld+json">
+{jsonld(nodes)}
+    </script>
     <link rel="stylesheet" href="/assets/css/site.css">
     <style>{STYLE}</style>
 </head>
@@ -451,10 +517,18 @@ def version_page(c: dict, row: dict, extracted: str) -> str:
     prof = c["ssg_profile"]
     fam = c["os_key"].split("-")[0]
     ver = c["version"]
-    title = f"{name} v{ver} — build evidence summary"
-    desc = (f"OpenSCAP score {sc['score']:.1f}% for {name} v{ver}: counts, exemptions with reasons, CVE counts, SBOM "
-            "and signed digests.")
-    body = [head(title, desc, page_rel(c))]
+    # The title keeps "<image label> (<arch>)": the STIG-name controls look for it in <title> and <h1>.
+    lab = f"{image_label(c)} ({c['arch']})"
+    title = first_fit(MAX_TITLE, f"{lab} v{ver} evidence", f"{lab} v{ver}")
+    desc = first_fit(MAX_DESC,
+                     f"{name} v{ver}: OpenSCAP score {sc['score']:.1f}%, rule counts, exemptions with reasons, CVE counts, SBOM and signed digests.",
+                     f"{name} v{ver}: OpenSCAP score {sc['score']:.1f}%, exemptions, CVE counts, SBOM and signed digests.")
+    pdesc = (f"StigReady Applied image for AWS: {image_label(c)} on {c['arch']}, with a published OpenSCAP score and "
+             "build evidence.")
+    body = [head(title, desc, page_rel(c), [
+        breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"),
+                   (lab, product_rel(c)), (f"v{ver}", page_rel(c))),
+        product_node(c, row, page_rel(c), pdesc, True)])]
     body.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)} <span class="gold">v{e(ver)}</span></h1>
         <p>Build evidence summary for version v{e(ver)} of this image, taken from that version's evidence bundle. The
@@ -583,7 +657,13 @@ def listing_sentence(row: dict, meta: dict) -> str:
 def product_page(versions: list[dict], row: dict, meta: dict) -> str:
     c = versions[-1]
     name = product_name(c)
-    out = [head(f"{name} — build evidence", f"Build evidence summaries for each version of {name}.", product_rel(c))]
+    lab = f"{image_label(c)} ({c['arch']})"
+    pdesc = (f"StigReady Applied image for AWS: {image_label(c)} on {c['arch']}, with a published OpenSCAP score and "
+             "build evidence.")
+    out = [head(first_fit(MAX_TITLE, f"{lab} evidence", lab),
+                f"OpenSCAP score and build evidence summaries for each version of {name}.", product_rel(c), [
+        breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"), (lab, product_rel(c))),
+        product_node(c, row, product_rel(c), pdesc, False)])]
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)}</h1>
         <p>Build evidence summaries for this image, one page per version. {listing_sentence(row, meta)}</p>
@@ -599,10 +679,11 @@ def product_page(versions: list[dict], row: dict, meta: dict) -> str:
 
 
 def index_page(cells: list[dict], cat: dict, meta: dict) -> str:
-    title = "StigReady Applied — build evidence summaries"
-    desc = ("Per-version evidence for every StigReady Applied image: OpenSCAP score and counts, exemptions with reasons, "
-            "CVE counts, SBOM and signed digests.")
-    out = [head(title, desc, "applied/evidence/")]
+    title = "StigReady Applied build evidence summaries"
+    desc = ("Per-version evidence for every StigReady Applied image: OpenSCAP scores, exemptions with reasons, CVE "
+            "counts, SBOM and signed digests.")
+    out = [head(title, desc, "applied/evidence/", [
+        breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"))])]
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3">StigReady Applied</p>
         <h1>Build evidence, <span class="gold">per version</span></h1>
         <p>Each StigReady Applied image version has a summary of its signed build evidence: the OpenSCAP score and rule
@@ -701,6 +782,24 @@ def main(argv=None) -> int:
                                 f"{', '.join(GO_BINARY_PACKAGES)}, and the page does not say so")
             if c["profile"] != "stig" and b"FIPS" in pages[d / "index.html"]:
                 problems.append(f"{c['cell']} v{c['version']}: a non-STIG page mentions FIPS")
+        seen_titles: dict[str, Path] = {}
+        for p, body in pages.items():
+            if p.name != "index.html":
+                continue
+            text = body.decode()
+            t = re.search(r"<title>(.*?)</title>", text, re.S)
+            d = re.search(r'<meta name="description" content="([^"]*)"', text)
+            t, d = html.unescape(t.group(1)) if t else "", html.unescape(d.group(1)) if d else ""
+            if not t or len(t) > MAX_TITLE:
+                problems.append(f"{rel(p)}: title is {len(t)} characters, the limit is {MAX_TITLE}: {t!r}")
+            if not d or len(d) > MAX_DESC:
+                problems.append(f"{rel(p)}: description is {len(d)} characters, the limit is {MAX_DESC}")
+            if t in seen_titles:
+                problems.append(f"{rel(p)}: same title as {rel(seen_titles[t])}: {t!r}")
+            seen_titles[t] = p
+            for need in ('property="og:title"', 'name="twitter:title"', 'type="application/ld+json"', '"BreadcrumbList"'):
+                if need not in text:
+                    problems.append(f"{rel(p)}: missing {need}")
         for p, body in pages.items():
             for n, line in enumerate(body.decode().splitlines(), 1):
                 m = INTERNAL.search(line)
