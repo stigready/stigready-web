@@ -232,8 +232,12 @@ def product_node(c: dict, row: dict, rel_path: str, desc: str, version: bool) ->
                   "category": "Hardened Amazon Machine Image"}
     if version:
         node["additionalProperty"] = [
-            {"@type": "PropertyValue", "name": "Version", "value": c["version"]},
-            {"@type": "PropertyValue", "name": "OpenSCAP score", "value": round(c["scorecard"]["score"], 1), "unitText": "percent"}]
+            {"@type": "PropertyValue", "name": "Version", "value": c["version"]}]
+        # A score catalog.json withholds (null, "pending inventory") is not stated in the structured data either.
+        if row.get("score") is not None:
+            node["additionalProperty"].append(
+                {"@type": "PropertyValue", "name": "OpenSCAP score", "value": round(c["scorecard"]["score"], 1),
+                 "unitText": "percent"})
     if row.get("availability") == "available":
         node["offers"] = {"@type": "Offer", "url": row["marketplace_url"], "availability": "https://schema.org/InStock",
                           "seller": ORG}
@@ -355,6 +359,69 @@ def matching_deferred(c: dict) -> bool:
     return bool(end) and str((c.get("cve") or {}).get("created_at", ""))[:10] < end
 
 
+# "pending review" (stigready-web#129, co-owner decision 2026-12-10): config/applied-evidence.json may list, at the top
+# level, entries {"cell", "evidence_version", "catalog_version", "reason"}. Such an entry says the cell keeps publishing
+# its previous evidence (evidence_version) while catalog.json sells a newer version (catalog_version) whose evidence has
+# not been reviewed. Only an entry that names exactly the record's version and exactly the catalog's version excuses the
+# version mismatch; once the newer evidence is reviewed, the record is replaced and the entry removed. The deferred
+# RHEL 10 CVE review check is not affected: a record whose own scan is unreviewed still fails.
+PENDING_REVIEW: dict[str, dict] = {}
+SCORE_PENDING = "pending inventory"
+
+
+def pending_covers(c: dict, row: dict | None) -> bool:
+    p = PENDING_REVIEW.get(c.get("cell"))
+    return bool(p) and row is not None and str(p.get("evidence_version")) == str(c.get("version")) \
+        and str(p.get("catalog_version")) == str(row.get("version"))
+
+
+def score_text(c: dict, row: dict | None) -> str:
+    """The score a page prints: the signed score, or "pending inventory" when catalog.json withholds it (null)."""
+    if row is not None and row.get("score") is None:
+        return SCORE_PENDING
+    return f"{c['scorecard']['score']:.1f}%"
+
+
+def product_desc(c: dict, row: dict | None) -> str:
+    """The Product description: it names a published score only when catalog.json publishes one."""
+    tail = ("with a published OpenSCAP score and build evidence." if row is None or row.get("score") is not None
+            else "with build evidence (OpenSCAP score pending inventory).")
+    return f"StigReady Applied image for AWS: {image_label(c)} on {c['arch']}, {tail}"
+
+
+def check_pending_review(doc: dict, cells: list[dict], cat: dict) -> None:
+    entries = doc.get("pending_review") or []
+    if not isinstance(entries, list):
+        problems.append("pending_review is not a list")
+        return
+    by_cell = {c.get("cell"): c for c in cells}
+    for p in entries:
+        if not isinstance(p, dict) or not {"cell", "evidence_version", "catalog_version", "reason"} <= set(p):
+            problems.append("pending_review entry lacks cell, evidence_version, catalog_version or reason")
+            continue
+        cell = p["cell"]
+        if cell in PENDING_REVIEW:
+            problems.append(f"{cell}: listed twice in pending_review")
+        PENDING_REVIEW[cell] = p
+        c = by_cell.get(cell)
+        if c is None or "os_key" not in c:
+            problems.append(f"{cell}: pending_review names a cell with no evidence record")
+            continue
+        row = cat.get((c["os_key"], c["arch"], c["profile"]))
+        if not pending_covers(c, row):
+            problems.append(f"{cell}: pending_review says evidence v{p['evidence_version']} while catalog.json sells "
+                            f"v{p['catalog_version']}, but the record is v{c.get('version')} and catalog.json sells "
+                            f"v{(row or {}).get('version')}; review done? publish the reviewed record and drop the entry")
+
+
+def pending_note(c: dict, row: dict | None) -> str:
+    """On a product page, say that the catalog version's evidence is not published yet (pending_review)."""
+    if not pending_covers(c, row):
+        return ""
+    return (f'        <p class="muted">The evidence summary for v{e(row["version"])} is pending review and is not '
+            f'published yet. The summary below is for v{e(c["version"])}.</p>\n')
+
+
 def check_record(c: dict, cat: dict) -> None:
     where = f"{c.get('cell')} v{c.get('version')}"
     for p in c.get("problems") or []:
@@ -377,9 +444,12 @@ def check_record(c: dict, cat: dict) -> None:
         problems.append(f"{where}: catalog.json marketplace_url is not under {LISTING_PREFIX}")
     if row.get("availability") == "coming-soon" and row.get("marketplace_url"):
         problems.append(f"{where}: a coming-soon row in catalog.json must not carry a Marketplace link")
-    if row.get("version") != c["version"]:
+    if row.get("version") != c["version"] and not pending_covers(c, row):
         problems.append(f"{where}: catalog.json sells v{row.get('version')}")
-    if row.get("score") != c["scorecard"]["score"]:
+    # A null catalog score is the catalog withholding a score the README Image Inventory does not back
+    # (stigready publish-catalog, marketplace-legal condition 4), not a different score. The page then shows
+    # "pending inventory" in place of the score (score_text()).
+    if row.get("score") is not None and row.get("score") != c["scorecard"]["score"]:
         problems.append(f"{where}: catalog.json score {row.get('score')} is not the signed score {c['scorecard']['score']}")
     sc = c["scorecard"]
     if sc["pass"] + sc["fail"] == 0 or round(100 * sc["pass"] / (sc["pass"] + sc["fail"]), 1) != sc["score"]:
@@ -520,11 +590,12 @@ def version_page(c: dict, row: dict, extracted: str) -> str:
     # The title keeps "<image label> (<arch>)": the STIG-name controls look for it in <title> and <h1>.
     lab = f"{image_label(c)} ({c['arch']})"
     title = first_fit(MAX_TITLE, f"{lab} v{ver} evidence", f"{lab} v{ver}")
+    st = score_text(c, row)
     desc = first_fit(MAX_DESC,
-                     f"{name} v{ver}: OpenSCAP score {sc['score']:.1f}%, rule counts, exemptions with reasons, CVE counts, SBOM and signed digests.",
-                     f"{name} v{ver}: OpenSCAP score {sc['score']:.1f}%, exemptions, CVE counts, SBOM and signed digests.")
-    pdesc = (f"StigReady Applied image for AWS: {image_label(c)} on {c['arch']}, with a published OpenSCAP score and "
-             "build evidence.")
+                     f"{name} v{ver}: OpenSCAP score {st}, rule counts, exemptions with reasons, CVE counts, SBOM and signed digests.",
+                     f"{name} v{ver}: OpenSCAP score {st}, exemptions, CVE counts, SBOM and signed digests.",
+                     f"{name} v{ver}: OpenSCAP score {st}, CVE counts, SBOM and signed digests.")
+    pdesc = product_desc(c, row)
     body = [head(title, desc, page_rel(c), [
         breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"),
                    (lab, product_rel(c)), (f"v{ver}", page_rel(c))),
@@ -536,7 +607,7 @@ def version_page(c: dict, row: dict, extracted: str) -> str:
         <p>{listing_link(row)} ·
         <a href="/{product_rel(c)}">All versions of this image</a> · <a href="/applied/evidence/">All Applied images</a></p>
         <div class="tiles">
-            <div class="tile"><div class="k">OpenSCAP score</div><div class="v">{sc['score']:.1f}%</div></div>
+            <div class="tile"><div class="k">OpenSCAP score</div><div class="v">{e(st)}</div></div>
             <div class="tile"><div class="k">Rules passed</div><div class="v">{e(sc['pass'])}</div></div>
             <div class="tile"><div class="k">Rules failed</div><div class="v">{e(sc['fail'])}</div></div>
             <div class="tile"><div class="k">Not applicable</div><div class="v">{e(sc['notapplicable'])}</div></div>
@@ -658,8 +729,7 @@ def product_page(versions: list[dict], row: dict, meta: dict) -> str:
     c = versions[-1]
     name = product_name(c)
     lab = f"{image_label(c)} ({c['arch']})"
-    pdesc = (f"StigReady Applied image for AWS: {image_label(c)} on {c['arch']}, with a published OpenSCAP score and "
-             "build evidence.")
+    pdesc = product_desc(c, row)
     out = [head(first_fit(MAX_TITLE, f"{lab} evidence", lab),
                 f"OpenSCAP score and build evidence summaries for each version of {name}.", product_rel(c), [
         breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"), (lab, product_rel(c))),
@@ -667,10 +737,10 @@ def product_page(versions: list[dict], row: dict, meta: dict) -> str:
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)}</h1>
         <p>Build evidence summaries for this image, one page per version. {listing_sentence(row, meta)}</p>
-        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
+{pending_note(c, row)}        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
     for v in sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True):
-        out.append(f"""        <tr><td>v{e(v['version'])}</td><td>{v['scorecard']['score']:.1f}%</td><td>{utc(v['xccdf']['start_time'])}</td><td><a href="/{page_rel(v)}">Summary</a></td></tr>
+        out.append(f"""        <tr><td>v{e(v['version'])}</td><td>{e(score_text(v, row))}</td><td>{utc(v['xccdf']['start_time'])}</td><td><a href="/{page_rel(v)}">Summary</a></td></tr>
 """)
     out.append("""        </tbody></table></div>
 """)
@@ -696,7 +766,7 @@ def index_page(cells: list[dict], cat: dict, meta: dict) -> str:
         <th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
     for c in sorted(cells, key=lambda c: (c["os_key"], c["profile"], c["arch"])):
-        out.append(f"""        <tr><td>{e(c['os'])}</td><td>{e(c['arch'])}</td><td>{e(profile_label(c).removeprefix('with '))}</td><td>v{e(c['version'])}</td><td>{c['scorecard']['score']:.1f}%</td><td>{utc(c['xccdf']['start_time'])[:10]}</td><td><a href="/{page_rel(c)}">Summary</a> · <a href="/{product_rel(c)}">All versions</a></td></tr>
+        out.append(f"""        <tr><td>{e(c['os'])}</td><td>{e(c['arch'])}</td><td>{e(profile_label(c).removeprefix('with '))}</td><td>v{e(c['version'])}</td><td>{e(score_text(c, cat.get((c['os_key'], c['arch'], c['profile']))))}</td><td>{utc(c['xccdf']['start_time'])[:10]}</td><td><a href="/{page_rel(c)}">Summary</a> · <a href="/{product_rel(c)}">All versions</a></td></tr>
 """)
     out.append("""        </tbody></table></div>
         <p class="muted mt-4">Scores measure each image against SCAP Security Guide content with OpenSCAP. They are not a
@@ -736,6 +806,8 @@ def main(argv=None) -> int:
     if not (doc.get("live_listings_checked") and doc.get("signatures_checked")):
         problems.append("the extract was made without the live-listing or signature check")
     cells = doc.get("cells") or []
+    PENDING_REVIEW.clear()
+    check_pending_review(doc, cells, cat)
     for c in cells:
         check_record(c, cat)
     for c in cells if not problems else []:

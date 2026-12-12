@@ -1,9 +1,35 @@
 {
  "schema": 1,
- "extracted_at": "2026-11-17T13:21:53Z",
- "catalog_generated": "2026-10-26",
+ "extracted_at": "2026-12-12T02:02:45Z",
+ "catalog_generated": "2026-12-10",
  "live_listings_checked": true,
  "signatures_checked": true,
+ "pending_review": [
+  {
+   "cell": "rhel-10-arm64-cis-l1",
+   "evidence_version": "1.0.2",
+   "catalog_version": "1.0.7",
+   "reason": "The catalog version's signed CVE scan is dated on or after 2026-10-31, when RHEL 10 CVE matching stopped being deferred; it is not published until reviewed."
+  },
+  {
+   "cell": "rhel-10-arm64-cis-l2",
+   "evidence_version": "1.0.2",
+   "catalog_version": "1.0.6",
+   "reason": "The catalog version's signed CVE scan is dated on or after 2026-10-31, when RHEL 10 CVE matching stopped being deferred; it is not published until reviewed."
+  },
+  {
+   "cell": "rhel-10-x86_64-cis-l1",
+   "evidence_version": "1.0.3",
+   "catalog_version": "1.0.8",
+   "reason": "The catalog version's signed CVE scan is dated on or after 2026-10-31, when RHEL 10 CVE matching stopped being deferred; it is not published until reviewed."
+  },
+  {
+   "cell": "rhel-10-x86_64-cis-l2",
+   "evidence_version": "1.0.2",
+   "catalog_version": "1.0.7",
+   "reason": "The catalog version's signed CVE scan is dated on or after 2026-10-31, when RHEL 10 CVE matching stopped being deferred; it is not published until reviewed."
+  }
+ ],
  "cells": [
   {
    "cell": "alma-10-arm64-cis-l1",
@@ -12,23 +38,23 @@
    "arch": "arm64",
    "profile": "cis-l1",
    "benchmark": "CIS Level 1",
-   "version": "1.0.2",
+   "version": "1.0.6",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": false,
-   "build_timestamp": "20261021T142647Z",
+   "build_timestamp": "20261124T145703Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-21T16:24:32Z",
-    "manifest_files": 21,
+    "signed_at": "2026-11-24T16:59:29Z",
+    "manifest_files": 70,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:e150099d4498a31f2a54c5d7d5ae9d654c1e268412567adb4b5b012c8e161223",
-    "openscap/results.xml": "sha256:e66676e60c46ee91259da17fd4412b956281678ed423687a65a7e34f58e1f9d4",
-    "trivy-cve.json": "sha256:973c4a1d13ec4d590cdd63e33c591cd96de118aab15a0967267113b9f300d183",
-    "alma-10-arm64-cis-l1-v1.0.2.log": "sha256:e02c8173fd7e2a295ac050285602beb1b17f3439a61e4b7151f7c51e35683910",
-    "sbom.cdx.json": "sha256:7d6ca5390b70b87080d192e4e8b8cc21e30a6b8c54e5c8dfbd802582ae1a9b95"
+    "openscap/results.xml": "sha256:cc2a60ce67f656137668d37ef1b8761bb842aacc260f0463184c483bca527e7b",
+    "trivy-cve.json": "sha256:4ec277f5f357740e3b06ff30551028c21a70f384e132e47a2b105104a9a83a53",
+    "alma-10-arm64-cis-l1-v1.0.6.log": "sha256:b12b7bc467099e3697c0db86c872cd727f4c5c75d13de66cf51e0fdd58d5b6a2",
+    "sbom.cdx.json": "sha256:4b412e7b0927e2038cd3c187ff3583d896a838b0449a15df79ec9e6d8b25a87e"
    },
    "scorecard": {
     "pass": 305,
@@ -46,174 +72,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-21T15:53:44+00:00",
-    "end_time": "2026-10-21T15:56:12+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.7,
-    "pass": 305,
-    "fail": 4,
-    "floor": 90,
-    "enforce": false,
-    "exempt_failures": 4,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "ensure_root_password_configured",
-     "title": "Ensure Authentication Required for Single User Mode",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_server_l1",
-    "title": "CIS Red Hat Enterprise Linux 10 Benchmark for Level 1 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-21T12:12:24.451679293-04:00",
-    "os_detected": "alma 10.2",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 340,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     },
-     "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
-      "distinct": {
-       "critical": 0,
-       "high": 4,
-       "medium": 12,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 4,
-       "medium": 12,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 25,
-     "medium": 79,
-     "fixable_critical": 0,
-     "fixable_high": 25,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:7d6ca5390b70b87080d192e4e8b8cc21e30a6b8c54e5c8dfbd802582ae1a9b95",
-    "bytes": 771123
-   }
-  },
-  {
-   "cell": "alma-10-x86_64-cis-l1",
-   "os": "AlmaLinux 10",
-   "os_key": "alma-10",
-   "arch": "x86_64",
-   "profile": "cis-l1",
-   "benchmark": "CIS Level 1",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T220221Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T22:23:47Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:e150099d4498a31f2a54c5d7d5ae9d654c1e268412567adb4b5b012c8e161223",
-    "openscap/results.xml": "sha256:d138cda689bfa3b6edeb84e875e6daf8fd30e17fc6cec2bb1e272cdfa2278f88",
-    "trivy-cve.json": "sha256:a5bddd33540992d0fc395d11d92a28e37a35acd71acafdd54863b5449f006388",
-    "alma-10-cis-l1-v1.0.2.log": "sha256:e8b6efae053723bb0bad19fde863aeb7895a755781d30177de8c8e3c29bc9ddd",
-    "sbom.cdx.json": "sha256:838fa9a041e612e05f0f908ed59bd8486653f0488d029e864f8f7659b43d04ac"
-   },
-   "scorecard": {
-    "pass": 305,
-    "fail": 4,
-    "score": 98.7,
-    "notapplicable": 15,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 749,
-     "pass": 305,
-     "notapplicable": 15,
-     "fail": 4
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T22:10:21+00:00",
-    "end_time": "2026-10-19T22:10:27+00:00",
+    "start_time": "2026-11-24T16:21:56+00:00",
+    "end_time": "2026-11-24T16:24:30+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
    },
    "gate": {
@@ -271,12 +131,12 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T18:12:20.327883085-04:00",
-    "os_detected": "alma 10.2",
+    "created_at": "2026-11-24T11:40:02.164472769-05:00",
+    "os_detected": "alma 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 340,
+      "packages": 365,
       "findings": 0,
       "distinct": {
        "critical": 0,
@@ -294,33 +154,39 @@
       }
      },
      "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
       "distinct": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-24T16:41:31Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-24T13:06:50.432258513Z",
+     "NextUpdate": "2026-11-25T13:06:50.432257847Z",
+     "DownloadedAt": "2026-11-24T14:56:35.785947831Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 25,
-     "medium": 79,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 25,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -332,9 +198,181 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:838fa9a041e612e05f0f908ed59bd8486653f0488d029e864f8f7659b43d04ac",
-    "bytes": 768468
+    "components": 644,
+    "sha256": "sha256:4b412e7b0927e2038cd3c187ff3583d896a838b0449a15df79ec9e6d8b25a87e",
+    "bytes": 1102704
+   }
+  },
+  {
+   "cell": "alma-10-x86_64-cis-l1",
+   "os": "AlmaLinux 10",
+   "os_key": "alma-10",
+   "arch": "x86_64",
+   "profile": "cis-l1",
+   "benchmark": "CIS Level 1",
+   "version": "1.0.6",
+   "problems": [],
+   "ami_matches_live_listing": true,
+   "fips": false,
+   "build_timestamp": "20261124T122934Z",
+   "signature": {
+    "status": "signed",
+    "signed_at": "2026-11-24T12:59:24Z",
+    "manifest_files": 70,
+    "cosign_verified": true
+   },
+   "signed_digests": {
+    "openscap/openscap-score.txt": "sha256:e150099d4498a31f2a54c5d7d5ae9d654c1e268412567adb4b5b012c8e161223",
+    "openscap/results.xml": "sha256:4315dfdcc06d2ab9063cb7ba6892274402156e21bd34eac4e6319c483afa90a0",
+    "trivy-cve.json": "sha256:7d7f4e0def4d7be06644719b0f25870d52d1955d74e524d676247141ffa17d65",
+    "alma-10-cis-l1-v1.0.6.log": "sha256:78c0c8854070361e7942e600331600da73f9e92e3fa1c34928c074dcf49bb31e",
+    "sbom.cdx.json": "sha256:862316466b1a4445b4b5719fc02919c0a7dec571f57b6267bc952f0cc7d9ae41"
+   },
+   "scorecard": {
+    "pass": 305,
+    "fail": 4,
+    "score": 98.7,
+    "notapplicable": 15,
+    "notchecked": 0
+   },
+   "xccdf": {
+    "results": {
+     "notselected": 749,
+     "pass": 305,
+     "notapplicable": 15,
+     "fail": 4
+    },
+    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
+    "ssg_version": "0.1.82",
+    "start_time": "2026-11-24T12:37:33+00:00",
+    "end_time": "2026-11-24T12:37:41+00:00",
+    "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
+   },
+   "gate": {
+    "status": "pass",
+    "score": 98.7,
+    "pass": 305,
+    "fail": 4,
+    "floor": 90,
+    "enforce": true,
+    "exempt_failures": 4,
+    "nonexempt_failures": 0
+   },
+   "exemptions": [
+    {
+     "rule": "ensure_root_password_configured",
+     "title": "Ensure Authentication Required for Single User Mode",
+     "disa": [],
+     "class": "aws-marketplace-conflict",
+     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
+     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
+    },
+    {
+     "rule": "grub2_password",
+     "title": "Set Boot Loader Password in grub2",
+     "disa": [],
+     "class": "aws-marketplace-conflict",
+     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
+     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
+    },
+    {
+     "rule": "ensure_redhat_gpgkey_installed",
+     "title": "Ensure Red Hat GPG Key Installed",
+     "disa": [],
+     "class": "derivative-os",
+     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
+     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
+    },
+    {
+     "rule": "service_systemd-journal-upload_enabled",
+     "title": "Enable systemd-journal-upload Service",
+     "disa": [],
+     "class": "remote-log-offload",
+     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
+     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
+    }
+   ],
+   "poam_signed": false,
+   "tailoring": [],
+   "ssg_profile": {
+    "id": "xccdf_org.ssgproject.content_profile_cis_server_l1",
+    "title": "CIS Red Hat Enterprise Linux 10 Benchmark for Level 1 - Server",
+    "tailored": false,
+    "scored_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
+   },
+   "cve": {
+    "scanner": "Trivy",
+    "scanner_version": "0.72.0",
+    "created_at": "2026-11-24T07:39:35.045612038-05:00",
+    "os_detected": "alma 10.3",
+    "classes": {
+     "os-pkgs": {
+      "targets": 1,
+      "packages": 365,
+      "findings": 0,
+      "distinct": {
+       "critical": 0,
+       "high": 0,
+       "medium": 0,
+       "low": 0,
+       "unknown": 0
+      },
+      "distinct_fixable": {
+       "critical": 0,
+       "high": 0,
+       "medium": 0,
+       "low": 0,
+       "unknown": 0
+      }
+     },
+     "lang-pkgs": {
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
+      "distinct": {
+       "critical": 0,
+       "high": 0,
+       "medium": 1,
+       "low": 0,
+       "unknown": 0
+      },
+      "distinct_fixable": {
+       "critical": 0,
+       "high": 0,
+       "medium": 1,
+       "low": 0,
+       "unknown": 0
+      }
+     }
+    },
+    "db": {
+     "RecordedAt": "2026-11-24T12:41:05Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-24T07:08:30.893544587Z",
+     "NextUpdate": "2026-11-25T07:08:30.893544124Z",
+     "DownloadedAt": "2026-11-24T12:29:04.121824818Z"
+    },
+    "gate": {
+     "status": "pass",
+     "critical": 0,
+     "high": 0,
+     "medium": 6,
+     "fixable_critical": 0,
+     "fixable_high": 0,
+     "unfixed_critical": 0,
+     "unfixed_high": 0
+    },
+    "severity_filter": [
+     "CRITICAL",
+     "HIGH",
+     "MEDIUM"
+    ]
+   },
+   "sbom": {
+    "format": "CycloneDX 1.6 JSON",
+    "components": 644,
+    "sha256": "sha256:862316466b1a4445b4b5719fc02919c0a7dec571f57b6267bc952f0cc7d9ae41",
+    "bytes": 1100207
    }
   },
   {
@@ -659,7 +697,7 @@
    "os_key": "alma-8",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 8 STIG",
    "version": "1.0.2",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -921,592 +959,6 @@
     "components": 437,
     "sha256": "sha256:f5949da8a3fada0a0d13d1fc0d4447f002b11b4a9ce88ebd41d088d0d9e9c3e4",
     "bytes": 978500
-   }
-  },
-  {
-   "cell": "alma-8-x86_64-cis-l1",
-   "os": "AlmaLinux 8",
-   "os_key": "alma-8",
-   "arch": "x86_64",
-   "profile": "cis-l1",
-   "benchmark": "CIS Level 1",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T202723Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T21:00:39Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:3a9936023ad4e116158ed8ff7fb38fc9eece61e63bc472a15af3ac7fc7bde0a9",
-    "openscap/results.xml": "sha256:9a369b93e749da6da578ce51379f47efac7e10407b4766b22f2a384a413e5334",
-    "trivy-cve.json": "sha256:c359dc845eb62f2dfe1496555ff312d05b385af9a91c82e887ff86dda50c606e",
-    "alma-8-cis-l1-v1.0.2.log": "sha256:da5ca29b0e39b18422320cbe9974c409cf1dbf90fb0010fcca382f160d394550",
-    "sbom.cdx.json": "sha256:68b9c6c19b38686505dc7b6ccde069e3f1cd4f4b0e950355c40ef2c086c655f0"
-   },
-   "scorecard": {
-    "pass": 313,
-    "fail": 4,
-    "score": 98.7,
-    "notapplicable": 23,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1361,
-     "pass": 313,
-     "notapplicable": 23,
-     "fail": 4
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-8",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T20:37:57+00:00",
-    "end_time": "2026-10-19T20:38:06+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.7,
-    "pass": 313,
-    "fail": 4,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 4,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "ensure_root_password_configured",
-     "title": "Ensure Authentication Required for Single User Mode",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "RHEL-08-010140"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_server_l1",
-    "title": "CIS Red Hat Enterprise Linux 8 Benchmark for Level 1 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T16:39:57.227755444-04:00",
-    "os_detected": "alma 8.10",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 435,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 436,
-    "sha256": "sha256:68b9c6c19b38686505dc7b6ccde069e3f1cd4f4b0e950355c40ef2c086c655f0",
-    "bytes": 968676
-   }
-  },
-  {
-   "cell": "alma-8-x86_64-cis-l2",
-   "os": "AlmaLinux 8",
-   "os_key": "alma-8",
-   "arch": "x86_64",
-   "profile": "cis-l2",
-   "benchmark": "CIS Level 2",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T211332Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T21:53:54Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:11e20ebcdabf4c71f53fd5f54b3e9efda465f8123f4fe2a0a1ba3a76903cef2d",
-    "openscap/results.xml": "sha256:6bf4cdb009cd445415c024c3f00e37ca783b1c2be1f9e8c068670cb88fd95364",
-    "trivy-cve.json": "sha256:ef03b4a508ee9a77735b67535c574149319cb329a389abcc9c22e3ef2a4f6e0d",
-    "alma-8-cis-l2-v1.0.2.log": "sha256:a6a1a252574b76ce155bc994ba1b4c22d9f0113b846cb805368b4ef0375bdae6",
-    "sbom.cdx.json": "sha256:1fa0176b7ca4785b188b087a7d10fcbdd2252569ce316e32f02fe92d086e8320"
-   },
-   "scorecard": {
-    "pass": 412,
-    "fail": 6,
-    "score": 98.6,
-    "notapplicable": 25,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1258,
-     "pass": 412,
-     "notapplicable": 25,
-     "fail": 6
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-8",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T21:28:02+00:00",
-    "end_time": "2026-10-19T21:28:15+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.6,
-    "pass": 412,
-    "fail": 6,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 6,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "ensure_root_password_configured",
-     "title": "Ensure Authentication Required for Single User Mode",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "RHEL-08-010140"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_remove_nopasswd",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo NOPASSWD",
-     "disa": [
-      "RHEL-08-010380"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    },
-    {
-     "rule": "kernel_module_overlayfs_disabled",
-     "title": "Ensure overlayfs kernel module is not available",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "Blocking the overlay module breaks Docker, containerd and Podman.",
-     "customer_action": "Blacklist overlay if the instance runs no containers."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis",
-    "title": "CIS Red Hat Enterprise Linux 8 Benchmark for Level 2 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T17:35:34.361770168-04:00",
-    "os_detected": "alma 8.10",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 435,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 436,
-    "sha256": "sha256:1fa0176b7ca4785b188b087a7d10fcbdd2252569ce316e32f02fe92d086e8320",
-    "bytes": 968676
-   }
-  },
-  {
-   "cell": "alma-8-x86_64-stig",
-   "os": "AlmaLinux 8",
-   "os_key": "alma-8",
-   "arch": "x86_64",
-   "profile": "stig",
-   "benchmark": "DISA STIG",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": true,
-   "build_timestamp": "20261019T232416Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-20T00:15:35Z",
-    "manifest_files": 22,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:d8ea5ba50b4e1a31215d620cf79dfb4d0689b25af9bd9838c0f5567f30ddafcf",
-    "openscap/results.xml": "sha256:9126e4e7a1ff9e456e63e26e177045cf035820e9d536feffa751315dfa44963f",
-    "poam.md": "sha256:984ab83c0d8b83abee4ab0a7f2928658f2e387cccb890dc49ae03436d4694a28",
-    "openscap/tailoring.xml": "sha256:ac00dfed536c13817fa3a785375483c7d1a4e01ca45516ff7700d1ec53e62fb0",
-    "trivy-cve.json": "sha256:6d706ebaa8c71416f420ef48a701585172b9c80da13c7e59a62b9915b9cedf2b",
-    "alma-8-stig-v1.0.2.log": "sha256:9c205ad42560c1fc1268b3a4c6301b8bcbff5c0334fb65d6ce835673fe82a6a7",
-    "sbom.cdx.json": "sha256:0f244f5d803c49ce74503bc1c98ed8daff74bad4cbd43fad4182472051494d13"
-   },
-   "scorecard": {
-    "pass": 336,
-    "fail": 16,
-    "score": 95.5,
-    "notapplicable": 31,
-    "notchecked": 10
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1308,
-     "pass": 336,
-     "notapplicable": 31,
-     "fail": 16,
-     "notchecked": 10
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-8",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T23:43:48+00:00",
-    "end_time": "2026-10-19T23:44:04+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_stig_stigready"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 95.5,
-    "pass": 336,
-    "fail": 16,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 16,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_uefi_admin_username",
-     "title": "Set the UEFI Boot Loader Admin Username to a Non-Default Value",
-     "disa": [
-      "RHEL-08-010141"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). A GRUB superuser only protects the boot loader together with its password hash, which cannot ship in the image.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password in the RHEL 8 UEFI grub.cfg, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "RHEL-08-010140"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_remove_nopasswd",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo NOPASSWD",
-     "disa": [
-      "RHEL-08-010380"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    },
-    {
-     "rule": "installed_OS_is_vendor_supported",
-     "title": "The Installed Operating System Is Vendor Supported",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "SSG's check recognises only Red Hat Enterprise Linux as vendor-supported and requires Red Hat's subscription-manager. Rocky Linux and AlmaLinux are the operating system the customer chose; neither can satisfy a check that names Red Hat.",
-     "customer_action": "None. If your accreditation requires a vendor-supported OS, use the RHEL image."
-    },
-    {
-     "rule": "fapolicy_default_deny",
-     "title": "Configure Fapolicy Module to Employ a Deny-all, Permit-by-exception Policy to Allow the Execution of Authorized Software Programs.",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "A default-deny fapolicyd allowlist blocks dnf, Ansible and every customer workload not in the list on a general-purpose image.",
-     "customer_action": "Build an allowlist for your workloads, then set fapolicyd to deny-by-default."
-    },
-    {
-     "rule": "network_configure_name_resolution",
-     "title": "Configure Multiple DNS Servers in /etc/resolv.conf",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The rule wants two DNS servers in resolv.conf. On EC2 the VPC resolver is supplied by DHCP; the AMI owner manages DNS.",
-     "customer_action": "Configure at least two name servers for your network, or keep the VPC resolver per your policy."
-    },
-    {
-     "rule": "selinux_context_elevation_for_sudo",
-     "title": "Elevate The SELinux Context When An Administrator Calls The Sudo Command",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The STIG's sudoers line (TYPE=sysadm_t ROLE=sysadm_r) makes sudo fail for the default unconfined_u login, so the image would have no working administrator.",
-     "customer_action": "Map your admin users to staff_u/sysadm_u, then add the TYPE/ROLE sudoers line."
-    },
-    {
-     "rule": "set_firewalld_default_zone",
-     "title": "Set Default firewalld Zone for Incoming Packets",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The rule wants DefaultZone=drop, so every inbound packet no rule allows is dropped. Which services an instance offers is the deployment's; a drop default on a generic AMI blocks every port the customer's workload needs until they open it, and on EC2 the security group already filters inbound traffic before it reaches the instance.",
-     "customer_action": "Allow your services in the drop zone (firewall-cmd --permanent --zone=drop --add-service=ssh, and each other service), then firewall-cmd --set-default-zone=drop and firewall-cmd --reload."
-    },
-    {
-     "rule": "sysctl_user_max_user_namespaces_no_remediation",
-     "title": "Disable the use of user namespaces",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The STIG itself says to set a non-zero value where containers run; rootless containers and sandboxes need user namespaces.",
-     "customer_action": "Set user.max_user_namespaces=0 if the instance runs no containers or sandboxes."
-    },
-    {
-     "rule": "rsyslog_encrypt_offload_defaultnetstreamdriver",
-     "title": "Ensure Rsyslog Encrypts Off-Loaded Audit Records",
-     "disa": [
-      "RHEL-08-030710"
-     ],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    },
-    {
-     "rule": "rsyslog_remote_loghost",
-     "title": "Ensure Logs Sent To Remote Host",
-     "disa": [
-      "RHEL-08-030690"
-     ],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    },
-    {
-     "rule": "package_opensc_installed",
-     "title": "Install the opensc Package For Multifactor Authentication",
-     "disa": [
-      "RHEL-08-010410"
-     ],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_certificate_verification",
-     "title": "Certificate status checking in SSSD",
-     "disa": [
-      "RHEL-08-010400"
-     ],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_enable_certmap",
-     "title": "Enable Certmap in SSSD",
-     "disa": [
-      "RHEL-08-020090"
-     ],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_enable_smartcards",
-     "title": "Enable Smartcards in SSSD",
-     "disa": [
-      "RHEL-08-020250"
-     ],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    }
-   ],
-   "poam_signed": true,
-   "tailoring": [
-    {
-     "variable": "var_accounts_authorized_local_users_regex",
-     "value": "^(root|bin|daemon|adm|lp|sync|shutdown|halt|mail|operator|games|ftp|nobody|pegasus|systemd-bus-proxy|systemd-network|dbus|polkitd|abrt|unbound|tss|libstoragemgmt|rpc|colord|usbmuxd$|pcp|saslauth|geoclue|setroubleshoot|rtkit|chrony|qemu|radvd|rpcuser|nfsnobody|pulse|gdm|gnome-initial-setup|postfix|avahi|ntp|sshd|tcpdump|oprofile|uuidd|systemd-resolve|systemd-coredump|sssd|rngd|ec2-user|fapolicyd)$",
-     "ssg_default": "^(root|bin|daemon|adm|lp|sync|shutdown|halt|mail|operator|games|ftp|nobody|tss|systemd-coredump|dbus|polkitd|avahi|colord|rtkit|pipewire|clevis|sssd|geoclue|flatpak|setroubleshoot|libstoragemgmt|systemd-oom|gdm|cockpit-ws|cockpit-wsinstance|gnome-initial-setup|sshd|chrony|dnsmasq|tcpdump|admin)$"
-    }
-   ],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_stig",
-    "title": "DISA STIG for Red Hat Enterprise Linux 8",
-    "tailored": true,
-    "scored_id": "xccdf_org.ssgproject.content_profile_stig_stigready"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T19:59:04.565388438-04:00",
-    "os_detected": "alma 8.10",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 443,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 444,
-    "sha256": "sha256:0f244f5d803c49ce74503bc1c98ed8daff74bad4cbd43fad4182472051494d13",
-    "bytes": 988595
    }
   },
   {
@@ -1801,7 +1253,7 @@
    "os_key": "alma-9",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 9 STIG",
    "version": "1.0.2",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -2061,560 +1513,6 @@
     "components": 385,
     "sha256": "sha256:8e1f21559766f05ffbbf2aae970ccb6730bb868e645c51df201235eedd182f81",
     "bytes": 845102
-   }
-  },
-  {
-   "cell": "alma-9-x86_64-cis-l1",
-   "os": "AlmaLinux 9",
-   "os_key": "alma-9",
-   "arch": "x86_64",
-   "profile": "cis-l1",
-   "benchmark": "CIS Level 1",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T085749Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T09:20:35Z",
-    "manifest_files": 20,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:dac0a61920113c9cf6a96bf3ef4fec4d6975d458cdd41943ccf24eed037c6871",
-    "openscap/results.xml": "sha256:d21b2637b1efb569613a7689b733d287e07a44f21375855b8a42fdca84401b20",
-    "trivy-cve.json": "sha256:d3abbb652731fd5e8f3fddd965f14072ed36e71d85a53c1ae01e95c453396f2b",
-    "alma-9-cis-l1-v1.0.2.log": "sha256:b70841be134fd4090a6f529be618d84ec93b34205515440a542874f61c9f5dd9",
-    "sbom.cdx.json": "sha256:3cd9d294c1f9b4eef626ef713f615c60c2c2b174ccf00ac5350715695de314c8"
-   },
-   "scorecard": {
-    "pass": 275,
-    "fail": 3,
-    "score": 98.9,
-    "notapplicable": 17,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1245,
-     "pass": 275,
-     "notapplicable": 17,
-     "fail": 3
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-9",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T09:06:52+00:00",
-    "end_time": "2026-10-19T09:07:02+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.9,
-    "pass": 275,
-    "fail": 3,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 3,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "ensure_root_password_configured",
-     "title": "Ensure Authentication Required for Single User Mode",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_server_l1",
-    "title": "CIS Red Hat Enterprise Linux 9 Benchmark for Level 1 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T05:08:58.828937408-04:00",
-    "os_detected": "alma 9.8",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 361,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 362,
-    "sha256": "sha256:3cd9d294c1f9b4eef626ef713f615c60c2c2b174ccf00ac5350715695de314c8",
-    "bytes": 783499
-   }
-  },
-  {
-   "cell": "alma-9-x86_64-cis-l2",
-   "os": "AlmaLinux 9",
-   "os_key": "alma-9",
-   "arch": "x86_64",
-   "profile": "cis-l2",
-   "benchmark": "CIS Level 2",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T093438Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T10:07:02Z",
-    "manifest_files": 20,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:1a5709d3879f1cb23f7f1091783e46428c79fbb6ca2bd4b3462ec6aad1bebad5",
-    "openscap/results.xml": "sha256:cfa36b58d1bd0ca0c2565000b2dd63d909223a5b484391ffbb13106049d03cc6",
-    "trivy-cve.json": "sha256:340c5dcb8d82ac2c215f842d618a6508891735b36ec39f1c6e7394c1728ac08c",
-    "alma-9-cis-l2-v1.0.2.log": "sha256:bad9ea0d49a31a011a426180790a4d568e5c8a5ace6c95d9e2f363563c0a7efe",
-    "sbom.cdx.json": "sha256:88b644c92a4cd8d01cdac791ea870af788f535d48e79402819d5dc005d762fa0"
-   },
-   "scorecard": {
-    "pass": 380,
-    "fail": 4,
-    "score": 99.0,
-    "notapplicable": 17,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1139,
-     "pass": 380,
-     "notapplicable": 17,
-     "fail": 4
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-9",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T09:48:29+00:00",
-    "end_time": "2026-10-19T09:48:42+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 99.0,
-    "pass": 380,
-    "fail": 4,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 4,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "ensure_root_password_configured",
-     "title": "Ensure Authentication Required for Single User Mode",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_remove_nopasswd",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo NOPASSWD",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis",
-    "title": "CIS Red Hat Enterprise Linux 9 Benchmark for Level 2 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T05:55:30.498141871-04:00",
-    "os_detected": "alma 9.8",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 363,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 364,
-    "sha256": "sha256:88b644c92a4cd8d01cdac791ea870af788f535d48e79402819d5dc005d762fa0",
-    "bytes": 788279
-   }
-  },
-  {
-   "cell": "alma-9-x86_64-stig",
-   "os": "AlmaLinux 9",
-   "os_key": "alma-9",
-   "arch": "x86_64",
-   "profile": "stig",
-   "benchmark": "DISA STIG",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": true,
-   "build_timestamp": "20261019T185450Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T19:35:36Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:27c9554742c751b372c429b4fe983097d45868f89d20863111d17babc49f688b",
-    "openscap/results.xml": "sha256:c8c89603aa9904c62eab013a0a63b36ff98029bfa5321ffb7776379e1b15c637",
-    "poam.md": "sha256:f8415c0c5ff11e0053b8499d4f0da46e9778099d23bc0ff50d899efce36b7566",
-    "openscap/tailoring.xml": "sha256:86412c0f6092baf692d302b63b1a5f396c897a6380be802e912b19eb334542a2",
-    "trivy-cve.json": "sha256:67668cbdb304e127b453a6d14db49cf58570e2886e9d8668e65a055ad37827ad",
-    "alma-9-stig-v1.0.2.log": "sha256:f5ae45a34618059e22d1a4ef9077d2d0b460a4752e85bc6ecf4bb80b6cbe174d",
-    "sbom.cdx.json": "sha256:a0f1908243ff2acb73fd0d1a8231d5562d9ff48d0afbf51d8e7953be0e77ec65"
-   },
-   "scorecard": {
-    "pass": 424,
-    "fail": 18,
-    "score": 95.9,
-    "notapplicable": 25,
-    "notchecked": 10
-   },
-   "xccdf": {
-    "results": {
-     "notselected": 1063,
-     "pass": 424,
-     "notapplicable": 25,
-     "notchecked": 10,
-     "fail": 18
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-9",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T19:14:05+00:00",
-    "end_time": "2026-10-19T19:14:15+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_stig_stigready"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 95.9,
-    "pass": 424,
-    "fail": 18,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 18,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_admin_username",
-     "title": "Set the Boot Loader Admin Username to a Non-Default Value",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_remove_nopasswd",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo NOPASSWD",
-     "disa": [],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "ensure_redhat_gpgkey_installed",
-     "title": "Ensure Red Hat GPG Key Installed",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "The check passes only when the OS is RHEL and Red Hat's own signing keys are installed (gpg-pubkey-fd431d51, the Red Hat release key, plus that release's auxiliary key). Rocky Linux and AlmaLinux sign their packages with their own release keys, so no derivative image can carry Red Hat's key honestly. What the rule protects -- packages are only installed when their signature verifies against the distribution's key -- is still enforced and scored on these images by ensure_gpgcheck_globally_activated and ensure_gpgcheck_never_disabled (and ensure_gpgcheck_local_packages on STIG), which pass.",
-     "customer_action": "None. The distribution's own key (RPM-GPG-KEY-Rocky-N or RPM-GPG-KEY-AlmaLinux-N) is installed and gpgcheck is on for every repository. If your accreditation requires Red Hat-signed packages, use the RHEL image."
-    },
-    {
-     "rule": "package_subscription-manager_installed",
-     "title": "Install subscription-manager Package",
-     "disa": [],
-     "class": "derivative-os",
-     "why": "SSG's check recognises only Red Hat Enterprise Linux as vendor-supported and requires Red Hat's subscription-manager. Rocky Linux and AlmaLinux are the operating system the customer chose; neither can satisfy a check that names Red Hat.",
-     "customer_action": "None. If your accreditation requires a vendor-supported OS, use the RHEL image."
-    },
-    {
-     "rule": "fapolicy_default_deny",
-     "title": "Configure Fapolicy Module to Employ a Deny-all, Permit-by-exception Policy to Allow the Execution of Authorized Software Programs.",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "A default-deny fapolicyd allowlist blocks dnf, Ansible and every customer workload not in the list on a general-purpose image.",
-     "customer_action": "Build an allowlist for your workloads, then set fapolicyd to deny-by-default."
-    },
-    {
-     "rule": "network_configure_name_resolution",
-     "title": "Configure Multiple DNS Servers in /etc/resolv.conf",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The rule wants two DNS servers in resolv.conf. On EC2 the VPC resolver is supplied by DHCP; the AMI owner manages DNS.",
-     "customer_action": "Configure at least two name servers for your network, or keep the VPC resolver per your policy."
-    },
-    {
-     "rule": "selinux_context_elevation_for_sudo",
-     "title": "Elevate The SELinux Context When An Administrator Calls The Sudo Command",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The STIG's sudoers line (TYPE=sysadm_t ROLE=sysadm_r) makes sudo fail for the default unconfined_u login, so the image would have no working administrator.",
-     "customer_action": "Map your admin users to staff_u/sysadm_u, then add the TYPE/ROLE sudoers line."
-    },
-    {
-     "rule": "sysctl_user_max_user_namespaces_no_remediation",
-     "title": "Disable the use of user namespaces",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "The STIG itself says to set a non-zero value where containers run; rootless containers and sandboxes need user namespaces.",
-     "customer_action": "Set user.max_user_namespaces=0 if the instance runs no containers or sandboxes."
-    },
-    {
-     "rule": "rsyslog_encrypt_offload_defaultnetstreamdriver",
-     "title": "Ensure Rsyslog Encrypts Off-Loaded Audit Records",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    },
-    {
-     "rule": "rsyslog_remote_loghost",
-     "title": "Ensure Logs Sent To Remote Host",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    },
-    {
-     "rule": "configure_opensc_card_drivers",
-     "title": "Configure opensc Smart Card Drivers",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "package_opensc_installed",
-     "title": "Install the opensc Package For Multifactor Authentication",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "package_pcsc-lite_installed",
-     "title": "Install the pcsc-lite package",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "service_pcscd_enabled",
-     "title": "Enable the pcscd Service",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_certificate_verification",
-     "title": "Certificate status checking in SSSD",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_enable_certmap",
-     "title": "Enable Certmap in SSSD",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    },
-    {
-     "rule": "sssd_enable_smartcards",
-     "title": "Enable Smartcards in SSSD",
-     "disa": [],
-     "class": "smartcard-cac",
-     "why": "Smart card (CAC/PIV) login needs a card reader and the customer's own PKI: their CA certificates, OCSP/CRL endpoints and certificate-to-user mapping. A cloud instance has no reader, and no CA or mapping we could ship is correct for any customer. Some of these rules only install or enable a package; they are exempt with the class so the image does not run a smart card stack that cannot be used, and the customer enables it with their PKI.",
-     "customer_action": "If you use CAC/PIV: install opensc and pcsc-lite, enable pcscd, install your CA bundle, and configure SSSD (or pam_pkcs11 on Ubuntu) certificate verification, OCSP/CRL and the certificate mapping for your directory."
-    }
-   ],
-   "poam_signed": true,
-   "tailoring": [
-    {
-     "variable": "var_accounts_authorized_local_users_regex",
-     "value": "^(root|bin|daemon|adm|lp|sync|shutdown|halt|mail|operator|games|ftp|nobody|tss|systemd-coredump|dbus|polkitd|avahi|colord|rtkit|pipewire|clevis|sssd|geoclue|flatpak|setroubleshoot|libstoragemgmt|systemd-oom|gdm|cockpit-ws|cockpit-wsinstance|gnome-initial-setup|sshd|chrony|dnsmasq|tcpdump|admin|ec2-user|unbound|fapolicyd|postfix)$",
-     "ssg_default": "^(root|bin|daemon|adm|lp|sync|shutdown|halt|mail|operator|games|ftp|nobody|tss|systemd-coredump|dbus|polkitd|avahi|colord|rtkit|pipewire|clevis|sssd|geoclue|flatpak|setroubleshoot|libstoragemgmt|systemd-oom|gdm|cockpit-ws|cockpit-wsinstance|gnome-initial-setup|sshd|chrony|dnsmasq|tcpdump|admin)$"
-    }
-   ],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_stig",
-    "title": "DISA STIG for Red Hat Enterprise Linux 9",
-    "tailored": true,
-    "scored_id": "xccdf_org.ssgproject.content_profile_stig_stigready"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T15:23:37.965257502-04:00",
-    "os_detected": "alma 9.8",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 387,
-      "findings": 0,
-      "distinct": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 0,
-     "high": 0,
-     "medium": 0,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 0,
-     "unfixed_high": 0
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 388,
-    "sha256": "sha256:a0f1908243ff2acb73fd0d1a8231d5562d9ff48d0afbf51d8e7953be0e77ec65",
-    "bytes": 848853
    }
   },
   {
@@ -2955,7 +1853,7 @@
    "os_key": "rhel-10",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "RHEL 10 STIG (Red Hat SSG content)",
    "version": "1.0.1",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -3507,7 +2405,7 @@
    "os_key": "rhel-10",
    "arch": "x86_64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "RHEL 10 STIG (Red Hat SSG content)",
    "version": "1.0.1",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -5976,23 +4874,23 @@
    "arch": "arm64",
    "profile": "cis-l1",
    "benchmark": "CIS Level 1",
-   "version": "1.0.2",
+   "version": "1.0.6",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": false,
-   "build_timestamp": "20261020T155847Z",
+   "build_timestamp": "20261125T061235Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-20T17:49:17Z",
-    "manifest_files": 21,
+    "signed_at": "2026-11-25T09:42:14Z",
+    "manifest_files": 70,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:e150099d4498a31f2a54c5d7d5ae9d654c1e268412567adb4b5b012c8e161223",
-    "openscap/results.xml": "sha256:75c5003bb46d06282efae6dbac9badea97fb48474ddae3c564df6d7832651f1b",
-    "trivy-cve.json": "sha256:55bda26700b6d37157b5af300831a378b097de37f47a8106bb349b6810a82efa",
-    "rocky-10-arm64-cis-l1-v1.0.2.log": "sha256:97544b70e8b69dd57c9e0bde1f73a5129d464317ecf9f8df5858766bc82b6c96",
-    "sbom.cdx.json": "sha256:22fd1c74d9d4e3a852f6d49584d492c0aed480cfafc806e0e9923c6195e76c73"
+    "openscap/results.xml": "sha256:6158768d1febf5a3c5cb5aed9b61b96335927b2072989fa2d39ccc75f2af2c88",
+    "trivy-cve.json": "sha256:93e78da696cd1268faf1c521441579c4efc0bdce7465e8ab3fe40b31193da132",
+    "rocky-10-arm64-cis-l1-v1.0.6.log": "sha256:2ed404827b91fa9de9d7a34a3ce5077cee92d75b57fbeb6d66b040f8cce11d40",
+    "sbom.cdx.json": "sha256:6444d431818387755a0f9c5d7e61e535a1b1f007164cf6757122ff37233bb8e9"
    },
    "scorecard": {
     "pass": 305,
@@ -6010,8 +4908,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-20T17:19:12+00:00",
-    "end_time": "2026-10-20T17:21:34+00:00",
+    "start_time": "2026-11-25T08:52:55+00:00",
+    "end_time": "2026-11-25T08:57:03+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
    },
    "gate": {
@@ -6020,7 +4918,7 @@
     "pass": 305,
     "fail": 4,
     "floor": 90,
-    "enforce": false,
+    "enforce": true,
     "exempt_failures": 4,
     "nonexempt_failures": 0
    },
@@ -6069,12 +4967,12 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-20T13:36:51.924605869-04:00",
-    "os_detected": "rocky 10.2",
+    "created_at": "2026-11-25T04:20:09.209624981-05:00",
+    "os_detected": "rocky 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 340,
+      "packages": 366,
       "findings": 0,
       "distinct": {
        "critical": 0,
@@ -6092,33 +4990,39 @@
       }
      },
      "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
       "distinct": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-25T09:22:48Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-25T01:10:40.560736298Z",
+     "NextUpdate": "2026-11-26T01:10:40.560735688Z",
+     "DownloadedAt": "2026-11-25T06:11:52.888365473Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 25,
-     "medium": 79,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 25,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -6130,9 +5034,9 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:22fd1c74d9d4e3a852f6d49584d492c0aed480cfafc806e0e9923c6195e76c73",
-    "bytes": 768658
+    "components": 645,
+    "sha256": "sha256:6444d431818387755a0f9c5d7e61e535a1b1f007164cf6757122ff37233bb8e9",
+    "bytes": 1101916
    }
   },
   {
@@ -6142,23 +5046,23 @@
    "arch": "arm64",
    "profile": "cis-l2",
    "benchmark": "CIS Level 2",
-   "version": "1.0.2",
+   "version": "1.0.6",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": false,
-   "build_timestamp": "20261020T180257Z",
+   "build_timestamp": "20261124T175131Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-20T21:45:01Z",
-    "manifest_files": 21,
+    "signed_at": "2026-11-24T23:30:59Z",
+    "manifest_files": 70,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:6e8017c8cc1fa8a17bd51d20ba4272496e67e1700cdd630d2ddbf82b28f2389e",
-    "openscap/results.xml": "sha256:ea1e41a34ef3b41478581f14ef5c53d5dd05c6f5cdde83736927dc1b75de3c3b",
-    "trivy-cve.json": "sha256:4c0cc38d6230b5b4c31712ed8f6aa16408ba3b51ae95ea2c48f5ae4bc75ddd00",
-    "rocky-10-arm64-cis-l2-v1.0.2.log": "sha256:06c85ff5ddc420314ae371f0fd3fabfcc995f85adc144fd9da74f9772e0e376e",
-    "sbom.cdx.json": "sha256:6adc23e94a2ccb4240841e5f5c0a27b8b604f5472b88387048ed37d0132588de"
+    "openscap/results.xml": "sha256:0c6ec8a2337ac88aac2abecd64e151747e4d47ec0b56d953451ff40a6080a28a",
+    "trivy-cve.json": "sha256:447b809803ef4ed7b5960d552ce8c2572784b6dfd7c31e17f713011d4208e14b",
+    "rocky-10-arm64-cis-l2-v1.0.6.log": "sha256:f7dc9ad74a911d7606a156339b11a6936d88e9b259927bdedd9f1a0da4e99388",
+    "sbom.cdx.json": "sha256:808bf01113e28c5a1f6ab43c3091191429289cff94f64734f0feda3720e8c044"
    },
    "scorecard": {
     "pass": 409,
@@ -6176,8 +5080,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-20T20:15:30+00:00",
-    "end_time": "2026-10-20T20:18:46+00:00",
+    "start_time": "2026-11-24T21:29:00+00:00",
+    "end_time": "2026-11-24T21:31:54+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_cis"
    },
    "gate": {
@@ -6186,7 +5090,7 @@
     "pass": 409,
     "fail": 6,
     "floor": 90,
-    "enforce": false,
+    "enforce": true,
     "exempt_failures": 6,
     "nonexempt_failures": 0
    },
@@ -6251,12 +5155,12 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-20T17:33:54.854429823-04:00",
-    "os_detected": "rocky 10.2",
+    "created_at": "2026-11-24T17:52:59.085326396-05:00",
+    "os_detected": "rocky 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 340,
+      "packages": 369,
       "findings": 0,
       "distinct": {
        "critical": 0,
@@ -6274,33 +5178,39 @@
       }
      },
      "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
       "distinct": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-24T22:54:52Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-24T13:06:50.432258513Z",
+     "NextUpdate": "2026-11-25T13:06:50.432257847Z",
+     "DownloadedAt": "2026-11-24T17:50:45.99823792Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 25,
-     "medium": 79,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 25,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -6312,9 +5222,9 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:6adc23e94a2ccb4240841e5f5c0a27b8b604f5472b88387048ed37d0132588de",
-    "bytes": 768658
+    "components": 648,
+    "sha256": "sha256:808bf01113e28c5a1f6ab43c3091191429289cff94f64734f0feda3720e8c044",
+    "bytes": 1109993
    }
   },
   {
@@ -6323,7 +5233,7 @@
    "os_key": "rocky-10",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "RHEL 10 STIG (Red Hat SSG content)",
    "version": "1.0.1",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -6568,23 +5478,23 @@
    "arch": "x86_64",
    "profile": "cis-l1",
    "benchmark": "CIS Level 1",
-   "version": "1.0.2",
+   "version": "1.0.7",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": false,
-   "build_timestamp": "20261019T215406Z",
+   "build_timestamp": "20261125T044219Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-19T22:16:06Z",
-    "manifest_files": 21,
+    "signed_at": "2026-11-25T05:13:34Z",
+    "manifest_files": 70,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:e150099d4498a31f2a54c5d7d5ae9d654c1e268412567adb4b5b012c8e161223",
-    "openscap/results.xml": "sha256:20e9336a19bf76fa68f9728d0a206c6f6bd95387791a980e9ada33b24f87d972",
-    "trivy-cve.json": "sha256:81c327e6af2e06e811d1101a0dde2e51bdeea97151587f153e9128ec1d330539",
-    "rocky-10-cis-l1-v1.0.2.log": "sha256:d29d0ae46e9aed2b47cfd91ac70d7129ada3b5b33418c8bb215cb6696b0251ec",
-    "sbom.cdx.json": "sha256:4b34a25e973fced535dfc7d2a7fdcd2f4ee9c391aa96a622e68a6cbf99ae60eb"
+    "openscap/results.xml": "sha256:ab67ee120d68383c930ec2a84732ea5bfc46078dcc52143418fe06806a91b89d",
+    "trivy-cve.json": "sha256:2b3cb5c7396dc1a274919ea76c12d70c35a29caa60cb1876e9f332e7332ff04e",
+    "rocky-10-cis-l1-v1.0.7.log": "sha256:c80d19ef05b97c1b7167e466b28b661c919a665897f863d1b42f1aaf60d8e5de",
+    "sbom.cdx.json": "sha256:fa563fb972ac975e37eae8f156e50696f148f6a008e3a3d2e0a7e019ac94a89f"
    },
    "scorecard": {
     "pass": 305,
@@ -6602,8 +5512,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T22:02:16+00:00",
-    "end_time": "2026-10-19T22:02:24+00:00",
+    "start_time": "2026-11-25T04:50:22+00:00",
+    "end_time": "2026-11-25T04:50:31+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_cis_server_l1"
    },
    "gate": {
@@ -6661,12 +5571,12 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T18:04:19.927182703-04:00",
-    "os_detected": "rocky 10.2",
+    "created_at": "2026-11-24T23:53:01.324562527-05:00",
+    "os_detected": "rocky 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 340,
+      "packages": 366,
       "findings": 0,
       "distinct": {
        "critical": 0,
@@ -6684,33 +5594,39 @@
       }
      },
      "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
       "distinct": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-25T04:54:42Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-25T01:10:40.560736298Z",
+     "NextUpdate": "2026-11-26T01:10:40.560735688Z",
+     "DownloadedAt": "2026-11-25T04:41:49.899769498Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 25,
-     "medium": 79,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 25,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -6722,9 +5638,9 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:4b34a25e973fced535dfc7d2a7fdcd2f4ee9c391aa96a622e68a6cbf99ae60eb",
-    "bytes": 765836
+    "components": 645,
+    "sha256": "sha256:fa563fb972ac975e37eae8f156e50696f148f6a008e3a3d2e0a7e019ac94a89f",
+    "bytes": 1099159
    }
   },
   {
@@ -6734,23 +5650,23 @@
    "arch": "x86_64",
    "profile": "cis-l2",
    "benchmark": "CIS Level 2",
-   "version": "1.0.2",
+   "version": "1.0.6",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": false,
-   "build_timestamp": "20261019T085810Z",
+   "build_timestamp": "20261125T054344Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-19T09:29:37Z",
-    "manifest_files": 20,
+    "signed_at": "2026-11-25T06:39:24Z",
+    "manifest_files": 70,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:26303d11139f5316c04b1eb74126c4fe78d2de604ef05e5395e33fae31f2a6ed",
-    "openscap/results.xml": "sha256:1a5a3ad8719b99b1575ce2a6d0a9542e29821af7905970a6f630d7c1e5374d30",
-    "trivy-cve.json": "sha256:1349c235b3687bac230cfed70fc1cae871f224781bed8b825aa6dd0d7d368778",
-    "rocky-10-cis-l2-v1.0.2.log": "sha256:f6a7ba822e31369c22fc8707edf1174054e11fbca1b33da0bfb21b7bcd7d4451",
-    "sbom.cdx.json": "sha256:8439a268031a04cfa7e5d6b4cc5bdc6438d289b5589bbd5337d9e512170b46cd"
+    "openscap/results.xml": "sha256:d496f805edda67a19b6f8da1a3f8e6b69a646900696c8c1039921febc0553dd4",
+    "trivy-cve.json": "sha256:dc0f72ae646f7b0c51a8679ca6f93ea2b629de5a0b5b6bf2ccc9790d29f747c3",
+    "rocky-10-cis-l2-v1.0.6.log": "sha256:857121a44194b062321383ec87e07c9bc3c523ff499ac7a2b2e3e9341a665a98",
+    "sbom.cdx.json": "sha256:4758c9a7445d1bed1ed4077858a4603bf38caa92a3125512508cfcd73deb533f"
    },
    "scorecard": {
     "pass": 417,
@@ -6768,8 +5684,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T09:11:23+00:00",
-    "end_time": "2026-10-19T09:11:34+00:00",
+    "start_time": "2026-11-25T05:56:00+00:00",
+    "end_time": "2026-11-25T05:56:11+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_cis"
    },
    "gate": {
@@ -6843,12 +5759,12 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T05:17:33.694529267-04:00",
-    "os_detected": "rocky 10.2",
+    "created_at": "2026-11-25T01:03:05.759562283-05:00",
+    "os_detected": "rocky 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 340,
+      "packages": 369,
       "findings": 0,
       "distinct": {
        "critical": 0,
@@ -6866,33 +5782,39 @@
       }
      },
      "lang-pkgs": {
-      "targets": 6,
-      "packages": 168,
-      "findings": 104,
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
       "distinct": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 4,
-       "medium": 12,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-25T06:04:36Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-25T01:10:40.560736298Z",
+     "NextUpdate": "2026-11-26T01:10:40.560735688Z",
+     "DownloadedAt": "2026-11-25T05:43:13.943528848Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 25,
-     "medium": 79,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 25,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -6904,9 +5826,9 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 341,
-    "sha256": "sha256:8439a268031a04cfa7e5d6b4cc5bdc6438d289b5589bbd5337d9e512170b46cd",
-    "bytes": 765836
+    "components": 648,
+    "sha256": "sha256:4758c9a7445d1bed1ed4077858a4603bf38caa92a3125512508cfcd73deb533f",
+    "bytes": 1107205
    }
   },
   {
@@ -6915,26 +5837,26 @@
    "os_key": "rocky-10",
    "arch": "x86_64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
-   "version": "1.0.1",
+   "benchmark": "RHEL 10 STIG (Red Hat SSG content)",
+   "version": "1.0.3",
    "problems": [],
    "ami_matches_live_listing": true,
    "fips": true,
-   "build_timestamp": "20261019T222934Z",
+   "build_timestamp": "20261125T173117Z",
    "signature": {
     "status": "signed",
-    "signed_at": "2026-10-19T23:10:59Z",
-    "manifest_files": 22,
+    "signed_at": "2026-11-25T18:47:28Z",
+    "manifest_files": 74,
     "cosign_verified": true
    },
    "signed_digests": {
     "openscap/openscap-score.txt": "sha256:12383604ef211132cba795d5303d0398a6e419f0d1271de4fa61fd2766d847de",
-    "openscap/results.xml": "sha256:4c4c8903cb0622de5bee04fe1fb1b377c6eae8c07240c500ead395a80a9f39f7",
+    "openscap/results.xml": "sha256:7f7eba3ff1ff81f5c37a32dd8d035aa518aacf007a66a5aec01d9826a0361f19",
     "poam.md": "sha256:350d9da87e1fd2ec42ffb2f63e03d8848656ce85ab46062f09a5e22c7935823e",
-    "openscap/tailoring.xml": "sha256:304487f43fb8545b2dc0be2b5a9cf4162ff24e08002ecdd3b6fd576525a8a43f",
-    "trivy-cve.json": "sha256:6d904ef976eb4185d8cb9e38deda6ac6dd69ea020734ff9ef2fa711c023e3dda",
-    "rocky-10-stig-v1.0.1.log": "sha256:1b80e3dc36ed7a498bf59386c47e4ad0729ff98639bd121d2c2a8dc57ccf502e",
-    "sbom.cdx.json": "sha256:991c3496fd9b1b9c4fdeae9f0051a76e62144097a01b487e303a1846bfee430d"
+    "openscap/tailoring.xml": "sha256:e72073cfcb8d7b88d2ebb38b85fd3bea6781b24f720820620a62e1965757f2b7",
+    "trivy-cve.json": "sha256:c79aea4bd536fc1850c2a8bba626bf34b59db811bced106428e0ab39e95ae13a",
+    "rocky-10-stig-v1.0.3.log": "sha256:e48fece010bccb4454b12cb1d0a55cb49d447d92ae282063dc5948892a038581",
+    "sbom.cdx.json": "sha256:ae2460374d2f0b26d71c7cae957ba6649bc0f86c3b6ae97973d3af5a9111e463"
    },
    "scorecard": {
     "pass": 420,
@@ -6953,8 +5875,8 @@
     },
     "benchmark_id": "xccdf_org.ssgproject.content_benchmark_RHEL-10",
     "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T22:49:35+00:00",
-    "end_time": "2026-10-19T22:49:49+00:00",
+    "start_time": "2026-11-25T17:46:11+00:00",
+    "end_time": "2026-11-25T17:46:23+00:00",
     "profile_id": "xccdf_org.ssgproject.content_profile_stig_stigready"
    },
    "gate": {
@@ -7106,37 +6028,62 @@
    "cve": {
     "scanner": "Trivy",
     "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T19:00:10.696376789-04:00",
-    "os_detected": "rocky 10.2",
+    "created_at": "2026-11-25T12:56:31.32139998-05:00",
+    "os_detected": "rocky 10.3",
     "classes": {
      "os-pkgs": {
       "targets": 1,
-      "packages": 383,
-      "findings": 80,
+      "packages": 394,
+      "findings": 0,
       "distinct": {
        "critical": 0,
-       "high": 20,
+       "high": 0,
        "medium": 0,
        "low": 0,
        "unknown": 0
       },
       "distinct_fixable": {
        "critical": 0,
-       "high": 20,
+       "high": 0,
        "medium": 0,
+       "low": 0,
+       "unknown": 0
+      }
+     },
+     "lang-pkgs": {
+      "targets": 1,
+      "packages": 278,
+      "findings": 6,
+      "distinct": {
+       "critical": 0,
+       "high": 0,
+       "medium": 1,
+       "low": 0,
+       "unknown": 0
+      },
+      "distinct_fixable": {
+       "critical": 0,
+       "high": 0,
+       "medium": 1,
        "low": 0,
        "unknown": 0
       }
      }
     },
-    "db": null,
+    "db": {
+     "RecordedAt": "2026-11-25T17:57:52Z",
+     "Version": 2,
+     "UpdatedAt": "2026-11-25T13:07:24.554567818Z",
+     "NextUpdate": "2026-11-26T13:07:24.554567247Z",
+     "DownloadedAt": "2026-11-25T17:30:48.67735324Z"
+    },
     "gate": {
      "status": "pass",
      "critical": 0,
-     "high": 80,
-     "medium": 0,
+     "high": 0,
+     "medium": 6,
      "fixable_critical": 0,
-     "fixable_high": 80,
+     "fixable_high": 0,
      "unfixed_critical": 0,
      "unfixed_high": 0
     },
@@ -7148,9 +6095,9 @@
    },
    "sbom": {
     "format": "CycloneDX 1.6 JSON",
-    "components": 384,
-    "sha256": "sha256:991c3496fd9b1b9c4fdeae9f0051a76e62144097a01b487e303a1846bfee430d",
-    "bytes": 873248
+    "components": 673,
+    "sha256": "sha256:ae2460374d2f0b26d71c7cae957ba6649bc0f86c3b6ae97973d3af5a9111e463",
+    "bytes": 1173820
    }
   },
   {
@@ -7479,7 +6426,7 @@
    "os_key": "rocky-8",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 8 STIG",
    "version": "1.0.1",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -8071,7 +7018,7 @@
    "os_key": "rocky-8",
    "arch": "x86_64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 8 STIG",
    "version": "1.0.2",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -8639,7 +7586,7 @@
    "os_key": "rocky-9",
    "arch": "arm64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 9 STIG",
    "version": "1.0.2",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -9249,7 +8196,7 @@
    "os_key": "rocky-9",
    "arch": "x86_64",
    "profile": "stig",
-   "benchmark": "DISA STIG",
+   "benchmark": "DISA RHEL 9 STIG",
    "version": "1.0.2",
    "problems": [],
    "ami_matches_live_listing": true,
@@ -9558,310 +8505,6 @@
    }
   },
   {
-   "cell": "ubuntu-24.04-arm64-cis-l1",
-   "os": "Ubuntu 24.04",
-   "os_key": "ubuntu-24.04",
-   "arch": "arm64",
-   "profile": "cis-l1",
-   "benchmark": "CIS Level 1",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261020T062700Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-20T09:25:42Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:d75bebc48aebfe15c5fc61087db06f88f719be579aed26417a28ec41a3620fab",
-    "openscap/results.xml": "sha256:020c95f7e87a761e56370b85723ae5ea395c95ffd14cfb00ad518603d231e827",
-    "trivy-cve.json": "sha256:f2fa80883e871973dd8a8cb563b7886ae436eaa1bb1393c1944aa4babfcc65e9",
-    "ubuntu-24.04-arm64-cis-l1-v1.0.2.log": "sha256:4c677a7b8f5a28f9e486dda189c1c0bc75c32d45464a58792184f91e5b44d8ec",
-    "sbom.cdx.json": "sha256:676e1faaf4755fa1d77b98ab8076cd5fa7a86629c5c74ca08a842c94e9f25952"
-   },
-   "scorecard": {
-    "pass": 366,
-    "fail": 3,
-    "score": 99.2,
-    "notapplicable": 39,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "pass": 366,
-     "notselected": 240,
-     "notapplicable": 39,
-     "fail": 3
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_UBUNTU_24-04",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-20T08:40:36+00:00",
-    "end_time": "2026-10-20T08:45:25+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_level1_server"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 99.2,
-    "pass": 366,
-    "fail": 3,
-    "floor": 90,
-    "enforce": false,
-    "exempt_failures": 3,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_level1_server",
-    "title": "CIS Ubuntu Linux 24.04 LTS Benchmark for Level 1 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_level1_server"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-20T05:10:08.18039521-04:00",
-    "os_detected": "ubuntu 24.04",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 430,
-      "findings": 8368,
-      "distinct": {
-       "critical": 11,
-       "high": 298,
-       "medium": 1818,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 44,
-     "high": 1192,
-     "medium": 7132,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 11,
-     "unfixed_high": 298
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 434,
-    "sha256": "sha256:676e1faaf4755fa1d77b98ab8076cd5fa7a86629c5c74ca08a842c94e9f25952",
-    "bytes": 901218
-   }
-  },
-  {
-   "cell": "ubuntu-24.04-arm64-cis-l2",
-   "os": "Ubuntu 24.04",
-   "os_key": "ubuntu-24.04",
-   "arch": "arm64",
-   "profile": "cis-l2",
-   "benchmark": "CIS Level 2",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261021T104400Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-21T14:20:22Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:b5e14494bf58a36dcee5eaf093f0936a8d43900ea7744b2b1141e51c9db03f3e",
-    "openscap/results.xml": "sha256:273d9f4b1a0820a318a69b2678b61e1f7a73f9a3812965bf5438fadb9b5ea6cc",
-    "trivy-cve.json": "sha256:fcb92f1deebede792bcb6003b783e1b6efc6755b5d146a2a1e5b66e647f6b226",
-    "ubuntu-24.04-arm64-cis-l2-v1.0.2.log": "sha256:bdf5b93bf01e7403c6713881e2dd810e31bca3484280b805778a6dc873dbb003",
-    "sbom.cdx.json": "sha256:5f976ebfc6e802e27376ffc311038fca400adbe5377f2a0c7af5f6e0ef0c1e9a"
-   },
-   "scorecard": {
-    "pass": 456,
-    "fail": 5,
-    "score": 98.9,
-    "notapplicable": 49,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "pass": 456,
-     "notselected": 138,
-     "notapplicable": 49,
-     "fail": 5
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_UBUNTU_24-04",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-21T13:33:29+00:00",
-    "end_time": "2026-10-21T13:38:46+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_level2_server"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.9,
-    "pass": 456,
-    "fail": 5,
-    "floor": 90,
-    "enforce": false,
-    "exempt_failures": 5,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_require_authentication",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo",
-     "disa": [
-      "UBTU-24-300021"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "kernel_module_overlayfs_disabled",
-     "title": "Ensure overlayfs kernel module is not available",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "Blocking the overlay module breaks Docker, containerd and Podman.",
-     "customer_action": "Blacklist overlay if the instance runs no containers."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_level2_server",
-    "title": "CIS Ubuntu Linux 24.04 LTS Benchmark for Level 2 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_level2_server"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-21T10:04:56.791190593-04:00",
-    "os_detected": "ubuntu 24.04",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 431,
-      "findings": 9106,
-      "distinct": {
-       "critical": 14,
-       "high": 372,
-       "medium": 1927,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 56,
-     "high": 1488,
-     "medium": 7562,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 14,
-     "unfixed_high": 372
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 435,
-    "sha256": "sha256:5f976ebfc6e802e27376ffc311038fca400adbe5377f2a0c7af5f6e0ef0c1e9a",
-    "bytes": 904039
-   }
-  },
-  {
    "cell": "ubuntu-24.04-arm64-stig",
    "os": "Ubuntu 24.04",
    "os_key": "ubuntu-24.04",
@@ -10114,310 +8757,6 @@
     "components": 444,
     "sha256": "sha256:96454cf9cd750cfe5c8582778c1b70815fb107fe9376a389d8288ef419ad9b76",
     "bytes": 926709
-   }
-  },
-  {
-   "cell": "ubuntu-24.04-x86_64-cis-l1",
-   "os": "Ubuntu 24.04",
-   "os_key": "ubuntu-24.04",
-   "arch": "x86_64",
-   "profile": "cis-l1",
-   "benchmark": "CIS Level 1",
-   "version": "1.0.1",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T202438Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T21:00:37Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:d75bebc48aebfe15c5fc61087db06f88f719be579aed26417a28ec41a3620fab",
-    "openscap/results.xml": "sha256:196c8b3b1530e7ffcd568094d19e7f27139da853d0a50304d3a7c57cda496e3e",
-    "trivy-cve.json": "sha256:115e3b66f21ddd1085166571417dc7b97ba77a04f0ef0e3631471e1ff0ab6bd7",
-    "ubuntu-24.04-cis-l1-v1.0.1.log": "sha256:4981cf9ee1af392c0a7e3256e6111e0be8393995fd7e935d6fde16ebf18ac74e",
-    "sbom.cdx.json": "sha256:7e7e4ab46e1b977302f57777a0f2d154dd008d36f09067fc0eec9e73a37af472"
-   },
-   "scorecard": {
-    "pass": 366,
-    "fail": 3,
-    "score": 99.2,
-    "notapplicable": 39,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "pass": 366,
-     "notselected": 240,
-     "notapplicable": 39,
-     "fail": 3
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_UBUNTU_24-04",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T20:37:13+00:00",
-    "end_time": "2026-10-19T20:37:26+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_level1_server"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 99.2,
-    "pass": 366,
-    "fail": 3,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 3,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_level1_server",
-    "title": "CIS Ubuntu Linux 24.04 LTS Benchmark for Level 1 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_level1_server"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T16:39:31.418932587-04:00",
-    "os_detected": "ubuntu 24.04",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 444,
-      "findings": 9766,
-      "distinct": {
-       "critical": 3,
-       "high": 128,
-       "medium": 2353,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 12,
-     "high": 512,
-     "medium": 9242,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 3,
-     "unfixed_high": 128
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 448,
-    "sha256": "sha256:7e7e4ab46e1b977302f57777a0f2d154dd008d36f09067fc0eec9e73a37af472",
-    "bytes": 930374
-   }
-  },
-  {
-   "cell": "ubuntu-24.04-x86_64-cis-l2",
-   "os": "Ubuntu 24.04",
-   "os_key": "ubuntu-24.04",
-   "arch": "x86_64",
-   "profile": "cis-l2",
-   "benchmark": "CIS Level 2",
-   "version": "1.0.2",
-   "problems": [],
-   "ami_matches_live_listing": true,
-   "fips": false,
-   "build_timestamp": "20261019T211248Z",
-   "signature": {
-    "status": "signed",
-    "signed_at": "2026-10-19T21:49:36Z",
-    "manifest_files": 21,
-    "cosign_verified": true
-   },
-   "signed_digests": {
-    "openscap/openscap-score.txt": "sha256:b0defdd04354d478f536e925af3b30522f865ffde079b3f2ae9962efb8d2fd6f",
-    "openscap/results.xml": "sha256:20e1608bf1c02f3d8f0dbe372fdea26587ea2da48548b580a88f883d6dc18a19",
-    "trivy-cve.json": "sha256:7f3800266d343e82ffd935c67bc8a0a530b9787c83a9eb40c8849ad37cb67e8d",
-    "ubuntu-24.04-cis-l2-v1.0.2.log": "sha256:ec4c864e76a96d1fbeb4f914b12fa523b78a0789a9a0d15118d6adac91e50550",
-    "sbom.cdx.json": "sha256:1bdd08e8b6cba6f0cc785d6244f825ca742b466ca6329332cc6c179b8ebcef9c"
-   },
-   "scorecard": {
-    "pass": 465,
-    "fail": 5,
-    "score": 98.9,
-    "notapplicable": 40,
-    "notchecked": 0
-   },
-   "xccdf": {
-    "results": {
-     "pass": 465,
-     "notselected": 138,
-     "notapplicable": 40,
-     "fail": 5
-    },
-    "benchmark_id": "xccdf_org.ssgproject.content_benchmark_UBUNTU_24-04",
-    "ssg_version": "0.1.82",
-    "start_time": "2026-10-19T21:29:29+00:00",
-    "end_time": "2026-10-19T21:29:43+00:00",
-    "profile_id": "xccdf_org.ssgproject.content_profile_cis_level2_server"
-   },
-   "gate": {
-    "status": "pass",
-    "score": 98.9,
-    "pass": 465,
-    "fail": 5,
-    "floor": 90,
-    "enforce": true,
-    "exempt_failures": 5,
-    "nonexempt_failures": 0
-   },
-   "exemptions": [
-    {
-     "rule": "grub2_password",
-     "title": "Set Boot Loader Password in grub2",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "grub2_uefi_password",
-     "title": "Set the UEFI Boot Loader Password",
-     "disa": [
-      "UBTU-24-102000"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "sudo_require_authentication",
-     "title": "Ensure Users Re-Authenticate for Privilege Escalation - sudo",
-     "disa": [
-      "UBTU-24-300021"
-     ],
-     "class": "aws-marketplace-conflict",
-     "why": "AWS Marketplace policy prohibits meeting this rule in an AMI: \"AMI must not contain hardcoded secrets such as system user and service passwords (including hashed passwords)\" and \"Password-based authentication for instance services is prohibited. This applies even if the password is generated, reset, or defined by the user at launch\"; Linux AMIs \"must allow users to get fully privileged access (for example, to allow sudo access)\" (https://docs.aws.amazon.com/marketplace/latest/userguide/product-and-ami-policies.html). The rule needs a boot loader or root password hash in the image, or a sudo password for the key-only default user.",
-     "customer_action": "After launch run `sudo stigready-set-credentials` (installed in the image): it sets your own GRUB superuser and password, root password and a sudo password for your admin user, and removes NOPASSWD, which meets this rule on your instance."
-    },
-    {
-     "rule": "kernel_module_overlayfs_disabled",
-     "title": "Ensure overlayfs kernel module is not available",
-     "disa": [],
-     "class": "owner-cloud-usability",
-     "why": "Blocking the overlay module breaks Docker, containerd and Podman.",
-     "customer_action": "Blacklist overlay if the instance runs no containers."
-    },
-    {
-     "rule": "service_systemd-journal-upload_enabled",
-     "title": "Enable systemd-journal-upload Service",
-     "disa": [],
-     "class": "remote-log-offload",
-     "why": "These rules send logs to the customer's central log server. The address, certificates and transport are the customer's; there is no log host we could point the image at.",
-     "customer_action": "Point rsyslog (with TLS), auditd remote logging and/or systemd-journal-upload at your log server, with your CA."
-    }
-   ],
-   "poam_signed": false,
-   "tailoring": [],
-   "ssg_profile": {
-    "id": "xccdf_org.ssgproject.content_profile_cis_level2_server",
-    "title": "CIS Ubuntu Linux 24.04 LTS Benchmark for Level 2 - Server",
-    "tailored": false,
-    "scored_id": "xccdf_org.ssgproject.content_profile_cis_level2_server"
-   },
-   "cve": {
-    "scanner": "Trivy",
-    "scanner_version": "0.72.0",
-    "created_at": "2026-10-19T17:31:53.763545892-04:00",
-    "os_detected": "ubuntu 24.04",
-    "classes": {
-     "os-pkgs": {
-      "targets": 1,
-      "packages": 445,
-      "findings": 9766,
-      "distinct": {
-       "critical": 3,
-       "high": 128,
-       "medium": 2353,
-       "low": 0,
-       "unknown": 0
-      },
-      "distinct_fixable": {
-       "critical": 0,
-       "high": 0,
-       "medium": 0,
-       "low": 0,
-       "unknown": 0
-      }
-     }
-    },
-    "db": null,
-    "gate": {
-     "status": "pass",
-     "critical": 12,
-     "high": 512,
-     "medium": 9242,
-     "fixable_critical": 0,
-     "fixable_high": 0,
-     "unfixed_critical": 3,
-     "unfixed_high": 128
-    },
-    "severity_filter": [
-     "CRITICAL",
-     "HIGH",
-     "MEDIUM"
-    ]
-   },
-   "sbom": {
-    "format": "CycloneDX 1.6 JSON",
-    "components": 449,
-    "sha256": "sha256:1bdd08e8b6cba6f0cc785d6244f825ca742b466ca6329332cc6c179b8ebcef9c",
-    "bytes": 933116
    }
   },
   {

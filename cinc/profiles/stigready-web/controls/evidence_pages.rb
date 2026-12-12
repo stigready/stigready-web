@@ -74,10 +74,23 @@ control 'web-evidence-pages-match-input' do
     it("exits 0 (output: #{out.strip[0, 2000]})") { expect(status).to eq(0) }
   end
   applied = EV_CATALOG.fetch('products', []).select { |p| p['line'] == 'stigapplied' && p['availability'] == 'available' }
+  # "pending review" (stigready-web#129): a top-level pending_review entry in config/applied-evidence.json names a cell
+  # that keeps publishing its previous evidence (evidence_version) while catalog.json sells a newer version
+  # (catalog_version) whose evidence is not reviewed yet. Only an entry whose two versions match the record and the
+  # catalog exactly excuses the missing page for the catalog version; build-evidence-pages.py checks the same entry.
+  pending = (EV_DOC['pending_review'] || []).to_h { |p| [p['cell'], p] }
+  record_version = EV_DOC['cells'].to_h { |c| [c['cell'], c['version'].to_s] }
+  pending_ok = lambda do |p|
+    cell = "#{p['os_key']}-#{p['arch']}-#{p['profile']}"
+    q = pending[cell]
+    q && q['catalog_version'].to_s == p['version'].to_s && q['evidence_version'].to_s == record_version[cell] &&
+      File.file?(File.join(EV_ROOT, 'applied', 'evidence', cell, "v#{q['evidence_version']}", 'index.html'))
+  end
   describe 'available Applied rows of catalog.json with no evidence page for the version they sell' do
     subject do
       applied.reject do |p|
-        File.file?(File.join(EV_ROOT, 'applied', 'evidence', "#{p['os_key']}-#{p['arch']}-#{p['profile']}", "v#{p['version']}", 'index.html'))
+        File.file?(File.join(EV_ROOT, 'applied', 'evidence', "#{p['os_key']}-#{p['arch']}-#{p['profile']}", "v#{p['version']}", 'index.html')) ||
+          pending_ok.call(p)
       end.map { |p| "#{p['os_key']}-#{p['arch']}-#{p['profile']} v#{p['version']}" }
     end
     it { should be_empty }
@@ -92,10 +105,14 @@ control 'web-evidence-pages-guard-fails' do
   first_cis = ->(d) { d['cells'].find { |c| c['profile'] != 'stig' } }
   first = ->(d) { d['cells'].first }
   rhel9 = ->(d) { d['cells'].find { |c| c['os_key'] == 'rhel-9' } }
+  catalog_score = EV_CATALOG.fetch('products', []).select { |p| p['line'] == 'stigapplied' }
+                            .to_h { |p| ["#{p['os_key']}-#{p['arch']}-#{p['profile']}", p['score']] }
+  scored = ->(d) { d['cells'].find { |c| !catalog_score[c['cell']].nil? } }
   # name => [mutation of config/applied-evidence.json, mutation of catalog.json or nil, the problem it must report]
   cases = {
+    # The first cell's catalog score is null (withheld), which is not a disagreement; use a cell whose catalog score is set.
     'a score that differs from catalog.json' =>
-      [->(d) { first.call(d)['scorecard']['score'] += 0.1 }, nil, /catalog\.json score \S+ is not the signed score/],
+      [->(d) { scored.call(d)['scorecard']['score'] += 0.1 }, nil, /catalog\.json score \S+ is not the signed score/],
     'an extract problem' =>
       [->(d) { first.call(d)['problems'] = ['bundle version 1.0.0 is not 1.0.2'] }, nil, /extract problem: bundle version/],
     'an unverified signature' =>
@@ -149,6 +166,15 @@ control 'web-evidence-pages-guard-fails' do
     'a RHEL 10 scan dated after its CVE matching stopped being deferred' =>
       [->(d) { d['cells'].find { |x| x['os_key'] == 'rhel-10' }['cve']['created_at'] = '2026-11-18T01:00:00Z' }, nil,
        /a rhel-10 scan dated 2026-11-18, on or after 2026-10-31.*review what it assessed/],
+    # "pending review" excuses a version mismatch only for the exact (evidence, catalog) version pair it names.
+    'a pending_review entry that names another catalog version' =>
+      [->(d) { d['pending_review'].first['catalog_version'] = '9.9.9' }, nil,
+       /pending_review says evidence v.*but the record is v.*catalog\.json sells v/],
+    'a pending_review entry removed while the record is the previous version' =>
+      [->(d) { d.delete('pending_review') }, nil, /rhel-10-arm64-cis-l1 v[\d.]+: catalog\.json sells v/],
+    'an unreviewed RHEL 10 scan in a pending_review cell' =>
+      [->(d) { d['cells'].find { |x| x['cell'] == 'rhel-10-arm64-cis-l1' }['cve']['created_at'] = '2026-11-18T01:00:00Z' }, nil,
+       /rhel-10-arm64-cis-l1 v[\d.]+: a rhel-10 scan dated 2026-11-18, on or after 2026-10-31.*review what it assessed/],
     # severity filter
     'a CVE scan with no recorded severity filter' =>
       [->(d) { first.call(d)['cve'].delete('severity_filter') }, nil, /severity filter is not recorded/],
