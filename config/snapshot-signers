@@ -12,3 +12,4 @@
 # listed, copy-truth and copy-drift-watch exit 2 (production state unknown): both are advisory or unscheduled until
 # then. The first key is added only after stigready-web#96 has merged, by a PR that cites the fingerprint
 # (ssh-keygen -lf) of the Vault-held key.
+snapshot@stigready namespaces="stigready-marketplace-snapshot" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIR5uZKGTHHf05bMU8QAZkVLK+i2aCtm2hwFffVRCkho marketplace-live-snapshot 20261213 stigready#5532
