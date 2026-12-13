@@ -65,6 +65,18 @@ def availability_cell(p: dict) -> str:
     return '<span class="text-xs text-gray-500 font-semibold uppercase tracking-widest">Coming soon</span>'
 
 
+def evidence_link(p: dict) -> str:
+    """index.html's evidenceLink(): an available Applied row links its evidence page (main() checks the page exists)."""
+    if p.get("availability") != "available":
+        return ""
+    return (f' · <a href="/applied/evidence/{esc(p.get("os_key"))}-{esc(p.get("arch"))}-{esc(p.get("profile"))}/" '
+            'class="text-yellow-500 hover:underline">Evidence</a>')
+
+
+def evidence_cell(p: dict) -> str:
+    return f'{p.get("os_key")}-{p.get("arch")}-{p.get("profile")}'
+
+
 def os_cell(p: dict) -> str:
     return f'<td class="px-4 py-3 font-semibold text-white">{esc(p.get("os"))}{byol_tag() if is_byol(p) else ""}</td>'
 
@@ -97,7 +109,7 @@ def applied_rows(cat: dict) -> str:
             f'<td class="px-4 py-3 text-gray-300 text-sm">{esc(p.get("benchmark"))}</td>',
             f'<td class="px-4 py-3 font-mono text-green-400">{score}<span class="text-gray-500 text-xs ml-1">build {esc(label)}</span></td>',
             f'<td class="px-4 py-3 text-sm">{fips}</td>',
-            f'<td class="px-4 py-3 text-sm">{availability_cell(p)}</td>']))
+            f'<td class="px-4 py-3 text-sm">{availability_cell(p)}{evidence_link(p)}</td>']))
     return rows(out)
 
 
@@ -161,6 +173,14 @@ def main(argv=None) -> int:
     if not isinstance(cat.get("products"), list) or not isinstance(fac.get("cells"), list):
         print("render-homepage-tables: catalog.json needs products[] and stigforge-factory.json cells[]", file=sys.stderr)
         return 1
+    # Every evidence link the Applied table carries must be a page applied/evidence/ has (no dead links). The check
+    # runs only when that tree is present under --root (the CINC guard copies index.html alone into a scratch dir).
+    if (a.root / "applied" / "evidence").is_dir():
+        dead = [evidence_cell(p) for p in cat["products"] if p.get("line") == "stigapplied" and p.get("os_key") != "windows-2022"
+                and evidence_link(p) and not (a.root / "applied" / "evidence" / evidence_cell(p) / "index.html").is_file()]
+        if dead:
+            print("render-homepage-tables: available Applied rows with no evidence page: " + ", ".join(dead), file=sys.stderr)
+            return 1
     old = index.read_text(encoding="utf-8")
     new, problems = render(old, cat, fac)
     if problems:
