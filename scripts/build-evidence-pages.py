@@ -197,7 +197,12 @@ def accounts(regex: str | None) -> list[str] | None:
     return m.group(1).split("|") if m else None
 
 
-LOGO = f"{SITE}/assets/logo.png"
+# The 1200x630 share card every page names as og:image / twitter:image (summary_large_image).
+CARD = f"{SITE}/assets/og-card.png"
+CARD_W, CARD_H = 1200, 630
+# StigReady Applied's hourly software fee, as index.html states it ("$0.08/hr"); main() refuses to build if the home page
+# no longer says it, so the Offer price in JSON-LD cannot drift from the site's own price.
+APPLIED_HOURLY_USD = "0.08"
 # Search-result limits the SEO/AEO baseline (2026-12-11) holds every page to; main() refuses a page over either.
 MAX_TITLE = 60
 MAX_DESC = 160
@@ -226,10 +231,10 @@ def breadcrumb(*trail: tuple[str, str]) -> dict:
 
 def product_node(c: dict, row: dict, rel_path: str, desc: str, version: bool) -> dict:
     """schema.org Product for one image, from the build record and catalog.json only. An Offer appears only for a
-    row catalog.json marks available, with its own AWS Marketplace listing URL; no price is stated (the page shows none)."""
+    row catalog.json marks available, with its own AWS Marketplace listing URL; its price is the hourly Applied fee index.html states (APPLIED_HOURLY_USD)."""
     node: dict = {"@type": "Product", "@id": f"{SITE}/{rel_path}#product", "name": product_name(c),
                   "description": desc, "url": f"{SITE}/{rel_path}", "brand": {"@type": "Brand", "name": "StigReady"},
-                  "category": "Hardened Amazon Machine Image"}
+                  "category": "Hardened Amazon Machine Image", "image": CARD}
     if version:
         node["additionalProperty"] = [
             {"@type": "PropertyValue", "name": "Version", "value": c["version"]}]
@@ -240,6 +245,9 @@ def product_node(c: dict, row: dict, rel_path: str, desc: str, version: bool) ->
                  "unitText": "percent"})
     if row.get("availability") == "available":
         node["offers"] = {"@type": "Offer", "url": row["marketplace_url"], "availability": "https://schema.org/InStock",
+                          "price": APPLIED_HOURLY_USD, "priceCurrency": "USD",
+                          "priceSpecification": {"@type": "UnitPriceSpecification", "price": APPLIED_HOURLY_USD,
+                                                 "priceCurrency": "USD", "unitCode": "HUR", "unitText": "hour"},
                           "seller": ORG}
     return node
 
@@ -271,15 +279,17 @@ def head(title: str, desc: str, canonical: str, nodes: list[dict]) -> str:
     <meta property="og:url" content="{url}">
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(desc)}">
-    <meta property="og:image" content="{LOGO}">
-    <meta property="og:image:alt" content="StigReady logo">
+    <meta property="og:image" content="{CARD}">
+    <meta property="og:image:width" content="{CARD_W}">
+    <meta property="og:image:height" content="{CARD_H}">
+    <meta property="og:image:alt" content="StigReady: STIG and CIS Benchmark hardened AMIs for AWS">
 
     <!-- Twitter -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@Stigready">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(desc)}">
-    <meta name="twitter:image" content="{LOGO}">
+    <meta name="twitter:image" content="{CARD}">
 
     <script type="application/ld+json">
 {jsonld(nodes)}
@@ -803,6 +813,8 @@ def main(argv=None) -> int:
     doc = json.loads(a.input.read_text(encoding="utf-8"))
     cat = {(p["os_key"], p["arch"], p["profile"]): p
            for p in json.loads(a.catalog.read_text(encoding="utf-8"))["products"] if p.get("line") == "stigapplied"}
+    if f"${APPLIED_HOURLY_USD}/hr" not in (ROOT / "index.html").read_text(encoding="utf-8"):
+        problems.append(f"index.html no longer states ${APPLIED_HOURLY_USD}/hr for Applied: update APPLIED_HOURLY_USD")
     if not (doc.get("live_listings_checked") and doc.get("signatures_checked")):
         problems.append("the extract was made without the live-listing or signature check")
     cells = doc.get("cells") or []
@@ -869,9 +881,18 @@ def main(argv=None) -> int:
             if t in seen_titles:
                 problems.append(f"{rel(p)}: same title as {rel(seen_titles[t])}: {t!r}")
             seen_titles[t] = p
-            for need in ('property="og:title"', 'name="twitter:title"', 'type="application/ld+json"', '"BreadcrumbList"'):
+            for need in ('property="og:title"', 'name="twitter:title"', 'type="application/ld+json"', '"BreadcrumbList"',
+                         f'property="og:image" content="{CARD}"', f'property="og:image:width" content="{CARD_W}"',
+                         f'property="og:image:height" content="{CARD_H}"', 'content="summary_large_image"'):
                 if need not in text:
                     problems.append(f"{rel(p)}: missing {need}")
+            ld = re.search(r'<script type="application/ld\+json">(.*?)</scr' + 'ipt>', text, re.S)
+            for node in (json.loads(ld.group(1)).get("@graph", []) if ld else []):
+                if node.get("@type") == "Product" and node.get("image") != CARD:
+                    problems.append(f"{rel(p)}: Product has no image")
+                offer = node.get("offers") if node.get("@type") == "Product" else None
+                if offer and not (offer.get("price") and offer.get("priceCurrency") == "USD"):
+                    problems.append(f"{rel(p)}: Offer has no price and priceCurrency")
         for p, body in pages.items():
             for n, line in enumerate(body.decode().splitlines(), 1):
                 m = INTERNAL.search(line)
