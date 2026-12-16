@@ -23,3 +23,6 @@ exclude:
   - tailwind.config.js
   - assets/css/tailwind.input.css
   - assets/css/site.css.stamp.json
+  # The public MCP server (catalog tools for AI assistants): code that runs on AWS Lambda, not site content.
+  # CINC web-mcp-not-published.
+  - mcp
