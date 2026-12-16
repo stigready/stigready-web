@@ -9,6 +9,12 @@ hand), and catalog.json. Output:
   applied/evidence/index.html                                every Applied version, its score and its page
   applied/evidence/<os_key>-<arch>-<profile>/v<version>/index.html
   applied/evidence/<os_key>-<arch>-<profile>/v<version>/sbom.cdx.json.gz   the bundle's CycloneDX SBOM, gzip -n
+  applied/evidence/evidence.json                             the same summaries as JSON (schema 1), one entry per cell
+
+evidence.json is built from the same records with the same withholding rules as the pages: a score catalog.json
+withholds (null) is null there too, with score_status "pending-inventory"; a pending-review cell keeps the reviewed
+evidence version and the product page's note; a CVE count the page does not show is null. Every field is copied into
+an allow-listed output explicitly.
 
 A page shows only what the bundle shows: the OpenSCAP score and counts, scan time, SSG profile and version, each
 exemption with its reason and the customer action, refined values, CVE counts by severity with the scan date, the SBOM
@@ -786,6 +792,119 @@ def index_page(cells: list[dict], cat: dict, meta: dict) -> str:
     return "".join(out)
 
 
+EVIDENCE_JSON_SCHEMA = 1
+EVIDENCE_JSON_DISCLAIMER = (NON_AFFILIATION + " Scores measure each image against SCAP Security Guide content with "
+                           "OpenSCAP. They are not a certification, authorization or accreditation.")
+
+
+def plain(s) -> str:
+    """Record text as the page reads it: the code spans prose() turns into <code> lose their backticks."""
+    return re.sub(r"`([^`<>]+)`", r"\1", "" if s is None else str(s))
+
+
+def utc_date(ts: str | None) -> str | None:
+    """The YYYY-MM-DD the page prints for a scan time (utc())."""
+    return utc(ts)[:10] if ts else None
+
+
+def cve_os_pkgs(c: dict) -> tuple[dict | None, str, str | None]:
+    """The OS-package CVE counts as the page's CVE scan section shows them: (counts or None, status, note).
+    Where the page shows no count, the counts are None; where it shows them as a lower bound, so does the status."""
+    osc = c["cve"]["classes"]["os-pkgs"]
+    osn = os_long(c["os_key"])
+    if matching_deferred(c):
+        return None, "not-assessed", OS_MATCHING_DEFERRED.format(osn=osn)
+    if c["os_key"] in OS_NOT_ASSESSED:
+        if osc["findings"] == 0:
+            return None, "not-assessed", (f"Not assessed. Trivy matched no OS-package advisories in this scan; whether it "
+                                         f"can assess {osn} packages in this build's scan mode is not established, so the "
+                                         "zero is not shown as a count.")
+        note = (f"Not fully assessed. Trivy matched the OS-package advisories below in this scan, so these CVEs are "
+                f"present; whether it can assess all {osn} packages in this build's scan mode is not established, so read "
+                "the counts as a lower bound.")
+        status = "lower-bound"
+    else:
+        note, status = None, "reported"
+        if c["os_key"].split("-")[0] in FIXED_ONLY_FAMILIES:
+            note = ("Trivy's data for Rocky Linux and AlmaLinux lists only CVEs that have a published fix, so these counts "
+                    "do not include unfixed CVEs and are not comparable with the Red Hat Enterprise Linux pages.")
+    d = osc["distinct"]
+    return {"critical": d["critical"], "high": d["high"], "medium": d["medium"]}, status, note
+
+
+def evidence_json_cell(c: dict, row: dict) -> dict:
+    """One evidence.json entry, field by field, with the withholding rules of the cell's pages."""
+    sc = c["scorecard"]
+    withheld = row.get("score") is None
+    pending = pending_covers(c, row)
+    os_pkgs, os_status, os_note = cve_os_pkgs(c)
+    return {
+        "id": f"stigapplied-{c['cell']}",
+        "cell": c["cell"],
+        "evidence_url": f"{SITE}/{product_rel(c)}",
+        "evidence_version": c["version"],
+        "version_url": f"{SITE}/{page_rel(c)}",
+        "catalog_version": row.get("version"),
+        "review_status": "pending-review" if pending else "reviewed",
+        "review_note": (f"The evidence summary for v{row['version']} is pending review and is not published yet. "
+                        f"The summary below is for v{c['version']}.") if pending else None,
+        "openscap": {
+            "score": None if withheld else row.get("score"),
+            "score_status": "pending-inventory" if withheld else "reported",
+            "score_text": score_text(c, row),
+            "pass": sc["pass"],
+            "fail": sc["fail"],
+            "not_applicable": sc["notapplicable"],
+            "not_checked": sc["notchecked"],
+            "ssg_version": c["xccdf"]["ssg_version"],
+            "profile": c["ssg_profile"]["id"],
+            "profile_title": c["ssg_profile"]["title"],
+            "scanned_at": utc_date(c["xccdf"]["start_time"]),
+        },
+        "exemptions": [{
+            "rule": x["rule"],
+            "title": x["title"],
+            # The STIG ID column is on STIG pages only; a CIS page shows no STIG ID.
+            "stig_id": ((", ".join(x.get("disa") or []) or None) if c["profile"] == "stig" else None),
+            "reason_class": CLASS_LABEL[x["class"]],
+            "customer_action": plain(x["customer_action"]),
+        } for x in c["exemptions"]],
+        "cve": {
+            "scanner": f"{c['cve']['scanner']} {c['cve']['scanner_version']}",
+            "scanned_at": utc_date(c["cve"].get("created_at")),
+            "os_pkgs": os_pkgs,
+            "os_pkgs_status": os_status,
+            "os_pkgs_note": os_note,
+        },
+        "sbom_url": f"{SITE}/{page_rel(c)}sbom.cdx.json.gz",
+        "signed_digests": [{"name": rel_, "sha256": (dg or "").removeprefix("sha256:")}
+                           for rel_, dg in sorted(c["signed_digests"].items())],
+    }
+
+
+def evidence_json(cells: list[dict], cat: dict, meta: dict) -> bytes:
+    """applied/evidence/evidence.json: one entry per cell that has a page, sorted by cell."""
+    by_cell: dict[str, list[dict]] = {}
+    for c in cells:
+        by_cell.setdefault(c["cell"], []).append(c)
+    out = []
+    for cell in sorted(by_cell):
+        versions = by_cell[cell]
+        c = versions[-1]  # the version the product page describes (product_page)
+        row = cat[(c["os_key"], c["arch"], c["profile"])]
+        if row.get("availability") != "available":
+            continue
+        out.append(evidence_json_cell(c, row))
+    doc = {
+        "schema": EVIDENCE_JSON_SCHEMA,
+        "generated": meta["extracted_at"][:10],
+        "source": f"{SITE}/applied/evidence/",
+        "disclaimer": EVIDENCE_JSON_DISCLAIMER,
+        "cells": out,
+    }
+    return (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode()
+
+
 def rel(p: Path) -> str:
     try:
         return str(p.relative_to(ROOT))
@@ -845,6 +964,7 @@ def main(argv=None) -> int:
     pages: dict[Path, bytes] = {}
     if not problems:
         pages[a.out / "index.html"] = index_page(cells, cat, doc).encode()
+        pages[a.out / "evidence.json"] = evidence_json(cells, cat, doc)
         by_product: dict[str, list[dict]] = {}
         for c in cells:
             by_product.setdefault(c["cell"], []).append(c)
@@ -923,7 +1043,10 @@ def main(argv=None) -> int:
 
     expected = {p for p in pages if p.name == "index.html"}
     expected |= {a.out / c["cell"] / f"v{c['version']}" / "sbom.cdx.json.gz" for c in cells}
+    expected.add(a.out / "evidence.json")
     existing = ({p for p in a.out.rglob("index.html")} | {p for p in a.out.rglob("*.gz")}) if a.out.is_dir() else set()
+    if (a.out / "evidence.json").is_file():
+        existing.add(a.out / "evidence.json")
     # Every page is in sitemap.xml with the extraction date, and the sitemap names no evidence page that is gone.
     sitemap = a.sitemap.read_text(encoding="utf-8") if a.sitemap.is_file() else ""
     want = {f"{SITE}/{p.parent.relative_to(a.out.parent.parent).as_posix()}/" for p in expected if p.name == "index.html"}
