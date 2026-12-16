@@ -1,0 +1,188 @@
+{
+ "schema": "stigready-evidence/1",
+ "generated": "2026-12-16",
+ "source": "https://stigready.com/applied/evidence/",
+ "disclaimer": "Test fixture (synthetic values in the published evidence.json schema).",
+ "cells": [
+  {
+   "id": "stigapplied-rocky-9-x86_64-stig",
+   "cell": "rocky-9-x86_64-stig",
+   "evidence_url": "https://stigready.com/applied/evidence/rocky-9-x86_64-stig/",
+   "evidence_version": "1.0.2",
+   "version_url": "https://stigready.com/applied/evidence/rocky-9-x86_64-stig/v1.0.2/",
+   "catalog_version": "1.0.2",
+   "review_status": "reviewed",
+   "review_note": null,
+   "openscap": {
+    "score": 95.7,
+    "score_status": "reported",
+    "pass": 305,
+    "fail": 4,
+    "not_applicable": 15,
+    "not_checked": 0,
+    "ssg_version": "0.1.82",
+    "profile": "xccdf_org.ssgproject.content_profile_example",
+    "scanned_at": "2026-11-24T16:21:00Z"
+   },
+   "exemptions": [
+    {
+     "rule": "ensure_root_password_configured",
+     "stig_id": "RHEL-09-611200",
+     "reason_class": "AWS Marketplace policy",
+     "customer_action": "Set a root password after launch."
+    },
+    {
+     "rule": "grub2_password",
+     "stig_id": "RHEL-09-212010",
+     "reason_class": "AWS Marketplace policy",
+     "customer_action": "Set a GRUB superuser password after launch."
+    }
+   ],
+   "signed_digests": [
+    {
+     "name": "arf.xml",
+     "sha256": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+    },
+    {
+     "name": "sbom.cdx.json.gz",
+     "sha256": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+    }
+   ],
+   "cve": {
+    "scanner": "Trivy 0.58.1",
+    "scanned_at": "2026-11-24T16:40:00Z",
+    "os_pkgs": {
+     "critical": 0,
+     "high": 1,
+     "medium": 7
+    }
+   },
+   "sbom_url": "https://stigready.com/applied/evidence/rocky-9-x86_64-stig/v1.0.2/sbom.cdx.json.gz"
+  },
+  {
+   "id": "stigapplied-alma-10-arm64-cis-l1",
+   "cell": "alma-10-arm64-cis-l1",
+   "evidence_url": "https://stigready.com/applied/evidence/alma-10-arm64-cis-l1/",
+   "evidence_version": "1.0.6",
+   "version_url": "https://stigready.com/applied/evidence/alma-10-arm64-cis-l1/v1.0.6/",
+   "catalog_version": "1.0.6",
+   "review_status": "reviewed",
+   "review_note": null,
+   "openscap": {
+    "score": 98.7,
+    "score_status": "reported",
+    "pass": 305,
+    "fail": 4,
+    "not_applicable": 15,
+    "not_checked": 0,
+    "ssg_version": "0.1.82",
+    "profile": "xccdf_org.ssgproject.content_profile_example",
+    "scanned_at": "2026-11-24T16:21:00Z"
+   },
+   "exemptions": [
+    {
+     "rule": "ensure_root_password_configured",
+     "stig_id": null,
+     "reason_class": "AWS Marketplace policy: you complete it after launch",
+     "customer_action": "After launch run sudo stigready-set-credential (installed in the image)."
+    }
+   ],
+   "signed_digests": [
+    {
+     "name": "arf.xml",
+     "sha256": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+    },
+    {
+     "name": "sbom.cdx.json.gz",
+     "sha256": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+    }
+   ],
+   "cve": {
+    "scanner": "Trivy 0.58.1",
+    "scanned_at": "2026-11-24T16:40:00Z",
+    "os_pkgs": {
+     "critical": 0,
+     "high": 1,
+     "medium": 7
+    }
+   },
+   "sbom_url": "https://stigready.com/applied/evidence/alma-10-arm64-cis-l1/v1.0.6/sbom.cdx.json.gz"
+  },
+  {
+   "id": "stigapplied-rhel-10-arm64-cis-l1",
+   "cell": "rhel-10-arm64-cis-l1",
+   "evidence_url": "https://stigready.com/applied/evidence/rhel-10-arm64-cis-l1/",
+   "evidence_version": "1.0.2",
+   "version_url": "https://stigready.com/applied/evidence/rhel-10-arm64-cis-l1/v1.0.2/",
+   "catalog_version": "1.0.7",
+   "review_status": "pending-review",
+   "review_note": "The evidence summary for v1.0.7 is pending review and is not published yet. The summary below is for v1.0.2.",
+   "openscap": {
+    "score": 99.0,
+    "score_status": "reported",
+    "pass": 305,
+    "fail": 4,
+    "not_applicable": 15,
+    "not_checked": 0,
+    "ssg_version": "0.1.82",
+    "profile": "xccdf_org.ssgproject.content_profile_example",
+    "scanned_at": "2026-11-24T16:21:00Z"
+   },
+   "exemptions": [
+    {
+     "rule": "ensure_root_password_configured",
+     "stig_id": null,
+     "reason_class": "AWS Marketplace policy: you complete it after launch",
+     "customer_action": "After launch run sudo stigready-set-credential (installed in the image)."
+    }
+   ],
+   "signed_digests": [
+    {
+     "name": "arf.xml",
+     "sha256": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+    },
+    {
+     "name": "sbom.cdx.json.gz",
+     "sha256": "1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e"
+    }
+   ],
+   "cve": {
+    "scanner": "Trivy 0.58.1",
+    "scanned_at": "2026-11-24T16:40:00Z",
+    "os_pkgs": {
+     "critical": 0,
+     "high": 1,
+     "medium": 7
+    }
+   },
+   "sbom_url": "https://stigready.com/applied/evidence/rhel-10-arm64-cis-l1/v1.0.2/sbom.cdx.json.gz"
+  },
+  {
+   "cell": "rhel-10-x86_64-cis-l1",
+   "evidence_version": "1.0.3",
+   "catalog_version": "1.0.8",
+   "review_status": "pending-review",
+   "openscap": {
+    "score": 95.1
+   }
+  },
+  {
+   "cell": "alma-8-arm64-cis-l1",
+   "evidence_version": "1.0.2"
+  },
+  {
+   "id": "stigapplied-rhel-9-x86_64-stig",
+   "cell": "rhel-9-x86_64-stig",
+   "evidence_url": "https://stigready.com/applied/evidence/rhel-9-x86_64-stig/",
+   "evidence_version": "1.0.3",
+   "catalog_version": "1.0.3",
+   "review_status": "reviewed",
+   "openscap": {
+    "score": null,
+    "score_status": "pending-inventory",
+    "pass": 400,
+    "fail": 10
+   }
+  }
+ ]
+}
