@@ -11,3 +11,5 @@ exclude assets/css/site.css
 exclude cinc/profiles/*/files/**
 # Pipeline config, edited by many branches; not a source file.
 exclude .cairn.yml
+# Written by terraform init / providers lock (provider checksums); terraform rewrites it without comments.
+exclude mcp/terraform/.terraform.lock.hcl

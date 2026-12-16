@@ -9,6 +9,7 @@
 #   web-mcp-lockfile        exact dependency versions, a lockfile v3 whose every package has an integrity hash.
 #   web-mcp-tests           node --test over mcp/test: the four tools, withholding, cache, size, HTTP and leak tests.
 #   web-mcp-leak-seed-fails the leak test run over a seeded bad catalog (MCP_LEAK_SEED=1) must fail and name the leak.
+#   web-mcp-terraform       the Lambda hosting root keeps its reviewed shape (cap, logs-only role, no phase 2, no account ID).
 require 'json'
 require 'yaml'
 require 'open3'
@@ -119,3 +120,37 @@ control 'web-mcp-leak-seed-fails' do
     it('fails only the output test (the pattern self-checks still pass)') { expect(out).to match(/^# fail 1$/) }
   end
 end
+
+# PR 2: the Lambda hosting root (mcp/terraform). Text checks on the reviewed shape, so a later edit that drops the
+# concurrency cap, widens the role, adds phase-2 resources or commits an account ID fails here.
+MCP_TF_DIR = File.join(MCP_DIR, 'terraform')
+MCP_TF = Dir.glob(File.join(MCP_TF_DIR, '*.tf')).sort.to_h { |f| [File.basename(f), File.read(f)] }
+MCP_TF_ALL = MCP_TF.values.join("\n")
+
+control 'web-mcp-terraform' do
+  impact 1.0
+  title 'mcp/terraform: public function URL, capped, logs-only role, short retention, no phase-2 resources, no account ID'
+  describe 'mcp/terraform/*.tf' do
+    it('exist') { expect(MCP_TF.keys).to include('main.tf', 'variables.tf', 'versions.tf', 'outputs.tf') }
+    it('use a partial S3 backend (bucket passed at init, not committed)') { expect(MCP_TF_ALL).to match(/backend "s3" \{\}/) }
+    it('give the function URL no auth (public catalog data)') { expect(MCP_TF_ALL).to match(/authorization_type\s*=\s*"NONE"/) }
+    it('cap concurrency (reserved, default 5)') do
+      expect(MCP_TF_ALL).to match(/reserved_concurrent_executions\s*=\s*var\.reserved_concurrency/)
+      expect(MCP_TF['variables.tf']).to match(/variable "reserved_concurrency" \{[^}]*default\s*=\s*5\b/m)
+    end
+    it('keep logs 14 days') do
+      expect(MCP_TF_ALL).to match(/retention_in_days\s*=\s*var\.log_retention_days/)
+      expect(MCP_TF['variables.tf']).to match(/variable "log_retention_days" \{[^}]*default\s*=\s*14\b/m)
+    end
+    it('let the role only write its own logs') do
+      expect(MCP_TF_ALL.scan(/actions\s*=\s*\[([^\]]*)\]/).flatten.map(&:strip)).to eq(['"sts:AssumeRole"', '"logs:CreateLogStream", "logs:PutLogEvents"'])
+      expect(MCP_TF_ALL).not_to match(/aws_iam_role_policy_attachment|managed_policy_arns|"\*:\*"|"logs:\*"/)
+    end
+    it('add no phase-2 resource (CloudFront, Route 53, ACM)') do
+      expect(MCP_TF_ALL).not_to match(/resource "aws_(cloudfront|route53|acm)/)
+    end
+    it('name no 12-digit account ID') { expect(MCP_TF_ALL).not_to match(/(?<![0-9A-Za-z])[0-9]{12}(?![0-9A-Za-z])/) }
+    it('set no environment variables or VPC on the function') { expect(MCP_TF_ALL).not_to match(/^\s*(environment|vpc_config)\s*\{/) }
+  end
+end
+
