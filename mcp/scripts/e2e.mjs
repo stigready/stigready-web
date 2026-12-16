@@ -25,12 +25,16 @@ const calls = [
   ["list_versions", { tier: "base", os: "ubuntu", available_only: false }],
   ["get_scan_summary", { id: "stigapplied-rhel-9-x86_64-stig" }],
   ["get_scan_summary", { id: "stigapplied-alma-10-arm64-cis-l1" }],
+  ["get_scan_summary", { id: "stigapplied-rhel-9-arm64-stig" }],
 ];
 for (const [name, args] of calls) {
   const r = await client.callTool({ name, arguments: args });
   const text = r.content?.[0]?.text ?? "";
   console.log("\n" + name + " " + JSON.stringify(args) + " -> isError=" + !!r.isError + " bytes=" + text.length);
-  console.log(trim(text));
+  // The disclaimer is on every response; print it once (first call) and trim the rest.
+  let shown = text;
+  try { const o = JSON.parse(text); if (name !== calls[0][0] || args !== calls[0][1]) delete o.disclaimer; shown = JSON.stringify(o); } catch {}
+  console.log(trim(shown, 900));
   try { JSON.parse(text); } catch { failed = true; }
 }
 await client.close();
