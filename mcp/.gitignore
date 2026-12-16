@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 StigReady
+# SPDX-License-Identifier: LicenseRef-StigReady-Proprietary
+# Rebuildable outputs: the Lambda zip (scripts/package.sh) and Terraform working files.
+build
+terraform/.terraform
+terraform/*.tfplan
+terraform/tfplan

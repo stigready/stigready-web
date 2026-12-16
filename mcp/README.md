@@ -63,4 +63,4 @@ with the pinned Node, install from `package-lock.json` (`scripts/ci-install.sh`)
 Stack: Node.js 22+ and the official `@modelcontextprotocol/sdk` (`WebStandardStreamableHTTPServerTransport`, stateless,
 `enableJsonResponse`), `zod` for input schemas; exact versions, `package-lock.json`.
 
-Not done here (each needs the owner's OK): MCP registry or Claude/ChatGPT directory listings, `llms.txt` changes, DNS.
+Hosting: `terraform/` (AWS Lambda function URL; README there has the exact plan/apply commands). Not done here (each needs the owner's OK): MCP registry or Claude/ChatGPT directory listings, `llms.txt` changes, DNS.
