@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-10-24",
+  "generated": "2026-12-19",
   "min_score_default": 90,
   "role_repos": {
     "github_org": "stigready",
@@ -104,8 +104,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.3",
-          "role_version": "0.3.44"
+          "image_version": "1.0.8",
+          "role_version": null
         },
         {
           "profile": "cis-l1",
@@ -115,8 +115,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
+          "image_version": "1.0.7",
+          "role_version": null
         },
         {
           "profile": "cis-l2",
@@ -126,8 +126,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.36"
+          "image_version": "1.0.7",
+          "role_version": null
         },
         {
           "profile": "cis-l2",
@@ -137,8 +137,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.46"
+          "image_version": "1.0.6",
+          "role_version": null
         }
       ]
     },
@@ -270,7 +270,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel9-cis",
       "role_repo_visibility": "public",
-      "pinned_commit": "9b15d42b1e7a",
+      "pinned_commit": "c86a0f560cc8",
       "profiles": [
         {
           "profile": "cis-l1",
@@ -325,7 +325,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel9-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "bf6b0ad1c39a",
+      "pinned_commit": "0b7db57d0e49",
       "profiles": [
         {
           "profile": "stig",
