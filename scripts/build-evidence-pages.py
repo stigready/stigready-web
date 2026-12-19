@@ -778,6 +778,7 @@ def index_page(cells: list[dict], cat: dict, meta: dict) -> str:
         available from <a href="mailto:support@stigready.com">support@stigready.com</a> on request.</p>
         <p class="muted">The versions below are the ones the AWS Marketplace listings offered on
         {e(meta['extracted_at'][:10])}. Each page describes one version only.</p>
+        <p class="muted">Machine-readable summary of this table: <a href="evidence.json">evidence.json</a>.</p>
         <div class="tbl"><table><thead><tr><th>Image</th><th>Architecture</th><th>Profile</th><th>Version</th>
         <th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
