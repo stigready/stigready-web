@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-19",
+  "generated": "2026-12-20",
   "min_score_default": 90,
   "role_repos": {
     "github_org": "stigready",
@@ -95,52 +95,7 @@
       "github_repo": "stigready/rhel10-cis",
       "role_repo_visibility": "public",
       "pinned_commit": "c9ce4e9f8b4e",
-      "profiles": [
-        {
-          "profile": "cis-l1",
-          "arch": "x86_64",
-          "score_pct": 99.0,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.8",
-          "role_version": null
-        },
-        {
-          "profile": "cis-l1",
-          "arch": "arm64",
-          "score_pct": 99.0,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.7",
-          "role_version": null
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "x86_64",
-          "score_pct": 98.8,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.7",
-          "role_version": null
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "arm64",
-          "score_pct": 98.8,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.6",
-          "role_version": null
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "rhel10_stig",
@@ -149,31 +104,8 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel10-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "c114605d2cb5",
-      "profiles": [
-        {
-          "profile": "stig",
-          "arch": "x86_64",
-          "score_pct": 97.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.1",
-          "role_version": "0.3.43"
-        },
-        {
-          "profile": "stig",
-          "arch": "arm64",
-          "score_pct": 97.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.1",
-          "role_version": "0.3.46"
-        }
-      ]
+      "pinned_commit": "99b85a91a000",
+      "profiles": []
     },
     {
       "matrix_role": "rhel8_cis",
@@ -183,52 +115,7 @@
       "github_repo": "stigready/rhel8-cis",
       "role_repo_visibility": "public",
       "pinned_commit": "78dc1ce37159",
-      "profiles": [
-        {
-          "profile": "cis-l1",
-          "arch": "x86_64",
-          "score_pct": 99.1,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.43"
-        },
-        {
-          "profile": "cis-l1",
-          "arch": "arm64",
-          "score_pct": 99.1,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "x86_64",
-          "score_pct": 98.8,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.44"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "arm64",
-          "score_pct": 98.8,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.46"
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "rhel8_stig",
@@ -238,30 +125,7 @@
       "github_repo": "stigready/rhel8-stig",
       "role_repo_visibility": "public",
       "pinned_commit": "5db96e12b885",
-      "profiles": [
-        {
-          "profile": "stig",
-          "arch": "x86_64",
-          "score_pct": 96.1,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
-        },
-        {
-          "profile": "stig",
-          "arch": "arm64",
-          "score_pct": 95.9,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.46"
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "rhel9_cis",
@@ -271,52 +135,7 @@
       "github_repo": "stigready/rhel9-cis",
       "role_repo_visibility": "public",
       "pinned_commit": "c86a0f560cc8",
-      "profiles": [
-        {
-          "profile": "cis-l1",
-          "arch": "x86_64",
-          "score_pct": 99.3,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.4",
-          "role_version": "0.3.35"
-        },
-        {
-          "profile": "cis-l1",
-          "arch": "arm64",
-          "score_pct": 99.3,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.4",
-          "role_version": "0.3.35"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "x86_64",
-          "score_pct": 99.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.4",
-          "role_version": "0.3.35"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "arm64",
-          "score_pct": 99.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.3",
-          "role_version": "0.3.35"
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "rhel9_stig",
@@ -326,30 +145,7 @@
       "github_repo": "stigready/rhel9-stig",
       "role_repo_visibility": "public",
       "pinned_commit": "0b7db57d0e49",
-      "profiles": [
-        {
-          "profile": "stig",
-          "arch": "x86_64",
-          "score_pct": 96.4,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.3",
-          "role_version": "0.3.35"
-        },
-        {
-          "profile": "stig",
-          "arch": "arm64",
-          "score_pct": 96.3,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.35"
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "stigready_baseline",
@@ -389,52 +185,7 @@
       "github_repo": "stigready/ubuntu24-cis",
       "role_repo_visibility": "public",
       "pinned_commit": "fc5f7a89fd83",
-      "profiles": [
-        {
-          "profile": "cis-l1",
-          "arch": "x86_64",
-          "score_pct": 99.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.1",
-          "role_version": "0.3.45"
-        },
-        {
-          "profile": "cis-l1",
-          "arch": "arm64",
-          "score_pct": 99.2,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "x86_64",
-          "score_pct": 98.9,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
-        },
-        {
-          "profile": "cis-l2",
-          "arch": "arm64",
-          "score_pct": 98.9,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.46"
-        }
-      ]
+      "profiles": []
     },
     {
       "matrix_role": "ubuntu24_stig",
@@ -443,31 +194,8 @@
       "matrix_status": "green",
       "github_repo": "stigready/ubuntu24-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "328fdce766a0",
-      "profiles": [
-        {
-          "profile": "stig",
-          "arch": "x86_64",
-          "score_pct": 93.6,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.44"
-        },
-        {
-          "profile": "stig",
-          "arch": "arm64",
-          "score_pct": 93.4,
-          "min_score": 90.0,
-          "meets_floor": true,
-          "gate_pass": true,
-          "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.46"
-        }
-      ]
+      "pinned_commit": "5ae2ac07a2e9",
+      "profiles": []
     }
   ]
 }
