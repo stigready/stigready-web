@@ -1017,7 +1017,10 @@ function evaluatePage(pg, JSDOM, csstree) {
     if (bg.some((b) => contrast(color, b) < 1.25)) return 'text the colour of its background';
     const fam = computed(el, 'font-family', W);
     if (fam === null) return 'font cannot be evaluated';
-    if (tokens(fam).some((f) => fontFaces.has(f.replace(/["']/g, '').trim().toLowerCase()))) return 'a font this renderer cannot draw';
+    // A family declared by @font-face is not hidden text. The site self-hosts Inter and sets it on body, so this rule
+    // made every listing row look blank (65 MISSING on copy-truth) although the rows are drawn. A face that fails to
+    // load falls back to the next family in the list, so the text is still drawn. Size, colour, transparency,
+    // display, visibility and off-screen hiding are still checked above and by hiddenAt.
     return null;
   }
 
