@@ -84,6 +84,27 @@ LINE_OF = {"Base": "stigready", "Applied": "stigapplied"}
 WITHHELD_RE = re.compile(
     r"coming\s+soon|not\s+yet\s+(?:on|available|purchasable|live)|planned\s+price|not\s+(?:yet\s+)?available"
     r"|unavailable|\bnot\s+yet\b", re.I)
+# A benchmark rule's title on an evidence page ("Ensure overlayfs kernel module is not available") is data about the
+# rule, not copy about a product's availability. Only the rule cell build-evidence-pages.py writes counts
+# (<td><code>rule_id</code><br><span class="muted">Title</span></td>: a bare SSG rule id, a capitalised title), only
+# under applied/evidence/, and only where neither the id nor the title names a line, product, listing, price or
+# purchase. The title alone is taken out of the withheld scan: any other text in the same sentence is still read.
+EVIDENCE_PREFIX = "applied/evidence/"
+RULE_TITLE_RE = re.compile(r'<td><code>([a-z0-9_]+)</code><br><span class="muted">([A-Z][^<]{0,199})</span></td>')
+RULE_TITLE_DENY_RE = re.compile(r"stigready|stigvalidated|\b(?:base|applied)\b|marketplace|\baws\b|\bami|listing|product"
+                                r"|purchas|\bbuy|subscri|price|offer|catalog|release", re.I)
+# An accurate statement that the images NOT yet on sale are coming soon, while the line has live listings:
+#   "...; the rest show Coming soon."  /  "... show Coming soon, with no link, for the rest ..."
+#   "... with 5 of its 24 images coming soon ..."   (the count must equal the line's not-available catalog rows)
+#   "Coming soon, with no link: <list of images>."  (every image in the list must be a not-available catalog row)
+# Anything else that says coming soon / not available about a line with live listings is still WITHHELD-TEXT.
+REST_BEFORE_RE = re.compile(r"\b(?:the\s+rest|the\s+remaining(?:\s+\w+)?)\b(?:(?!\b(?:base|applied)\b)[^.]){0,60}?"
+                            r"(?:coming\s+soon|not\s+(?:yet\s+)?available)", re.I)
+REST_AFTER_RE = re.compile(r"(?:coming\s+soon|not\s+(?:yet\s+)?available)(?:(?!\b(?:base|applied)\b)[^.;]){0,40}?"
+                           r"\bfor\s+the\s+(?:rest|remaining)\b", re.I)
+COUNT_SOON_RE = re.compile(r"\b(\d+)\s+of\s+(?:its|the)\s+(\d+)\s+(?:\w+\s+){0,2}?images\s+(?:are\s+|is\s+)?"
+                           r"(?:coming\s+soon|not\s+(?:yet\s+)?available)", re.I)
+LIST_SOON_RE = re.compile(r"^\s*Coming\s+soon,\s+with\s+no\s+link\s*:\s*(.+?)\.?\s*$", re.I)
 PURCHASABLE_RE = re.compile(r"\b(?:is|are)\s+(?:now\s+)?(?:on|live\s+on|available\s+on)\s+AWS\s+Marketplace", re.I)
 PRICE_RE = re.compile(r"\$\s?(\d+(?:\.\d+)?)\s*(?:<[^>]*>\s*)*/\s*(hr|hour|yr|year)\b", re.I)
 REGION_RE = re.compile(r"\b(?:us|eu|ap|ca|sa|me|af|il|mx)-(?:gov-)?(?:east|west|north|south|central|northeast|"
@@ -201,22 +222,40 @@ def segments(sentence: str, default: str | None):
     return out
 
 
-def claims_from_text(rel: str, text: str) -> list[dict]:
-    """Availability, price and region claims in one page's (or README's) text, each tied to a line where it can be."""
+def rule_titles(rel: str, raw: str) -> set[str]:
+    """The benchmark rule titles in an evidence page's rule cells; none on any other page."""
+    if not rel.startswith(EVIDENCE_PREFIX):
+        return set()
+    out = set()
+    for m in RULE_TITLE_RE.finditer(raw):
+        t = re.sub(r"\s+", " ", html.unescape(m.group(2))).strip()
+        if t and not RULE_TITLE_DENY_RE.search(t) and not RULE_TITLE_DENY_RE.search(m.group(1).replace("_", " ")):
+            out.add(t)
+    return out
+
+
+def claims_from_text(rel: str, text: str, rule_title_set: set[str] | frozenset = frozenset()) -> list[dict]:
+    """Availability, price and region claims in one page's (or README's) text, each tied to a line where it can be.
+    rule_title_set: benchmark rule titles (rule_titles) taken out of the withheld scan, nothing else."""
     claims = []
     default = default_line(rel)
     for s in sentences(text):
         segs = segments(s, default)
-        lines_in = {ln for ln, _ in segs if ln}
-        if WITHHELD_RE.search(s) and not re.search(r"stigvalidated", s, re.I):
+        w = s
+        for t in rule_title_set:
+            w = w.replace(t, " ")
+        wsegs = segments(w, default) if w != s else segs
+        if WITHHELD_RE.search(w) and not re.search(r"stigvalidated", s, re.I):
             # The line named just before the withheld phrase ("Base is on Marketplace; Applied is coming soon" withholds
             # Applied only). A phrase before any line name belongs to the page's own line, or, on a page with none, to
             # every line the sentence names.
-            hit = {ln for ln, seg in segs if ln and WITHHELD_RE.search(seg)}
-            if any(ln is None and WITHHELD_RE.search(seg) for ln, seg in segs):
+            lines_in = {ln for ln, _ in wsegs if ln}
+            hit = {ln for ln, seg in wsegs if ln and WITHHELD_RE.search(seg)}
+            if any(ln is None and WITHHELD_RE.search(seg) for ln, seg in wsegs):
                 hit |= {default} if default else lines_in
             for ln in sorted(hit):
-                claims.append({"kind": "withheld", "line": ln, "page": rel, "text": s[:240]})
+                claims.append({"kind": "withheld", "line": ln, "page": rel, "text": s[:240], "sentence": s,
+                               "scan": w})
         if PURCHASABLE_RE.search(s):
             for ln, seg in segs:
                 if ln and PURCHASABLE_RE.search(seg):
@@ -348,7 +387,8 @@ def load_site(root: Path, node: str = "node", renderer: Path = RENDERER) -> dict
     claims, linked, rows, errors, unevaluable = [], [], [], [], []
     for r in rendered:
         rel = r["page"]
-        claims += claims_from_text(rel, meta_text(pages[rel]) + "\n" + r.get("text_all", r.get("text", "")))
+        claims += claims_from_text(rel, meta_text(pages[rel]) + "\n" + r.get("text_all", r.get("text", "")),
+                                   rule_titles(rel, pages[rel]))
         if is_catalog_page(rel, pages[rel]):
             unevaluable += [f"{rel}: {why}" for why in r.get("unevaluable") or []]
         errors += [f"{rel}: {e}" for e in r.get("errors") or []]
@@ -364,7 +404,9 @@ def load_site(root: Path, node: str = "node", renderer: Path = RENDERER) -> dict
                 if row.get("visible") and row.get("tbody") in TBODY_LINE:
                     linked.append((lk["href"], row))
         rows += [(rel, row) for row in page_rows if row.get("visible") and row.get("tbody") in TBODY_LINE]
-    withheld_lines = {c["line"] for c in claims if c["kind"] == "withheld"}
+    # An accurate "the rest are coming soon" statement does not make a line's neutral rows count as withheld.
+    withheld_lines = {c["line"] for c in claims
+                      if c["kind"] == "withheld" and not accurate_partial_withheld(c, products)}
     state = {}
     for p in products:
         url = p.get("marketplace_url")
@@ -383,7 +425,86 @@ def load_site(root: Path, node: str = "node", renderer: Path = RENDERER) -> dict
         if row == "neutral" and p.get("line") in withheld_lines:
             shown = "withheld"
         state[ident(p)] = {"row": row, "shown": shown, "product": p}
-    return {"rows": state, "claims": claims, "render_errors": errors, "unevaluable": unevaluable, "pages": pages}
+    return {"rows": state, "claims": claims, "render_errors": errors, "unevaluable": unevaluable, "pages": pages,
+            "products": products}
+
+
+def _line_rows(products: list, line: str | None) -> list[dict]:
+    return [p for p in products if isinstance(p, dict) and p.get("line") == line]
+
+
+def _listed_rows(listing: str, rows: list[dict]) -> list[dict] | None:
+    """The catalog rows an enumeration names ("CIS Level 1, CIS Level 2 and STIG on AlmaLinux 8 and 9 (x86_64), and
+    CIS Level 1 and Level 2 on Ubuntu 24.04 (x86_64 and arm64)"). None when any part cannot be matched exactly."""
+    out = []
+    for group in re.split(r",\s+and\s+|;\s*", listing.strip().rstrip(".")):
+        m = re.fullmatch(r"\s*(.+?)\s+on\s+(.+?)\s*\(([^)]*)\)\s*", group)
+        if not m:
+            return None
+        benches = [b.strip() for b in re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(1)) if b.strip()]
+        oses = []
+        for o in (o.strip() for o in re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(2))):
+            if not o:
+                continue
+            if re.fullmatch(r"\d+(?:\.\d+)?", o) and oses:   # "AlmaLinux 8 and 9"
+                o = re.sub(r"\s*\d+(?:\.\d+)?$", "", oses[-1]) + " " + o
+            oses.append(o)
+        arches = [a.strip() for a in re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(3)) if a.strip()]
+        benches = ["CIS Level 2" if b == "Level 2" else "CIS Level 1" if b == "Level 1" else b for b in benches]
+        if not benches or not oses or not arches:
+            return None
+        for o in oses:
+            # "AlmaLinux 8" names the OS; the catalog may write "RHEL 8 BYOL".
+            named = [r for r in rows if str(r.get("os", "")) == o or str(r.get("os", "")).startswith(o + " ")]
+            if not named:
+                return None
+            for b in benches:
+                for a in arches:
+                    arch = {"x86_64": "x86_64", "arm64": "arm64", "arm64 (Graviton)": "arm64", "Graviton": "arm64"}.get(a)
+                    prof = {"CIS Level 1": "cis-l1", "CIS Level 2": "cis-l2", "STIG": "stig"}.get(b)
+                    if arch is None or prof is None:
+                        return None
+                    hit = [r for r in named if r.get("profile") == prof and r.get("arch") == arch]
+                    if len(hit) != 1:
+                        return None
+                    out += hit
+    return out or None
+
+
+def accurate_partial_withheld(c: dict, products: list) -> bool:
+    """True when a withheld claim only says that the line's not-yet-available images are coming soon, and the
+    catalog agrees. Conservative: anything that cannot be matched exactly stays a finding."""
+    ln = c.get("line")
+    rows = _line_rows(products, ln)
+    if not ln or not rows:
+        return False
+    soon = [r for r in rows if r.get("availability") != "available"]
+    scan = c.get("scan", c.get("sentence", c["text"]))
+    # Every withheld phrase in the sentence must be one of the recognised partial forms.
+    phrases = list(WITHHELD_RE.finditer(scan))
+    if not phrases:
+        return False
+    covered = [False] * len(phrases)
+
+    def cover(m_start: int, m_end: int) -> None:
+        for i, ph in enumerate(phrases):
+            if ph.start() >= m_start and ph.end() <= m_end:
+                covered[i] = True
+
+    m = LIST_SOON_RE.match(scan)
+    if m:
+        listed = _listed_rows(m.group(1), rows)
+        if listed is None or any(r.get("availability") == "available" for r in listed):
+            return False
+        return len(phrases) == 1
+    for cm in COUNT_SOON_RE.finditer(scan):
+        if int(cm.group(1)) == len(soon) and int(cm.group(2)) == len(rows) and soon:
+            cover(cm.start(), cm.end())
+    if soon:
+        for rx in (REST_BEFORE_RE, REST_AFTER_RE):
+            for rm in rx.finditer(scan):
+                cover(rm.start(), rm.end())
+    return all(covered)
 
 
 # ------------------------------------------------------------------------------------------------------------ snapshot
@@ -507,7 +628,8 @@ def check_pr(site: dict, snap: dict) -> tuple[list[str], list[str]]:
     seen = set()
     for c in site["claims"]:
         ln = c.get("line")
-        if c["kind"] == "withheld" and ln in live_lines:
+        if c["kind"] == "withheld" and ln in live_lines and not accurate_partial_withheld(
+                c, site.get("products") or []):
             key = ("w", ln, c["page"], c["text"])
             if key not in seen:
                 seen.add(key)
