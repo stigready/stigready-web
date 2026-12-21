@@ -1,6 +1,6 @@
 {
  "schema": "stigready-marketplace-live/1",
- "generated": "2026-12-13T11:00:05Z",
+ "generated": "2026-12-21T14:17:36Z",
  "source": "AWS Marketplace Catalog ListEntities/DescribeEntity as cairn-marketplace-ro (read-only)",
  "products": [
   {
@@ -1467,10 +1467,30 @@
     "v0.1.0",
     "v1.0.8"
    ]
+  },
+  {
+   "line": "stigready",
+   "profile": "base",
+   "os_key": "ubuntu-24.04",
+   "arch": "x86_64",
+   "product_id": "prod-433xdd45p4dgo",
+   "product_code": "8w79obfzt9q7n2k6dxcx6skbs",
+   "sku_url": "https://aws.amazon.com/marketplace/pp?sku=8w79obfzt9q7n2k6dxcx6skbs",
+   "title": "StigReady Base - Ubuntu 24.04 LTS (STIG disk layout, x86_64)",
+   "visibility": "Public",
+   "regions": [
+    "us-east-1",
+    "us-gov-east-1"
+   ],
+   "versions": [
+    "v0.1.1",
+    "v1.0.7",
+    "v1.0.16"
+   ]
   }
  ],
  "not_public": {
-  "Restricted": 20
+  "Restricted": 19
  },
  "unidentified": 0,
  "prices": {
