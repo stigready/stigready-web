@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-19",
+  "generated": "2026-12-22",
   "min_score_default": 90,
   "role_repos": {
     "github_org": "stigready",
@@ -149,7 +149,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel10-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "c114605d2cb5",
+      "pinned_commit": "99b85a91a000",
       "profiles": [
         {
           "profile": "stig",
@@ -443,7 +443,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/ubuntu24-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "328fdce766a0",
+      "pinned_commit": "5ae2ac07a2e9",
       "profiles": [
         {
           "profile": "stig",
