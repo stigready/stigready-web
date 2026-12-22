@@ -94,7 +94,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel10-cis",
       "role_repo_visibility": "public",
-      "pinned_commit": "c9ce4e9f8b4e",
+      "pinned_commit": "b00c87f92102",
       "profiles": [
         {
           "profile": "cis-l1",
