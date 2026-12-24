@@ -55,9 +55,9 @@ node scripts/e2e.mjs              # SDK client: initialize, tools/list and each 
 
 CI: CINC controls `web-mcp-*` in `validate` (`cinc/profiles/stigready-web/controls/mcp_server.rb`) run the same tests
 with the pinned Node, install from `package-lock.json` (`scripts/ci-install.sh`), and check the seeded leak run fails.
-`web-mcp-coverage` runs the coverage report with that floor, and `web-mcp-audit` runs
-`npm audit --audit-level=high`; both fail `validate` on a regression, a high/critical advisory, or an audit that
-could not run.
+`web-mcp-coverage` runs the coverage report with that floor and fails `validate` on a regression. Dependency
+vulnerabilities in `mcp/package-lock.json` are checked offline by Trivy in the CI `scan` job; `npm run audit` is for
+local online checks, because the Cairn PR runners have no network for the npm registry.
 
 ## Layout
 
