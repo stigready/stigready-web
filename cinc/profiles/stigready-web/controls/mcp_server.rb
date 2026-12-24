@@ -10,7 +10,8 @@
 #   web-mcp-tests           node --test over mcp/test: the four tools, withholding, cache, size, HTTP and leak tests.
 #   web-mcp-leak-seed-fails the leak test run over a seeded bad catalog (MCP_LEAK_SEED=1) must fail and name the leak.
 #   web-mcp-coverage        the same tests with Node's built-in coverage and a baseline floor (lines 90, branches 85,
-#                           functions 88; measured 94.87 / 88.26 / 92.05 on 2026-12-23, src/local.js counted as 0).
+#                           functions 88; measured 98.01 / 88.26 / 92.05 on 2026-12-23). No
+#                           --test-coverage-include-all: the pinned Node v24.21.0 rejects it.
 #   web-mcp-terraform       the Lambda hosting root keeps its reviewed shape (cap, logs-only role, no phase 2, no account ID).
 require 'json'
 require 'yaml'
@@ -107,13 +108,13 @@ end
 
 # Coverage uses the flags of mcp/package.json "test:coverage" (kept in step by the check below), so `npm run
 # test:coverage` locally gives the same report and floor as CI.
-MCP_COVERAGE_ARGS = ['--experimental-test-coverage', '--test-coverage-include-all', '--test-coverage-include=src/**',
+MCP_COVERAGE_ARGS = ['--experimental-test-coverage', '--test-coverage-include=src/**',
                      '--test-coverage-lines=90', '--test-coverage-branches=85', '--test-coverage-functions=88'].freeze
 
 control 'web-mcp-coverage' do
   impact 1.0
   title 'The MCP server tests keep the coverage baseline (lines >= 90%, branches >= 85%, functions >= 88%)'
-  desc 'Node built-in --experimental-test-coverage over mcp/src, including files no test loads. Node exits non-zero when
+  desc 'Node built-in --experimental-test-coverage over the mcp/src files the tests load. Node exits non-zero when
         a threshold is not met. The floor sits a few points under the measured baseline so it catches regressions
         without flaking; raise it when coverage improves.'
   script = (JSON.parse(File.read(File.join(MCP_DIR, 'package.json'))).dig('scripts', 'test:coverage') || '')
