@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RHEL 9 CIS Hardened AWS AMI | StigReady</title>
+    <meta name="description" content="RHEL 9 CIS Benchmark Level 1 &amp; Level 2 hardened AWS AMIs for x86_64 and arm64 (Graviton). OpenSCAP scored in-build, $0.08/hr or $532/yr on AWS Marketplace.">
+    <meta name="author" content="StigReady">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/amis/rhel-9-cis/">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://stigready.com/amis/rhel-9-cis/">
+    <meta property="og:title" content="RHEL 9 CIS Hardened AWS AMI | StigReady">
+    <meta property="og:description" content="RHEL 9 CIS Benchmark Level 1 &amp; Level 2 hardened AWS AMIs for x86_64 and arm64 (Graviton). OpenSCAP scored in-build, $0.08/hr or $532/yr on AWS Marketplace.">
+    <meta property="og:image" content="https://stigready.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StigReady Applied — RHEL 9 CIS Benchmark AWS AMI">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="RHEL 9 CIS Hardened AWS AMI | StigReady">
+    <meta name="twitter:description" content="RHEL 9 CIS Benchmark Level 1 &amp; Level 2 hardened AWS AMIs for x86_64 and arm64 (Graviton). OpenSCAP scored in-build, $0.08/hr or $532/yr on AWS Marketplace.">
+    <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebPage",
+            "@id": "https://stigready.com/amis/rhel-9-cis/#webpage",
+            "name": "RHEL 9 CIS Hardened AWS AMI | StigReady",
+            "url": "https://stigready.com/amis/rhel-9-cis/",
+            "description": "RHEL 9 CIS Benchmark Level 1 & Level 2 hardened AWS AMIs for x86_64 and arm64 (Graviton). OpenSCAP scored in-build, $0.08/hr or $532/yr on AWS Marketplace.",
+            "inLanguage": "en-US",
+            "isPartOf": {
+                "@id": "https://stigready.com/#website"
+            },
+            "publisher": {
+                "@id": "https://stigready.com/#organization"
+            },
+            "breadcrumb": {
+                "@id": "https://stigready.com/amis/rhel-9-cis/#breadcrumb"
+            }
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": "https://stigready.com/amis/rhel-9-cis/#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "StigReady",
+                    "item": "https://stigready.com/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "StigReady Applied",
+                    "item": "https://stigready.com/applied/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": "RHEL 9 CIS AMIs",
+                    "item": "https://stigready.com/amis/rhel-9-cis/"
+                }
+            ]
+        },
+        {
+            "@type": "Product",
+            "@id": "https://stigready.com/amis/rhel-9-cis/#product",
+            "name": "StigReady Applied — RHEL 9 CIS Benchmark AWS AMI",
+            "description": "RHEL 9 CIS Benchmark Level 1 & Level 2 hardened AWS AMIs for x86_64 and arm64 (Graviton). OpenSCAP scored in-build, $0.08/hr or $532/yr on AWS Marketplace.",
+            "brand": {
+                "@id": "https://stigready.com/#organization"
+            },
+            "category": "Amazon Machine Image (AMI)",
+            "offers": [
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 1 (x86_64) — Hourly",
+                    "price": "0.08",
+                    "priceCurrency": "USD",
+                    "unitText": "hour",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-a3aher65aoaqg",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 1 (x86_64) — Annual",
+                    "price": "532",
+                    "priceCurrency": "USD",
+                    "unitText": "year",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-a3aher65aoaqg",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 1 (arm64) — Hourly",
+                    "price": "0.08",
+                    "priceCurrency": "USD",
+                    "unitText": "hour",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-aw4fytqnzycry",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 1 (arm64) — Annual",
+                    "price": "532",
+                    "priceCurrency": "USD",
+                    "unitText": "year",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-aw4fytqnzycry",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 2 (x86_64) — Hourly",
+                    "price": "0.08",
+                    "priceCurrency": "USD",
+                    "unitText": "hour",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-4z7buowhjktb4",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 2 (x86_64) — Annual",
+                    "price": "532",
+                    "priceCurrency": "USD",
+                    "unitText": "year",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-4z7buowhjktb4",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 2 (arm64) — Hourly",
+                    "price": "0.08",
+                    "priceCurrency": "USD",
+                    "unitText": "hour",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-2av3p3iuv2xsq",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "name": "RHEL 9 CIS Level 2 (arm64) — Annual",
+                    "price": "532",
+                    "priceCurrency": "USD",
+                    "unitText": "year",
+                    "availability": "https://schema.org/InStock",
+                    "url": "https://aws.amazon.com/marketplace/pp/prodview-2av3p3iuv2xsq",
+                    "seller": {
+                        "@id": "https://stigready.com/#organization"
+                    }
+                }
+            ]
+        },
+        {
+            "@type": "FAQPage",
+            "@id": "https://stigready.com/amis/rhel-9-cis/#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "What OpenSCAP scores do the RHEL 9 CIS Level 1 and Level 2 AMIs achieve?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "In-build OpenSCAP scans against unmodified SSG 0.1.82 RHEL 9 CIS profiles score 99.3% for Level 1 on both x86_64 (v1.0.4: 276 pass, 2 fail) and arm64 Graviton (v1.0.4: 276 pass, 2 fail), and 99.2% for Level 2 on both x86_64 (v1.0.4: 381 pass, 3 fail) and arm64 Graviton (v1.0.3: 372 pass, 3 fail)."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How often are RHEL 9 CIS AMIs updated?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each version is patched at build time, scored in-build with OpenSCAP under a 90% floor and no-regression ratchet, and gets its own public evidence page."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How much do RHEL 9 CIS AMIs cost on AWS Marketplace?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "StigReady Applied is $0.08/hr or $532/yr per instance on AWS Marketplace, flat across all EC2 instance types, on top of normal EC2 costs. RHEL images are BYOL (you bring your own Red Hat subscription). StigReady Base is $0.02/hr or $149/yr per instance if you apply your own CIS roles. Email contact@stigready.com for Private Offers or volume pricing."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Are these RHEL 9 CIS AMIs CIS-certified or do they grant an ATO?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. An OpenSCAP score measures the image against SSG content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST, CIS or Red Hat, and does not claim certified, authorized or accredited status."
+                    }
+                }
+            ]
+        }
+    ]
+}
+    </script>
+
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-3">
+                <img src="/assets/logo.png" alt="StigReady Logo" class="h-10 w-10">
+                <span class="text-xl font-black tracking-tight">STIG<span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-300">
+                <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                <a href="/applied/" class="hover:text-white transition">Applied</a>
+                <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                <a href="/blog/" class="hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+            </div>
+            <a href="/#applied-tier" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md text-sm font-semibold transition">
+                Browse AMIs
+            </a>
+        </div>
+    </nav>
+
+    <main class="flex-1 py-16 px-4">
+        <div class="max-w-4xl mx-auto">
+            <nav aria-label="Breadcrumb" class="text-xs text-gray-400 mb-6">
+                <a href="/" class="hover:text-white transition">StigReady</a>
+                <span class="mx-2">/</span>
+                <a href="/applied/" class="hover:text-white transition">StigReady Applied</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-300">RHEL 9 CIS AMIs</span>
+            </nav>
+
+            <header class="mb-12">
+                <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3">AWS Marketplace · RHEL 9 · CIS Level 1 &amp; Level 2 · x86_64 &amp; arm64</p>
+                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-6">
+                    RHEL 9 CIS hardened AWS AMIs (Level 1 &amp; Level 2)
+                </h1>
+                <p class="text-lg text-gray-300 leading-relaxed mb-6">
+                    StigReady Applied for RHEL 9 CIS ships Red Hat Enterprise Linux 9 (BYOL) hardened toward CIS Benchmark Level 1 and Level 2 Server profiles for both x86_64 (99.3% L1, 99.2% L2) and arm64 Graviton (99.3% L1, 99.2% L2) on AWS Marketplace at $0.08/hr or $532/yr per instance. StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Not affiliated with or endorsed by CIS, DISA, DoD, NIST or Red Hat.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="https://aws.amazon.com/marketplace/pp/prodview-a3aher65aoaqg"
+                       rel="noopener noreferrer"
+                       class="bg-yellow-600 hover:bg-yellow-500 text-white px-6 py-3 rounded-md font-bold text-center transition">
+                        Launch x86_64 on AWS Marketplace
+                    </a>
+                    <a href="https://aws.amazon.com/marketplace/pp/prodview-aw4fytqnzycry"
+                       rel="noopener noreferrer"
+                       class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white px-6 py-3 rounded-md font-bold text-center transition">
+                        Launch arm64 (Graviton) on AWS Marketplace
+                    </a>
+                </div>
+            </header>
+
+            <article class="prose max-w-none space-y-12">
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">Available architectures, versions and OpenSCAP scores</h2>
+                    <p class="text-gray-300 mb-4">
+                        Every score, version and AWS Marketplace link below is sourced from the published <a href="/catalog.json" class="text-yellow-500 hover:underline">catalog</a> and in-build OpenSCAP evidence (SSG 0.1.82).
+                    </p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-700 text-gray-400">
+                                    <th class="py-3 pr-4 text-white">Profile</th>
+                                    <th class="py-3 px-4 text-white">Architecture</th>
+                                    <th class="py-3 px-4 text-white">Version</th>
+                                    <th class="py-3 px-4 text-white">OpenSCAP score</th>
+                                    <th class="py-3 px-4 text-white">Mode</th>
+                                    <th class="py-3 px-4 text-white">Evidence</th>
+                                    <th class="py-3 pl-4 text-white">AWS Marketplace</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800 text-gray-300">
+                                <tr>
+                                    <td class="py-3 pr-4 font-semibold text-white">CIS Level 1</td>
+                                    <td class="py-3 px-4">x86_64</td>
+                                    <td class="py-3 px-4">v1.0.4</td>
+                                    <td class="py-3 px-4 font-semibold text-white">99.3% <span class="text-xs text-gray-400 font-normal">(276 pass / 2 fail)</span></td>
+                                    <td class="py-3 px-4">Standard</td>
+                                    <td class="py-3 px-4"><a href="/applied/evidence/rhel-9-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a></td>
+                                    <td class="py-3 pl-4"><a href="https://aws.amazon.com/marketplace/pp/prodview-a3aher65aoaqg" rel="noopener noreferrer" class="text-yellow-500 hover:underline font-semibold">Launch on AWS</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-semibold text-white">CIS Level 1</td>
+                                    <td class="py-3 px-4">arm64 (Graviton)</td>
+                                    <td class="py-3 px-4">v1.0.4</td>
+                                    <td class="py-3 px-4 font-semibold text-white">99.3% <span class="text-xs text-gray-400 font-normal">(276 pass / 2 fail)</span></td>
+                                    <td class="py-3 px-4">Standard</td>
+                                    <td class="py-3 px-4"><a href="/applied/evidence/rhel-9-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a></td>
+                                    <td class="py-3 pl-4"><a href="https://aws.amazon.com/marketplace/pp/prodview-aw4fytqnzycry" rel="noopener noreferrer" class="text-yellow-500 hover:underline font-semibold">Launch on AWS</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-semibold text-white">CIS Level 2</td>
+                                    <td class="py-3 px-4">x86_64</td>
+                                    <td class="py-3 px-4">v1.0.4</td>
+                                    <td class="py-3 px-4 font-semibold text-white">99.2% <span class="text-xs text-gray-400 font-normal">(381 pass / 3 fail)</span></td>
+                                    <td class="py-3 px-4">Standard</td>
+                                    <td class="py-3 px-4"><a href="/applied/evidence/rhel-9-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a></td>
+                                    <td class="py-3 pl-4"><a href="https://aws.amazon.com/marketplace/pp/prodview-4z7buowhjktb4" rel="noopener noreferrer" class="text-yellow-500 hover:underline font-semibold">Launch on AWS</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-semibold text-white">CIS Level 2</td>
+                                    <td class="py-3 px-4">arm64 (Graviton)</td>
+                                    <td class="py-3 px-4">v1.0.3</td>
+                                    <td class="py-3 px-4 font-semibold text-white">99.2% <span class="text-xs text-gray-400 font-normal">(372 pass / 3 fail)</span></td>
+                                    <td class="py-3 px-4">Standard</td>
+                                    <td class="py-3 px-4"><a href="/applied/evidence/rhel-9-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a></td>
+                                    <td class="py-3 pl-4"><a href="https://aws.amazon.com/marketplace/pp/prodview-2av3p3iuv2xsq" rel="noopener noreferrer" class="text-yellow-500 hover:underline font-semibold">Launch on AWS</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-4">
+                        Red Hat Enterprise Linux images are BYOL: you supply your own Red Hat subscription. StigReady does not sell or provide Red Hat commercial licenses.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">What is included in this image</h2>
+                    <ul class="space-y-3 text-gray-300 list-disc pl-6">
+                        <li>CIS Benchmark Level 1 Server (xccdf_org.ssgproject.content_profile_cis_server_l1) and Level 2 Server (xccdf_org.ssgproject.content_profile_cis) remediation applied via Ansible against unmodified SCAP Security Guide (SSG) 0.1.82 content.</li>
+                        <li>STIG/CIS-compatible LVM disk layout baked in at install (separate /home, /tmp, /var, /var/log, /var/log/audit mounts), SSH hardening, IMDSv2 enforced, SSM Agent pre-installed, and cloud-init key-pair injection.</li>
+                        <li>Boot-verified on Nitro EC2 for both x86_64 and arm64 (Graviton). Red Hat Enterprise Linux images are BYOL: you supply your own Red Hat subscription.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">Pricing and release cadence</h2>
+                    <ul class="space-y-3 text-gray-300 list-disc pl-6">
+                        <li><strong class="text-white">StigReady Applied pricing:</strong> $0.08/hr or $532/yr per instance on AWS Marketplace, flat across all EC2 instance types, on top of normal EC2 costs. For Private Offers or volume pricing, email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a>.</li>
+                        <li><strong class="text-white">Need Base instead?</strong> StigReady Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening without Applied remediation so you can run your own Ansible, CIS or STIG profiles. Available Base listings for this OS: <a href="https://aws.amazon.com/marketplace/pp/prodview-o4qcvnpr6bygs" rel="noopener noreferrer" class="text-yellow-500 hover:underline">RHEL 9 Base (x86_64)</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-2efmsu7gjwc7i" rel="noopener noreferrer" class="text-yellow-500 hover:underline">RHEL 9 Base (arm64)</a>.</li>
+                        <li><strong class="text-white">Release cadence:</strong> StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Every release is patched at build time and gated by a 90% OpenSCAP floor and a no-regression ratchet.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">Verification, evidence and disclaimers</h2>
+                    <ul class="space-y-3 text-gray-300 list-disc pl-6">
+                        <li><strong class="text-white">Scoring method:</strong> Scores are measured in-build against the unmodified SSG RHEL 9 CIS profile. The score is rules passed divided by rules passed plus rules failed; not-applicable and not-checked rules are not scored.</li>
+                        <li><strong class="text-white">Evidence bundle:</strong> Every Applied image has an OpenSCAP ARF result, an HTML report, a POA&amp;M, an SBOM and a CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed), available from <a href="mailto:support@stigready.com" class="text-yellow-500 hover:underline">support@stigready.com</a> on request. Public evidence pages publish each image&rsquo;s score, exemptions, CycloneDX 1.6 SBOM and cosign-verified digests.</li>
+                    </ul>
+                    <div class="mt-6 p-5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-300 space-y-2">
+                        <p>An OpenSCAP score measures this image against SSG content. It is not a certification, authorization or accreditation, and it is not an assessment of your system.</p>
+                        <p>StigReady is not affiliated with or endorsed by DISA, DoD, NIST or CIS, and does not claim certified, authorized or accredited status. All trademarks are the property of their respective owners.</p>
+                    </div>
+                </section>
+
+                <section id="faq">
+                    <h2 class="text-2xl font-bold text-white mb-6">Frequently asked questions</h2>
+                    <div class="space-y-6">
+                        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-white mb-2">What OpenSCAP scores do the RHEL 9 CIS Level 1 and Level 2 AMIs achieve?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">In-build OpenSCAP scans against unmodified SSG 0.1.82 RHEL 9 CIS profiles score 99.3% for Level 1 on both x86_64 (v1.0.4: 276 pass, 2 fail) and arm64 Graviton (v1.0.4: 276 pass, 2 fail), and 99.2% for Level 2 on both x86_64 (v1.0.4: 381 pass, 3 fail) and arm64 Graviton (v1.0.3: 372 pass, 3 fail).</p>
+                        </div>
+                        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-white mb-2">How often are RHEL 9 CIS AMIs updated?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each version is patched at build time, scored in-build with OpenSCAP under a 90% floor and no-regression ratchet, and gets its own public evidence page.</p>
+                        </div>
+                        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-white mb-2">How much do RHEL 9 CIS AMIs cost on AWS Marketplace?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">StigReady Applied is $0.08/hr or $532/yr per instance on AWS Marketplace, flat across all EC2 instance types, on top of normal EC2 costs. RHEL images are BYOL (you bring your own Red Hat subscription). StigReady Base is $0.02/hr or $149/yr per instance if you apply your own CIS roles. Email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a> for Private Offers or volume pricing.</p>
+                        </div>
+                        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-white mb-2">Are these RHEL 9 CIS AMIs CIS-certified or do they grant an ATO?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">No. An OpenSCAP score measures the image against SSG content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST, CIS or Red Hat, and does not claim certified, authorized or accredited status.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">Related pages and guides</h2>
+                    <ul class="space-y-2 text-sm text-gray-300 list-disc pl-6">
+                        <li><a href="/amis/rhel-9-disa-stig/" class="text-yellow-500 hover:underline">RHEL 9 DISA STIG hardened AWS AMIs</a></li>
+                        <li><a href="/amis/rocky-linux-9-cis/" class="text-yellow-500 hover:underline">Rocky Linux 9 CIS Level 1 &amp; Level 2 hardened AWS AMIs</a></li>
+                        <li><a href="/disa-stig-hardened-aws-amis/" class="text-yellow-500 hover:underline">DISA STIG hardened AWS AMIs</a></li>
+                        <li><a href="/blog/base-vs-applied.html" class="text-yellow-500 hover:underline">Base vs Applied: which do you actually need?</a></li>
+                        <li><a href="/blog/openscap-evidence-bundles.html" class="text-yellow-500 hover:underline">OpenSCAP evidence bundles</a></li>
+                    </ul>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="bg-navy py-10 px-4 mt-auto border-t border-gray-800">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 mb-6">
+                <a href="/" class="flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="StigReady Logo" class="h-8 w-8">
+                    <span class="text-lg font-black tracking-tight">STIG<span class="gold">READY</span></span>
+                </a>
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                    <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                    <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/disa-stig-hardened-aws-amis/" class="hover:text-white transition">DISA STIG AMIs</a>
+                    <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                    <a href="/blog/" class="hover:text-white transition">Blog</a>
+                    <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+                    <a href="/data-practices/" class="hover:text-white transition">Data practices</a>
+                    <a href="mailto:contact@stigready.com" class="hover:text-white transition">contact@stigready.com</a>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+            <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+                Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
