@@ -9,6 +9,9 @@
 #   web-mcp-lockfile        exact dependency versions, a lockfile v3 whose every package has an integrity hash.
 #   web-mcp-tests           node --test over mcp/test: the four tools, withholding, cache, size, HTTP and leak tests.
 #   web-mcp-leak-seed-fails the leak test run over a seeded bad catalog (MCP_LEAK_SEED=1) must fail and name the leak.
+#   web-mcp-coverage        the same tests with Node's built-in coverage and a baseline floor (lines 90, branches 85,
+#                           functions 88; measured 98.01 / 88.26 / 92.05 on 2026-12-23). No
+#                           --test-coverage-include-all: the pinned Node v24.21.0 rejects it.
 #   web-mcp-terraform       the Lambda hosting root keeps its reviewed shape (cap, logs-only role, no phase 2, no account ID).
 require 'json'
 require 'yaml'
@@ -99,6 +102,32 @@ control 'web-mcp-tests' do
     it('installs the locked packages') { expect(MCP_RUN[:installed]).to eq(true), MCP_TAIL.call(MCP_RUN[:install_out], 4000) }
     it('passes') { expect(rc).to eq(0), MCP_TAIL.call(out) }
     it('ran tests') { expect(out).to match(/^# pass [1-9]\d*$/) }
+    it('had no failures') { expect(out).to match(/^# fail 0$/) }
+  end
+end
+
+# Coverage uses the flags of mcp/package.json "test:coverage" (kept in step by the check below), so `npm run
+# test:coverage` locally gives the same report and floor as CI.
+MCP_COVERAGE_ARGS = ['--experimental-test-coverage', '--test-coverage-include=src/**',
+                     '--test-coverage-lines=90', '--test-coverage-branches=85', '--test-coverage-functions=88'].freeze
+
+control 'web-mcp-coverage' do
+  impact 1.0
+  title 'The MCP server tests keep the coverage baseline (lines >= 90%, branches >= 85%, functions >= 88%)'
+  desc 'Node built-in --experimental-test-coverage over the mcp/src files the tests load. Node exits non-zero when
+        a threshold is not met. The floor sits a few points under the measured baseline so it catches regressions
+        without flaking; raise it when coverage improves.'
+  script = (JSON.parse(File.read(File.join(MCP_DIR, 'package.json'))).dig('scripts', 'test:coverage') || '')
+  out, rc = MCP_NODE.call(['--test', '--test-reporter=tap', *MCP_COVERAGE_ARGS, 'test/*.test.js'])
+  describe 'mcp/package.json scripts.test:coverage' do
+    it('uses the same coverage flags and floor as this control') do
+      expect(MCP_COVERAGE_ARGS.reject { |a| script.split.include?(a) }).to eq([])
+    end
+  end
+  describe 'node --test --experimental-test-coverage mcp/test/*.test.js' do
+    it('installs the locked packages') { expect(MCP_RUN[:installed]).to eq(true), MCP_TAIL.call(MCP_RUN[:install_out], 4000) }
+    it('passes, and meets the coverage floor') { expect(rc).to eq(0), MCP_TAIL.call(out) }
+    it('prints the coverage report') { expect(out).to match(/^# all files\s+\|/) }
     it('had no failures') { expect(out).to match(/^# fail 0$/) }
   end
 end
