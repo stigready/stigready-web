@@ -1,6 +1,6 @@
 # StigReady
 
-> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $649/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
+> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $532/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
 
 ## Products
 - [Home: Base, Applied, pricing, FAQ](https://stigready.com/): catalog, pricing and FAQ

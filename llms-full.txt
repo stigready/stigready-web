@@ -1,12 +1,12 @@
 # StigReady
 
-> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $649/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
+> StigReady sells STIG and CIS Benchmark hardened AMIs on AWS Marketplace in two tiers. Base ($0.02/hr or $149/yr per instance) ships the STIG disk layout and SSH/IMDSv2 hardening. Applied ($0.08/hr or $532/yr per instance) adds CIS Level 1/2 or STIG remediation with published OpenSCAP scores and evidence. Not affiliated with or endorsed by DISA, DoD, NIST or CIS.
 
 This is the long form of https://stigready.com/llms.txt. Every statement here is also made on stigready.com. For which images are on AWS Marketplace now, use the machine-readable catalog, https://stigready.com/catalog.json (one row per image, with its availability and Marketplace listing URL), not this file.
 
 ## Pricing
 - StigReady Base: $0.02/hr or $149/yr per instance. STIG disk layout, SSH hardening and cloud-ready defaults; you bring your own CIS/STIG profiles (for example the public StigForge roles).
-- StigReady Applied: $0.08/hr or $649/yr per instance. CIS Level 1/2 or STIG remediation of the rules each profile can automate, with published OpenSCAP scores and an evidence bundle.
+- StigReady Applied: $0.08/hr or $532/yr per instance. CIS Level 1/2 or STIG remediation of the rules each profile can automate, with published OpenSCAP scores and an evidence bundle.
 - Both are AWS Marketplace software fees on top of normal EC2 costs. The same rate applies to every instance type; it does not change with instance size.
 - Annual pricing is on each listing. For Private Offers or volume pricing, email contact@stigready.com.
 
