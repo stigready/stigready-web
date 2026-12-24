@@ -9,7 +9,9 @@
   },
   "scripts": {
     "start": "node src/local.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include-all --test-coverage-include=src/** --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=88 \"test/*.test.js\"",
+    "audit": "npm audit --audit-level=high"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
