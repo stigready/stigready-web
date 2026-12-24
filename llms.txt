@@ -6,6 +6,10 @@
 - [Home: Base, Applied, pricing, FAQ](https://stigready.com/): catalog, pricing and FAQ
 - [StigReady Applied](https://stigready.com/applied/): CIS L1/L2 and STIG images with OpenSCAP scores
 - [DISA STIG hardened AWS AMIs](https://stigready.com/disa-stig-hardened-aws-amis/): DISA STIG coverage by OS, tier comparison, evidence and FAQ
+- [RHEL 9 DISA STIG hardened AWS AMI](https://stigready.com/amis/rhel-9-disa-stig/): x86_64 and arm64 (Graviton) FIPS DISA STIG AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [Ubuntu 24.04 DISA STIG hardened AWS AMI](https://stigready.com/amis/ubuntu-24-04-disa-stig/): x86_64 and arm64 (Graviton) FIPS DISA STIG V1R5 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [Rocky Linux 9 CIS hardened AWS AMIs](https://stigready.com/amis/rocky-linux-9-cis/): x86_64 and arm64 (Graviton) CIS Level 1 and Level 2 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [RHEL 9 CIS hardened AWS AMIs](https://stigready.com/amis/rhel-9-cis/): x86_64 and arm64 (Graviton) CIS Level 1 and Level 2 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
 - [Build evidence index](https://stigready.com/applied/evidence/): per-image score, exemptions, SBOM and signed digests
 - [AWS Marketplace seller profile](https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk): all listings
 

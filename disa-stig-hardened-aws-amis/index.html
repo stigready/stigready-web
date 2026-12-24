@@ -143,7 +143,7 @@
               "name": "How do updates and rescans work?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Each image version is scored with OpenSCAP in its own build and gets its own evidence page; a later version gets its own page. Images are patched at build time, with packages fully updated as of each build. A 90% floor and a no-regression ratchet gate every release. To check a score yourself, launch the image and run the same OpenSCAP scan, as described in the RHEL 9 how-to."
+                "text": "StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each image version is scored with OpenSCAP in its own build and gets its own evidence page; a later version gets its own page. Images are patched at build time, with packages fully updated as of each build. A 90% floor and a no-regression ratchet gate every release. To check a score yourself, launch the image and run the same OpenSCAP scan, as described in the RHEL 9 how-to."
               }
             }
           ]
@@ -264,7 +264,7 @@
                 <section>
                     <h2 class="text-2xl font-bold text-white mb-4">Supported operating systems and STIG coverage</h2>
                     <p class="text-gray-300 mb-4">
-                        Applied operating systems: RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8, 9 and 10, and Ubuntu 24.04, each on x86_64 and arm64 (Graviton). The table links the public evidence page for each STIG image. Which images are on AWS Marketplace today is listed in the machine-readable <a href="/catalog.json" class="text-yellow-500 hover:underline">catalog</a> and the Applied catalog on the <a href="/" class="text-yellow-500 hover:underline">homepage</a>; images not yet listed show &ldquo;Coming soon&rdquo;.
+                        Applied operating systems: RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8, 9 and 10, and Ubuntu 24.04, each on x86_64 and arm64 (Graviton). The table links the public evidence page for each STIG image. Which images are on AWS Marketplace today is listed in the machine-readable <a href="/catalog.json" class="text-yellow-500 hover:underline">catalog</a> and the Applied catalog on the <a href="/" class="text-yellow-500 hover:underline">homepage</a>; only live Public AWS Marketplace listings carry a launch link.
                     </p>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left border-collapse">
@@ -316,13 +316,13 @@
                                 <tr>
                                     <td class="py-3 pr-4 font-semibold text-white">AlmaLinux 8</td>
                                     <td class="py-3 px-4">DISA RHEL 8 STIG</td>
-                                    <td class="py-3 px-4 text-gray-500">Coming soon (no evidence page yet)</td>
+                                    <td class="py-3 px-4 text-gray-500">No evidence page published</td>
                                     <td class="py-3 pl-4"><a href="/applied/evidence/alma-8-arm64-stig/" class="text-yellow-500 hover:underline">alma-8-arm64-stig</a></td>
                                 </tr>
                                 <tr>
                                     <td class="py-3 pr-4 font-semibold text-white">AlmaLinux 9</td>
                                     <td class="py-3 px-4">DISA RHEL 9 STIG</td>
-                                    <td class="py-3 px-4 text-gray-500">Coming soon (no evidence page yet)</td>
+                                    <td class="py-3 px-4 text-gray-500">No evidence page published</td>
                                     <td class="py-3 pl-4"><a href="/applied/evidence/alma-9-arm64-stig/" class="text-yellow-500 hover:underline">alma-9-arm64-stig</a></td>
                                 </tr>
                                 <tr>
@@ -338,7 +338,7 @@
                         AlmaLinux 10 Applied is offered with CIS Benchmark Level 1 only, so it has no STIG evidence page and is not listed above. Red Hat Enterprise Linux images are BYOL: you supply your own Red Hat subscription. StigReady does not sell or provide Red Hat commercial licenses.
                     </p>
                     <p class="text-sm text-gray-400 mt-2">
-                        All Applied evidence pages: <a href="/applied/evidence/" class="text-yellow-500 hover:underline">build evidence index</a>.
+                        Dedicated buyer pages: <a href="/amis/rhel-9-disa-stig/" class="text-yellow-500 hover:underline">RHEL 9 DISA STIG</a> · <a href="/amis/ubuntu-24-04-disa-stig/" class="text-yellow-500 hover:underline">Ubuntu 24.04 DISA STIG</a> · <a href="/amis/rocky-linux-9-cis/" class="text-yellow-500 hover:underline">Rocky Linux 9 CIS</a> · <a href="/amis/rhel-9-cis/" class="text-yellow-500 hover:underline">RHEL 9 CIS</a>. All Applied evidence pages: <a href="/applied/evidence/" class="text-yellow-500 hover:underline">build evidence index</a>.
                     </p>
                 </section>
 
@@ -348,6 +348,7 @@
                         <li><strong class="text-white">Scored in-build.</strong> Scores are measured in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page.</li>
                         <li><strong class="text-white">Score formula.</strong> Score = rules passed &divide; (rules passed + rules failed). Every rule listed under Exemptions failed in the scan and counts as a failure in the score. Not-applicable and not-checked rules are not scored.</li>
                         <li><strong class="text-white">Release gate.</strong> A 90% floor and a no-regression ratchet gate every release. This is an engineering gate for what StigReady ships, not a certification, authorization or accreditation.</li>
+                        <li><strong class="text-white">Release cadence.</strong> StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released.</li>
                         <li><strong class="text-white">Evidence bundle.</strong> Every Applied image has an OpenSCAP ARF result, an HTML report, a POA&amp;M, an SBOM and a CVE scan (except RHEL 10; on Rocky Linux 10 and AlmaLinux 10, OS packages not assessed; on most listed versions, language packages such as the AWS Systems Manager agent's Go binaries not assessed), available from <a href="mailto:support@stigready.com" class="text-yellow-500 hover:underline">support@stigready.com</a> on request. Each image has a public evidence page with its score, exemptions and SBOM.</li>
                         <li><strong class="text-white">Signed digests.</strong> Each evidence bundle&rsquo;s manifest lists a SHA-256 digest for its files and is signed with cosign; the evidence page reports whether the signature verified.</li>
                         <li><strong class="text-white">Check it yourself.</strong> <a href="/blog/check-rhel9-stig-ami-openscap.html" class="text-yellow-500 hover:underline">Check a hardened RHEL 9 STIG AMI yourself</a> shows how to run the same OpenSCAP scan on your own instance and compare it with the published score. See also <a href="/blog/openscap-evidence-bundles.html" class="text-yellow-500 hover:underline">OpenSCAP evidence bundles auditors actually open</a>.</li>
@@ -391,7 +392,7 @@
                         </div>
                         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
                             <h3 class="text-lg font-bold text-white mb-2">How do updates and rescans work?</h3>
-                            <p class="text-gray-300 text-sm leading-relaxed">Each image version is scored with OpenSCAP in its own build and gets its own evidence page; a later version gets its own page. Images are patched at build time, with packages fully updated as of each build. A 90% floor and a no-regression ratchet gate every release. To check a score yourself, launch the image and run the same OpenSCAP scan, as described in the <a href="/blog/check-rhel9-stig-ami-openscap.html" class="text-yellow-500 hover:underline">RHEL 9 how-to</a>.</p>
+                            <p class="text-gray-300 text-sm leading-relaxed">StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each image version is scored with OpenSCAP in its own build and gets its own evidence page; a later version gets its own page. Images are patched at build time, with packages fully updated as of each build. A 90% floor and a no-regression ratchet gate every release. To check a score yourself, launch the image and run the same OpenSCAP scan, as described in the <a href="/blog/check-rhel9-stig-ami-openscap.html" class="text-yellow-500 hover:underline">RHEL 9 how-to</a>.</p>
                         </div>
                     </div>
                 </section>

@@ -14,6 +14,10 @@ This is the long form of https://stigready.com/llms.txt. Every statement here is
 - [Home: Base, Applied, pricing, FAQ](https://stigready.com/): catalog, pricing and FAQ
 - [StigReady Applied](https://stigready.com/applied/): CIS L1/L2 and STIG images with OpenSCAP scores
 - [DISA STIG hardened AWS AMIs](https://stigready.com/disa-stig-hardened-aws-amis/): DISA STIG coverage by OS, Base vs Applied vs StigForge comparison, evidence and FAQ
+- [RHEL 9 DISA STIG hardened AWS AMI](https://stigready.com/amis/rhel-9-disa-stig/): x86_64 and arm64 (Graviton) FIPS DISA STIG AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [Ubuntu 24.04 DISA STIG hardened AWS AMI](https://stigready.com/amis/ubuntu-24-04-disa-stig/): x86_64 and arm64 (Graviton) FIPS DISA STIG V1R5 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [Rocky Linux 9 CIS hardened AWS AMIs](https://stigready.com/amis/rocky-linux-9-cis/): x86_64 and arm64 (Graviton) CIS Level 1 and Level 2 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
+- [RHEL 9 CIS hardened AWS AMIs](https://stigready.com/amis/rhel-9-cis/): x86_64 and arm64 (Graviton) CIS Level 1 and Level 2 AMIs, OpenSCAP scores, evidence and AWS Marketplace links
 - [Build evidence index](https://stigready.com/applied/evidence/): per-image score, exemptions, CVE counts, SBOM and signed digests
 - [Image catalog (JSON)](https://stigready.com/catalog.json): every Base and Applied image, with availability and Marketplace listing URL
 - [AWS Marketplace seller profile](https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk): all listings
@@ -23,6 +27,9 @@ This is the long form of https://stigready.com/llms.txt. Every statement here is
 - Applied: CIS Benchmark Level 1, CIS Benchmark Level 2 or STIG remediation, on x86_64 and arm64 (Graviton). Each image has a public evidence page with its OpenSCAP score, exemptions with reasons, CVE counts, SBOM and signed digests.
 - Applied operating systems: RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8, 9 and 10, and Ubuntu 24.04. Which of these are on Marketplace today is in catalog.json.
 - Applied STIGs: the DISA STIG on RHEL 8 and 9 and Ubuntu 24.04; the DISA RHEL 8 or 9 STIG on Rocky Linux and AlmaLinux 8 and 9; the SCAP Security Guide's RHEL 10 STIG on RHEL 10 and Rocky Linux 10 (not DISA's RHEL 10 STIG V1R1).
+
+## Release cadence
+StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each release is patched at build time and scored in-build with OpenSCAP.
 
 ## How scores are measured
 Scores are measured in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page. Each evidence page states its own score, exemptions and scope.
