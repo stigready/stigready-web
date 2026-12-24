@@ -188,7 +188,7 @@ APPLIED_HOURLY_USD = "0.08"
 # Search-result limits the SEO/AEO baseline (2026-12-11) holds every page to; main() refuses a page over either.
 MAX_TITLE = 60
 MAX_DESC = 160
-ORG = {"@type": "Organization", "name": "StigReady", "url": f"{SITE}/"}
+ORG = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "StigReady", "url": f"{SITE}/"}
 
 
 def jsonld(nodes: list[dict]) -> str:
@@ -313,6 +313,67 @@ def foot() -> str:
 </body>
 </html>
 """
+
+
+
+# Legacy evidence URLs removed in PR #133 (superseded versions -> current cell page; unlisted cells -> /applied/).
+# GitHub Pages serves static files without HTTP 301 rules, so each path gets a CSP-clean meta-refresh + canonical stub
+# (same pattern as stigapplied.html) and is excluded from sitemap.xml and evidence.json. If a cell later becomes live,
+# the generated live evidence page takes precedence over its stub.
+LEGACY_REDIRECTS: tuple[tuple[str, str], ...] = (
+    ("alma-10-arm64-cis-l1/v1.0.2", "/applied/evidence/alma-10-arm64-cis-l1/"),
+    ("alma-10-x86_64-cis-l1/v1.0.2", "/applied/evidence/alma-10-x86_64-cis-l1/"),
+    ("alma-8-x86_64-cis-l1", "/applied/"),
+    ("alma-8-x86_64-cis-l1/v1.0.2", "/applied/"),
+    ("alma-8-x86_64-cis-l2", "/applied/"),
+    ("alma-8-x86_64-cis-l2/v1.0.2", "/applied/"),
+    ("alma-8-x86_64-stig", "/applied/"),
+    ("alma-8-x86_64-stig/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-cis-l1", "/applied/"),
+    ("alma-9-x86_64-cis-l1/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-cis-l2", "/applied/"),
+    ("alma-9-x86_64-cis-l2/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-stig", "/applied/"),
+    ("alma-9-x86_64-stig/v1.0.2", "/applied/"),
+    ("rocky-10-arm64-cis-l1/v1.0.2", "/applied/evidence/rocky-10-arm64-cis-l1/"),
+    ("rocky-10-arm64-cis-l2/v1.0.2", "/applied/evidence/rocky-10-arm64-cis-l2/"),
+    ("rocky-10-x86_64-cis-l1/v1.0.2", "/applied/evidence/rocky-10-x86_64-cis-l1/"),
+    ("rocky-10-x86_64-cis-l2/v1.0.2", "/applied/evidence/rocky-10-x86_64-cis-l2/"),
+    ("rocky-10-x86_64-stig/v1.0.1", "/applied/evidence/rocky-10-x86_64-stig/"),
+    ("ubuntu-24.04-arm64-cis-l1", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l1/v1.0.2", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l2", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l2/v1.0.2", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l1", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l1/v1.0.1", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l2", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l2/v1.0.2", "/applied/"),
+)
+
+
+def redirect_page(target: str) -> bytes:
+    label = "current build evidence" if target.startswith("/applied/evidence/") else "StigReady Applied"
+    return (
+        "<!DOCTYPE html>\n"
+        "<!-- SPDX-FileCopyrightText: 2026 StigReady -->\n"
+        "<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '    <meta charset="UTF-8">\n'
+        "    <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'\">\n"
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        f"    <title>Moved to {e(label)} | StigReady</title>\n"
+        '    <meta name="robots" content="noindex,follow">\n'
+        f'    <link rel="canonical" href="{SITE}{e(target)}">\n'
+        f'    <meta http-equiv="refresh" content="0; url={e(target)}">\n'
+        "</head>\n"
+        "<body>\n"
+        f'    <p>This page has moved to <a href="{e(target)}">{e(label)}</a>.</p>\n'
+        "    <p>&copy; 2026 StigReady. All rights reserved.</p>\n"
+        "    <p>Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.</p>\n"
+        "</body>\n"
+        "</html>\n"
+    ).encode("utf-8")
 
 
 def is_int(v) -> bool:
@@ -1017,18 +1078,26 @@ def main(argv=None) -> int:
             print(f"  - {p}", file=sys.stderr)
         return 1
 
-    expected = {p for p in pages if p.name == "index.html"}
+    redirects: dict[Path, bytes] = {}
+    for sub, target in LEGACY_REDIRECTS:
+        rp = a.out / sub / "index.html"
+        if rp not in pages:
+            redirects[rp] = redirect_page(target)
+    live_html = {p for p in pages if p.name == "index.html"}
+    expected = set(live_html) | set(redirects)
     expected |= {a.out / c["cell"] / f"v{c['version']}" / "sbom.cdx.json.gz" for c in cells}
     expected.add(a.out / "evidence.json")
     existing = ({p for p in a.out.rglob("index.html")} | {p for p in a.out.rglob("*.gz")}) if a.out.is_dir() else set()
     if (a.out / "evidence.json").is_file():
         existing.add(a.out / "evidence.json")
-    # Every page is in sitemap.xml with the extraction date, and the sitemap names no evidence page that is gone.
+    # Every live page is in sitemap.xml with the extraction date, and the sitemap names no evidence page that is gone.
+    # Legacy redirect stubs stay out of sitemap.xml.
     sitemap = a.sitemap.read_text(encoding="utf-8") if a.sitemap.is_file() else ""
-    want = {f"{SITE}/{p.parent.relative_to(a.out.parent.parent).as_posix()}/" for p in expected if p.name == "index.html"}
+    want = {f"{SITE}/{p.parent.relative_to(a.out.parent.parent).as_posix()}/" for p in live_html}
     listed = set(re.findall(r"<loc>(https://stigready\.com/applied/evidence/[^<]*)</loc>", sitemap))
+    all_files = {**pages, **redirects}
     if a.check:
-        bad = [rel(p) for p in sorted(expected) if p in pages and (not p.is_file() or p.read_bytes() != pages[p])]
+        bad = [rel(p) for p in sorted(expected) if p in all_files and (not p.is_file() or p.read_bytes() != all_files[p])]
         bad += [f"{rel(p)} (stale: no record)" for p in sorted(existing - expected)]
         bad += [f"sitemap.xml: missing {u}" for u in sorted(want - listed)]
         bad += [f"sitemap.xml: lists {u}, which has no page" for u in sorted(listed - want)]
@@ -1048,10 +1117,10 @@ def main(argv=None) -> int:
                   f"    <priority>{'0.8' if u.endswith('/applied/evidence/') else '0.6'}</priority>\n  </url>"
                   for u in sorted(want))
     a.sitemap.write_text(blocks.replace("\n</urlset>", add + "\n</urlset>", 1), encoding="utf-8")
-    for p, body in pages.items():
+    for p, body in all_files.items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(body)
-    print(f"build-evidence-pages: wrote {len(pages)} files under {rel(a.out)}")
+    print(f"build-evidence-pages: wrote {len(all_files)} files under {rel(a.out)} ({len(redirects)} redirect stubs)")
     return 0
 
 
