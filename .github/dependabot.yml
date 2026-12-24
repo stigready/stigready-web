@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 StigReady
+# SPDX-License-Identifier: LicenseRef-StigReady-Proprietary
+# Dependency updates for stigready-web: npm (mcp/, scripts/render/) and GitHub Actions, weekly, with minor and patch
+# bumps grouped into one pull request per ecosystem and directory so the PR count stays low. Major bumps open on
+# their own. Dependabot only opens pull requests; nothing here merges them.
+#
+# scripts/render/ is in the copy-truth trust root (config/trust-root-paths): a Dependabot bump there changes the
+# renderer and is reported by the trust-root check, so it needs review like any other renderer change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      github-actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /mcp
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      mcp-npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /scripts/render
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      render-npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
