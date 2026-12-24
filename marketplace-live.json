@@ -1,6 +1,6 @@
 {
  "schema": "stigready-marketplace-live/1",
- "generated": "2026-12-24T12:01:30Z",
+ "generated": "2026-12-24T18:01:23Z",
  "source": "AWS Marketplace Catalog ListEntities/DescribeEntity as cairn-marketplace-ro (read-only)",
  "products": [
   {
