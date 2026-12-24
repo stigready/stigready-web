@@ -15,12 +15,13 @@ ALLOWED_SCRIPT_HOSTS = [].freeze
 ALLOWED_STYLESHEET_HOSTS = [].freeze
 # The only sources a page's CSP may give script-src and style-src. Keywords are matched as written
 # (lower case). script-src has no 'unsafe-inline': each inline script is admitted by its 'sha256-...' hash
-# (CSP_HASH_SOURCE, checked against the page by web-csp-inline-scripts-hashed). style-src keeps 'unsafe-inline' for
-# now (inline style attributes). The hosts are exactly ALLOWED_SCRIPT_HOSTS and ALLOWED_STYLESHEET_HOSTS. Anything
+# (CSP_HASH_SOURCE, checked against the page by web-csp-inline-scripts-hashed). style-src has no 'unsafe-inline'
+# either: the page styles that were inline <style> blocks live in assets/css/site.css, and web-csp-no-inline-styles
+# fails a page that brings an inline style back (ZAP 10055-6). The hosts are exactly ALLOWED_SCRIPT_HOSTS and ALLOWED_STYLESHEET_HOSTS. Anything
 # else fails, including *, data:, blob:, a scheme alone (https:) and any other host.
 CSP_SCRIPT_SOURCES = ["'self'"].freeze
 CSP_HASH_SOURCE = %r{\A'sha256-[A-Za-z0-9+/]+=*'\z}
-CSP_STYLE_SOURCES = ["'self'", "'unsafe-inline'"].freeze
+CSP_STYLE_SOURCES = ["'self'"].freeze
 # font-src is the site alone: a third-party font host fails the control.
 CSP_FONT_SOURCES = ["'self'"].freeze
 # A <meta> start tag (same quoting rule as WEB_TAG).
@@ -237,5 +238,34 @@ control 'web-no-analytics' do
   describe 'the data-practices page' do
     subject { WEB_PAGES }
     it { should include 'data-practices/index.html' }
+  end
+end
+
+# An inline style is a <style> element or a style attribute. Without 'unsafe-inline' in style-src the browser drops
+# both, so a page that brings one back loses that styling; fail it here instead.
+WEB_STYLE_ELEMENT = /<style\b/i
+
+control 'web-csp-no-inline-styles' do
+  impact 1.0
+  title "No inline styles: no page has a <style> element or a style attribute, and no style-src allows 'unsafe-inline'"
+  desc "ZAP 10055-6 flags style-src 'unsafe-inline'. Every page's styles are in /assets/css/site.css, built from " \
+       'assets/css/tailwind.input.css. A new inline style would be blocked by the CSP, so it fails here; add the rules ' \
+       'to assets/css/tailwind.input.css and rebuild with scripts/build-css.sh instead.'
+  WEB_PAGES.each do |rel|
+    body = WEB_BODIES[rel]
+    describe "#{rel} <style> elements" do
+      subject { body.scan(WEB_STYLE_ELEMENT) }
+      it { should be_empty }
+    end
+    describe "#{rel} style attributes" do
+      subject { body.scan(WEB_START_TAG).flat_map { |name, text| WebAssets.attrs(text).key?('style') ? ["<#{name} style>"] : [] } }
+      it { should be_empty }
+    end
+    WebAssets.csp_policies(body).each_with_index do |policy, i|
+      describe "#{rel} CSP #{i + 1} style-src 'unsafe-inline'" do
+        subject { Array(policy.fetch('style-src', policy['default-src'])) }
+        it { should_not include "'unsafe-inline'" }
+      end
+    end
   end
 end
