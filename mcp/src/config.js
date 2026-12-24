@@ -20,7 +20,7 @@ export const SCORE_PENDING_TEXT = "pending inventory";
 export const PRICING = {
   base: "StigReady Base: $0.02/hr or $149/yr per instance. AWS Marketplace software fee on top of normal EC2 costs; the " +
     "same rate for every instance type. Annual pricing is on each listing.",
-  applied: "StigReady Applied: $0.08/hr or $649/yr per instance. AWS Marketplace software fee on top of normal EC2 " +
+  applied: "StigReady Applied: $0.08/hr or $532/yr per instance. AWS Marketplace software fee on top of normal EC2 " +
     "costs; the same rate for every instance type. Annual pricing is on each listing.",
 };
 

@@ -79,7 +79,7 @@ test("get_product: by id, by evidence cell name and by listing URL; unknown id i
   assert.equal(prod.score_status, "reported");
   assert.equal(prod.score_text, prod.score.toFixed(1) + "%");
   assert.equal(prod.evidence_url, "https://stigready.com/applied/evidence/rocky-9-x86_64-stig/");
-  assert.match(prod.pricing, /\$0\.08\/hr or \$649\/yr/);
+  assert.match(prod.pricing, /\$0\.08\/hr or \$532\/yr/);
   assert.equal(getProduct(ctx, { id: "rocky-9-x86_64-stig" }).body.product.id, "stigapplied-rocky-9-x86_64-stig");
   const byUrl = getProduct(ctx, { marketplace_url: prod.marketplace_url + "?ref=x" });
   assert.equal(byUrl.body.product.id, prod.id);
