@@ -49,7 +49,12 @@
             "url": "https://stigready.com/assets/logo.png"
           },
           "email": "contact@stigready.com",
-          "sameAs": ["https://x.com/Stigready"],
+          "sameAs": [
+            "https://x.com/Stigready",
+            "https://github.com/stigready",
+            "https://galaxy.ansible.com/ui/namespaces/stigready/",
+            "https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk"
+          ],
           "description": "STIG AMIs and AMIs hardened to the CIS Benchmark, for AWS — StigReady Base and Applied — with published OpenSCAP scores and evidence on request."
         },
         {
@@ -444,7 +449,7 @@
                 <span class="text-xs text-yellow-500 font-semibold uppercase tracking-widest">StigReady Applied</span>
                 <h2 class="text-3xl font-bold mt-2 text-white">Remediated, scored, and provable</h2>
                 <p class="text-gray-400 mt-3 max-w-2xl mx-auto">The number your auditor asks for — published with every image. We score in-build against the SSG profile. Unmodified for CIS on RHEL and Ubuntu, and for Ubuntu STIG. Rocky Linux and AlmaLinux scans use the SSG RHEL datastream with an applicability-only change. RHEL, Rocky Linux and AlmaLinux STIG scans set one refined value (the image's own local accounts), shown on each evidence page.</p>
-                <p class="text-sm text-gray-500 mt-2"><a href="/applied/" class="text-yellow-500 hover:underline">Applied overview</a> · scores and filters below</p>
+                <p class="text-sm text-gray-500 mt-2"><a href="/applied/" class="text-yellow-500 hover:underline">Applied overview</a> · <a href="/disa-stig-hardened-aws-amis/" class="text-yellow-500 hover:underline">DISA STIG hardened AWS AMIs</a> · scores and filters below</p>
             </div>
 
             <!-- Proof points -->
@@ -1277,6 +1282,7 @@
                 <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
                     <a href="/#base-tier" class="hover:text-white transition">Base</a>
                     <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/disa-stig-hardened-aws-amis/" class="hover:text-white transition">DISA STIG AMIs</a>
                     <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
                     <a href="/blog/" class="hover:text-white transition">Blog</a>
                     <a href="/#pricing" class="hover:text-white transition">Pricing</a>

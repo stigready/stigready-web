@@ -50,9 +50,11 @@ EV_MUTATED = lambda do |name, mutate, mutate_catalog = nil|
   EV_RUN.call(*args)
 end
 
-EV_PAGES = Dir.glob(File.join(EV_ROOT, 'applied', 'evidence', '*', 'v*', 'index.html')).sort.to_h do |f|
-  [f.delete_prefix("#{EV_ROOT}/"), File.read(f)]
-end
+EV_RECORD_PATHS = EV_DOC['cells'].map { |c| "applied/evidence/#{c['cell']}/v#{c['version']}/index.html" }.to_h { |p| [p, true] }
+EV_PAGES = Dir.glob(File.join(EV_ROOT, 'applied', 'evidence', '*', 'v*', 'index.html')).sort.filter_map do |f|
+  rel = f.delete_prefix("#{EV_ROOT}/")
+  [rel, File.read(f)] if EV_RECORD_PATHS[rel]
+end.to_h
 EV_APPLIED_INDEX = File.read(File.join(EV_ROOT, 'applied', 'index.html'))
 EV_INDEX = File.read(File.join(EV_ROOT, 'applied', 'evidence', 'index.html'))
 # The evidence-bundle CVE claim, as scoring_wording.rb CVE_SW states it (controls load in name order, so not shared).
