@@ -1,6 +1,6 @@
 {
  "schema": "stigready-marketplace-live/1",
- "generated": "2026-12-24T00:01:31Z",
+ "generated": "2026-12-24T06:02:40Z",
  "source": "AWS Marketplace Catalog ListEntities/DescribeEntity as cairn-marketplace-ro (read-only)",
  "products": [
   {
@@ -1499,7 +1499,7 @@
    "hourly_usd": "0.02"
   },
   "stigapplied": {
-   "annual_usd": "649",
+   "annual_usd": "532",
    "hourly_usd": "0.08"
   }
  },
