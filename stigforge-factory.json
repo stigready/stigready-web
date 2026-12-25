@@ -398,8 +398,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.1",
-          "role_version": "0.3.45"
+          "image_version": "1.0.8",
+          "role_version": null
         },
         {
           "profile": "cis-l1",
@@ -420,8 +420,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
+          "image_version": "1.0.5",
+          "role_version": null
         },
         {
           "profile": "cis-l2",
