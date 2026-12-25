@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StigForge — Open-Source DISA STIG &amp; CIS Ansible Roles</title>
+    <meta name="description" content="Open-source DISA STIG and CIS Benchmark Ansible roles from StigReady. Five roles on Ansible Galaxy (v0.3.58) plus public GitHub repositories.">
+    <meta name="author" content="StigReady">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/stigforge/">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <link rel="apple-touch-icon" href="https://stigready.com/assets/logo.png">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://stigready.com/stigforge/">
+    <meta property="og:title" content="StigForge — Open-Source DISA STIG &amp; CIS Ansible Roles">
+    <meta property="og:description" content="Open-source DISA STIG and CIS Benchmark Ansible roles from StigReady. Five roles on Ansible Galaxy (v0.3.58) plus public GitHub repositories.">
+    <meta property="og:image" content="https://stigready.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StigReady: STIG and CIS Benchmark hardened AMIs for AWS">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="StigForge — Open-Source DISA STIG &amp; CIS Ansible Roles">
+    <meta name="twitter:description" content="Open-source DISA STIG and CIS Benchmark Ansible roles from StigReady. Five roles on Ansible Galaxy (v0.3.58) plus public GitHub repositories.">
+    <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://stigready.com/stigforge/#webpage",
+          "name": "StigForge — Open-Source DISA STIG & CIS Ansible Roles",
+          "url": "https://stigready.com/stigforge/",
+          "description": "Open-source DISA STIG and CIS Benchmark Ansible roles from StigReady. Five roles on Ansible Galaxy (v0.3.58) plus public GitHub repositories.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "@id": "https://stigready.com/#website",
+            "name": "StigReady",
+            "url": "https://stigready.com/"
+          },
+          "about": {
+            "@type": "Organization",
+            "@id": "https://stigready.com/#organization",
+            "name": "StigReady",
+            "url": "https://stigready.com/"
+          },
+          "publisher": {
+            "@id": "https://stigready.com/#organization"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": "https://stigready.com/stigforge/#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "StigReady",
+              "item": "https://stigready.com/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "StigForge Ansible Roles",
+              "item": "https://stigready.com/stigforge/"
+            }
+          ]
+        },
+        {
+          "@type": "ItemList",
+          "@id": "https://stigready.com/stigforge/#galaxy-roles",
+          "name": "StigForge Ansible Galaxy Roles (v0.3.58)",
+          "numberOfItems": 5,
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "stigready.rhel9_cis",
+                "version": "0.3.58",
+                "codeRepository": "https://github.com/stigready/rhel9-cis",
+                "url": "https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_cis/",
+                "programmingLanguage": "YAML"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "stigready.rhel9_stig",
+                "version": "0.3.58",
+                "codeRepository": "https://github.com/stigready/rhel9-stig",
+                "url": "https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_stig/",
+                "programmingLanguage": "YAML"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "stigready.rhel10_cis",
+                "version": "0.3.58",
+                "codeRepository": "https://github.com/stigready/rhel10-cis",
+                "url": "https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel10_cis/",
+                "programmingLanguage": "YAML"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "stigready.rhel10_stig",
+                "version": "0.3.58",
+                "codeRepository": "https://github.com/stigready/rhel10-stig",
+                "url": "https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel10_stig/",
+                "programmingLanguage": "YAML"
+              }
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "item": {
+                "@type": "SoftwareSourceCode",
+                "name": "stigready.ubuntu24_stig",
+                "version": "0.3.58",
+                "codeRepository": "https://github.com/stigready/ubuntu24-stig",
+                "url": "https://galaxy.ansible.com/ui/standalone/roles/stigready/ubuntu24_stig/",
+                "programmingLanguage": "YAML"
+              }
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://stigready.com/stigforge/#faq",
+          "isPartOf": { "@id": "https://stigready.com/stigforge/#webpage" },
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Which StigForge Ansible roles are published on Ansible Galaxy?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Five StigForge roles are published on Ansible Galaxy under the stigready namespace at version v0.3.58: stigready.rhel9_cis, stigready.rhel9_stig, stigready.rhel10_cis, stigready.rhel10_stig, and stigready.ubuntu24_stig. Public role repositories are also available on GitHub under github.com/stigready."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I install a StigForge role from Ansible Galaxy?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Run ansible-galaxy role install stigready.rhel9_stig (or any of the five published roles: stigready.rhel9_cis, stigready.rhel9_stig, stigready.rhel10_cis, stigready.rhel10_stig, stigready.ubuntu24_stig), or pin a specific version tag in requirements.yml."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do StigForge roles relate to StigReady Base and StigReady Applied?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "StigForge roles are the open-source Ansible roles that apply DISA STIG and CIS Benchmark remediation. You can run them yourself on StigReady Base ($0.02/hr or $149/yr per instance), which provides the STIG partition layout and SSH/IMDSv2 foundation, or launch StigReady Applied ($0.08/hr or $532/yr per instance), which bakes the remediation into pre-scored AMIs with public OpenSCAP evidence and monthly releases that deprecate prior versions as new versions are updated and released."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are StigForge roles certified or accredited by DISA, DoD, NIST, or CIS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. StigReady is not affiliated with or endorsed by DISA, DoD, NIST, or CIS, and does not claim certified, authorized, or accredited status. OpenSCAP scores published for StigReady Applied images measure each image against SCAP Security Guide content at build time."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="/" class="flex items-center space-x-3">
+                <img src="/assets/logo.png" alt="StigReady Logo" class="h-10 w-10">
+                <span class="text-xl font-black tracking-tight">STIG<span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-gray-300">
+                <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                <a href="/applied/" class="hover:text-white transition">Applied</a>
+                <a href="/stigforge/" class="text-white transition">StigForge</a>
+                <a href="/blog/" class="hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+            </div>
+            <a href="/#applied-tier" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md text-sm font-semibold transition">
+                Browse AMIs
+            </a>
+        </div>
+    </nav>
+
+    <main class="flex-1 py-16 px-4">
+        <div class="max-w-4xl mx-auto">
+            <nav aria-label="Breadcrumb" class="text-xs text-gray-400 mb-6">
+                <a href="/" class="hover:text-white transition">StigReady</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-300">StigForge Ansible Roles</span>
+            </nav>
+
+            <header class="mb-12">
+                <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3">Open-Source Ansible Roles · Ansible Galaxy &amp; GitHub</p>
+                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-6">
+                    StigForge DISA STIG &amp; CIS Ansible roles
+                </h1>
+                <p class="text-lg text-gray-300 leading-relaxed mb-6">
+                    <strong class="text-white">StigForge</strong> is StigReady's open-source family of DISA STIG and CIS Benchmark Ansible roles, generated from SCAP Security Guide (SSG) profiles and pinned by immutable Git tags. <strong class="text-white">Five roles are published on Ansible Galaxy at v0.3.58</strong> under the <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" class="text-yellow-500 hover:underline" rel="noopener noreferrer"><code>stigready</code> namespace</a> (<code class="text-yellow-400">stigready.rhel9_cis</code>, <code class="text-yellow-400">stigready.rhel9_stig</code>, <code class="text-yellow-400">stigready.rhel10_cis</code>, <code class="text-yellow-400">stigready.rhel10_stig</code>, and <code class="text-yellow-400">stigready.ubuntu24_stig</code>), alongside public role repositories on <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig" class="text-yellow-500 hover:underline" rel="noopener noreferrer">GitHub</a>.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="https://galaxy.ansible.com/ui/namespaces/stigready/"
+                       rel="noopener noreferrer"
+                       class="bg-yellow-600 hover:bg-yellow-500 text-white px-6 py-3 rounded-md font-bold text-center transition">
+                        Browse Ansible Galaxy namespace
+                    </a>
+                    <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig"
+                       rel="noopener noreferrer"
+                       class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white px-6 py-3 rounded-md font-bold text-center transition">
+                        View public GitHub repositories
+                    </a>
+                </div>
+            </header>
+
+            <article class="prose max-w-none space-y-12">
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">5 roles published on Ansible Galaxy (v0.3.58)</h2>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                        All five published roles on <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" class="text-yellow-500 hover:underline" rel="noopener noreferrer">Ansible Galaxy</a> are currently at version <strong class="text-white">v0.3.58</strong>. Other public GitHub role repositories are available by Git URL and do not have an Ansible Galaxy release date yet; see the <a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html" class="text-yellow-500 hover:underline">Galaxy release status post</a> for current details.
+                    </p>
+                    <div class="overflow-x-auto border border-gray-700 rounded-lg">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-navy text-gray-300 uppercase text-xs tracking-wider border-b border-gray-700">
+                                    <th class="py-3 px-4">Galaxy Role</th>
+                                    <th class="py-3 px-4">Version</th>
+                                    <th class="py-3 px-4">Target OS &amp; Benchmark</th>
+                                    <th class="py-3 px-4">Links</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800 text-gray-300">
+                                <tr>
+                                    <td class="py-3 px-4 font-mono text-yellow-400">stigready.rhel9_cis</td>
+                                    <td class="py-3 px-4 font-mono">v0.3.58</td>
+                                    <td class="py-3 px-4">RHEL 9 · CIS Benchmark</td>
+                                    <td class="py-3 px-4"><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_cis/" rel="noopener noreferrer">Galaxy</a> · <a href="https://github.com/stigready/rhel9-cis" rel="noopener noreferrer">GitHub</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-mono text-yellow-400">stigready.rhel9_stig</td>
+                                    <td class="py-3 px-4 font-mono">v0.3.58</td>
+                                    <td class="py-3 px-4">RHEL 9 · DISA STIG</td>
+                                    <td class="py-3 px-4"><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_stig/" rel="noopener noreferrer">Galaxy</a> · <a href="https://github.com/stigready/rhel9-stig" rel="noopener noreferrer">GitHub</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-mono text-yellow-400">stigready.rhel10_cis</td>
+                                    <td class="py-3 px-4 font-mono">v0.3.58</td>
+                                    <td class="py-3 px-4">RHEL 10 · CIS Benchmark</td>
+                                    <td class="py-3 px-4"><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel10_cis/" rel="noopener noreferrer">Galaxy</a> · <a href="https://github.com/stigready/rhel10-cis" rel="noopener noreferrer">GitHub</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-mono text-yellow-400">stigready.rhel10_stig</td>
+                                    <td class="py-3 px-4 font-mono">v0.3.58</td>
+                                    <td class="py-3 px-4">RHEL 10 · SSG STIG</td>
+                                    <td class="py-3 px-4"><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel10_stig/" rel="noopener noreferrer">Galaxy</a> · <a href="https://github.com/stigready/rhel10-stig" rel="noopener noreferrer">GitHub</a></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-mono text-yellow-400">stigready.ubuntu24_stig</td>
+                                    <td class="py-3 px-4 font-mono">v0.3.58</td>
+                                    <td class="py-3 px-4">Ubuntu 24.04 · DISA STIG</td>
+                                    <td class="py-3 px-4"><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/ubuntu24_stig/" rel="noopener noreferrer">Galaxy</a> · <a href="https://github.com/stigready/ubuntu24-stig" rel="noopener noreferrer">GitHub</a></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">Install from Ansible Galaxy</h2>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                        Install any of the five published roles directly with <code>ansible-galaxy</code>:
+                    </p>
+<pre><code>ansible-galaxy role install stigready.rhel9_cis
+ansible-galaxy role install stigready.rhel9_stig
+ansible-galaxy role install stigready.rhel10_cis
+ansible-galaxy role install stigready.rhel10_stig
+ansible-galaxy role install stigready.ubuntu24_stig</code></pre>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        For reproducible builds, pin the role version in <code>requirements.yml</code> or reference an immutable Git tag from the corresponding public repository under <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig" rel="noopener noreferrer">github.com/stigready</a>. Walkthroughs: <a href="/blog/base-plus-stigforge-roles.html">Base plus StigForge roles</a>, <a href="/blog/rhel9-base-stigforge-stig.html">RHEL 9 Base with the StigForge STIG role</a>, and <a href="/blog/ubuntu24-base-stigforge-cis.html">Ubuntu 24.04 Base with the StigForge CIS role</a>.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">How StigForge relates to StigReady Base and Applied</h2>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-4">
+                        StigReady offers two AWS Marketplace AMI tiers alongside the open-source StigForge roles so you can choose whether to run hardening yourself or launch pre-remediated images with signed build evidence:
+                    </p>
+                    <div class="overflow-x-auto border border-gray-700 rounded-lg">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-navy text-gray-300 uppercase text-xs tracking-wider border-b border-gray-700">
+                                    <th class="py-3 px-4">Option</th>
+                                    <th class="py-3 px-4">Software Fee</th>
+                                    <th class="py-3 px-4">What You Get</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-800 text-gray-300">
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-white">StigForge (Ansible roles)</td>
+                                    <td class="py-3 px-4">Open source</td>
+                                    <td class="py-3 px-4">Public CIS and STIG Ansible roles generated from SSG profiles, pinned by immutable tag. Five roles published on Ansible Galaxy at v0.3.58.</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-white"><a href="/#base-tier">StigReady Base</a></td>
+                                    <td class="py-3 px-4">$0.02/hr or $149/yr</td>
+                                    <td class="py-3 px-4">Minimal AWS Marketplace AMI with STIG disk partition layout, SSH hardening, and IMDSv2 defaults — bring your own Ansible or StigForge roles.</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-semibold text-white"><a href="/applied/">StigReady Applied</a></td>
+                                    <td class="py-3 px-4">$0.08/hr or $532/yr</td>
+                                    <td class="py-3 px-4">Pre-remediated CIS L1/L2 and STIG AMIs built with StigForge roles, scored in-build with OpenSCAP, with <a href="/applied/evidence/">public build evidence</a> and monthly releases deprecating prior versions as new versions are updated and released.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold text-white mb-4">FAQ</h2>
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Which StigForge Ansible roles are published on Ansible Galaxy?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">Five StigForge roles are published on Ansible Galaxy under the <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" rel="noopener noreferrer">stigready</a> namespace at version v0.3.58: <code>stigready.rhel9_cis</code>, <code>stigready.rhel9_stig</code>, <code>stigready.rhel10_cis</code>, <code>stigready.rhel10_stig</code>, and <code>stigready.ubuntu24_stig</code>. Public role repositories are also available on GitHub under <a href="https://github.com/orgs/stigready/repositories?q=cis+OR+stig" rel="noopener noreferrer">github.com/stigready</a>.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">How do I install a StigForge role from Ansible Galaxy?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">Run <code>ansible-galaxy role install stigready.rhel9_stig</code> (or any of the five published roles), or pin a specific version tag in <code>requirements.yml</code>.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">How do StigForge roles relate to StigReady Base and StigReady Applied?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">StigForge roles apply DISA STIG and CIS Benchmark remediation. You can run them yourself on <a href="/#base-tier">StigReady Base</a> ($0.02/hr or $149/yr per instance), or launch <a href="/applied/">StigReady Applied</a> ($0.08/hr or $532/yr per instance) for pre-scored AMIs with public <a href="/applied/evidence/">OpenSCAP build evidence</a> and monthly releases deprecating prior versions as new versions are updated and released.</p>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Are StigForge roles certified or accredited by DISA, DoD, NIST, or CIS?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">No. Not affiliated with or endorsed by DISA, DoD, NIST, or CIS; StigReady does not claim certified, authorized, or accredited status. OpenSCAP scores published for StigReady Applied images measure each image against SCAP Security Guide content at build time.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="border-t border-gray-800 pt-8">
+                    <h2 class="text-xl font-bold text-white mb-3">Related resources</h2>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="/disa-stig-hardened-aws-amis/">DISA STIG hardened AWS AMIs</a> — STIG coverage by OS, Base vs Applied comparison, evidence bundles, and FAQ</li>
+                        <li><a href="/applied/">StigReady Applied catalog</a> — CIS Benchmark L1/L2 and STIG AMIs with per-image OpenSCAP evidence links</li>
+                        <li><a href="/applied/evidence/">Applied build evidence index</a> — per-version OpenSCAP scores, exemptions, CVE counts, SBOMs, and signed digests</li>
+                        <li><a href="/blog/base-plus-stigforge-roles.html">Base plus StigForge roles</a> — applying StigForge roles to StigReady Base</li>
+                        <li><a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">StigForge Galaxy release status</a> — current Galaxy publication status</li>
+                    </ul>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer class="bg-navy py-8 px-4 border-t border-gray-800">
+        <p class="text-center text-xs text-gray-500 mb-3"><a href="/disa-stig-hardened-aws-amis/" class="hover:text-white transition">DISA STIG AMIs</a> · <a href="/applied/" class="hover:text-white transition">Applied</a> · <a href="/stigforge/" class="hover:text-white transition">StigForge</a> · <a href="/data-practices/" class="hover:text-white transition">Data practices</a></p>
+        <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+        <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+            Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.
+        </p>
+    </footer>
+</body>
+</html>
