@@ -49,6 +49,7 @@ Scores are measured in-build against the SSG profile. Unmodified for CIS on RHEL
 - Evidence bundles (OpenSCAP ARF result, HTML report, POA&M, SBOM and CVE scan) on request: support@stigready.com
 
 ## Optional
+- [StigForge Ansible roles](https://stigready.com/stigforge/): open-source DISA STIG and CIS Ansible roles, 5 published on Ansible Galaxy at v0.3.58 (`stigready.rhel9_cis`, `stigready.rhel9_stig`, `stigready.rhel10_cis`, `stigready.rhel10_stig`, `stigready.ubuntu24_stig`), install commands and FAQ
 - [StigForge Ansible roles (GitHub)](https://github.com/orgs/stigready/repositories?q=cis+OR+stig)
 - [Data practices](https://stigready.com/data-practices/)
 

@@ -777,24 +777,88 @@ def listing_sentence(row: dict, meta: dict) -> str:
     return "This image is Coming soon on AWS Marketplace and cannot be bought yet; there is no listing to link."
 
 
-def product_page(versions: list[dict], row: dict, meta: dict) -> str:
-    c = versions[-1]
+PARENT_BUYER_PAGE = {
+    ("rhel-9", "stig"): ("/amis/rhel-9-disa-stig/", "RHEL 9 DISA STIG AWS AMIs"),
+    ("ubuntu-24.04", "stig"): ("/amis/ubuntu-24-04-disa-stig/", "Ubuntu 24.04 DISA STIG AWS AMIs"),
+    ("rocky-9", "cis-l1"): ("/amis/rocky-linux-9-cis/", "Rocky Linux 9 CIS Benchmark AWS AMIs"),
+    ("rocky-9", "cis-l2"): ("/amis/rocky-linux-9-cis/", "Rocky Linux 9 CIS Benchmark AWS AMIs"),
+    ("rhel-9", "cis-l1"): ("/amis/rhel-9-cis/", "RHEL 9 CIS Benchmark AWS AMIs"),
+    ("rhel-9", "cis-l2"): ("/amis/rhel-9-cis/", "RHEL 9 CIS Benchmark AWS AMIs"),
+}
+
+
+def product_page(versions: list[dict], row: dict, meta: dict, by_key: dict[tuple[str, str, str], dict]) -> str:
+    sorted_versions = sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True)
+    c = sorted_versions[0]
     name = product_name(c)
     lab = f"{image_label(c)} ({c['arch']})"
     pdesc = product_desc(c, row)
+    st = score_text(c, row)
+    prof_text = profile_label(c).removeprefix("with ")
+    other_arch = "arm64" if c["arch"] == "x86_64" else "x86_64"
+    sibling = by_key.get((c["os_key"], other_arch, c["profile"]))
+    parent = PARENT_BUYER_PAGE.get((c["os_key"], c["profile"]))
+    if row.get("score") is not None:
+        score_clause = f"published OpenSCAP score {e(st)} on v{e(c['version'])}"
+    else:
+        score_clause = f"version v{e(c['version'])} ({e(st)})"
+    related_items = [
+        f'            <li>{listing_link(row)} — launch or subscribe on AWS Marketplace ($0.08/hr or $532/yr per instance on top of EC2).</li>',
+    ]
+    if parent is not None:
+        related_items.append(
+            f'            <li><a href="{e(parent[0])}">{e(parent[1])}</a> — buyer guide covering x86_64 and arm64 pricing, OpenSCAP scores, and FAQ.</li>'
+        )
+    if c["profile"] == "stig":
+        related_items.append(
+            '            <li><a href="/disa-stig-hardened-aws-amis/">DISA STIG hardened AWS AMIs</a> — STIG coverage by OS, Base vs Applied comparison, evidence bundle contents, and FAQ.</li>'
+        )
+    related_items.append(
+        '            <li><a href="/applied/">StigReady Applied catalog</a> — all CIS Benchmark Level 1/2 and STIG hardened AMIs with per-image evidence links.</li>'
+    )
+    if sibling is not None:
+        sib_name = product_name(sibling)
+        related_items.append(
+            f'            <li><a href="/{product_rel(sibling)}">{e(sib_name)}</a> — sibling {e(other_arch)} architecture build evidence for {e(c["os"])} ({e(prof_text)}).</li>'
+        )
+    related_items.extend([
+        '            <li><a href="/applied/evidence/">All Applied build evidence</a> — full index and machine-readable <a href="/applied/evidence/evidence.json">evidence.json</a>.</li>',
+        '            <li><a href="/stigforge/">StigForge Ansible roles</a> — public CIS and STIG Ansible roles behind StigReady Applied remediation.</li>',
+    ])
     out = [head(first_fit(MAX_TITLE, f"{lab} evidence", lab),
                 f"OpenSCAP score and build evidence summaries for each version of {name}.", product_rel(c), [
         breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"), (lab, product_rel(c))),
         product_node(c, row, product_rel(c), pdesc, False)])]
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)}</h1>
-        <p>Build evidence summaries for this image, one page per version. {listing_sentence(row, meta)}</p>
-{pending_note(c, row)}        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
+        <p>{e(name)} is a StigReady Applied hardened Amazon Machine Image for {e(c['os'])} ({e(c['arch'])}) built to {e(prof_text)}, with {score_clause}. Software fee: $0.08/hr or $532/yr per instance on top of EC2. Monthly releases, deprecating prior versions as new versions are updated and released.</p>
+        <p>{listing_link(row)} · <a href="/{page_rel(c)}">Latest v{e(c['version'])} evidence summary</a> · <a href="/applied/">StigReady Applied</a></p>
+        <div class="tiles">
+            <div class="tile"><div class="k">Latest version</div><div class="v">v{e(c['version'])}</div></div>
+            <div class="tile"><div class="k">OpenSCAP score</div><div class="v">{e(st)}</div></div>
+            <div class="tile"><div class="k">Architecture</div><div class="v">{e(c['arch'])}</div></div>
+            <div class="tile"><div class="k">Software fee</div><div class="v">$0.08/hr · $532/yr</div></div>
+        </div>
+
+        <h2>Overview</h2>
+        <p>This page indexes the signed build evidence summaries for {e(name)}, one page per released version. {listing_sentence(row, meta)} Each version summary records the in-build OpenSCAP score and rule counts, every exemption with its reason and post-launch action, CVE scan counts, the CycloneDX SBOM, and the SHA-256 digests from the bundle's signed manifest.</p>
+{pending_note(c, row)}
+        <h2>Published versions and evidence</h2>
+        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
-    for v in sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True):
+    for v in sorted_versions:
         out.append(f"""        <tr><td>v{e(v['version'])}</td><td>{e(score_text(v, row))}</td><td>{utc(v['xccdf']['start_time'])}</td><td><a href="/{page_rel(v)}">Summary</a></td></tr>
 """)
     out.append("""        </tbody></table></div>
+        <p class="muted mt-4">Full evidence bundles (OpenSCAP ARF and HTML reports, POA&amp;M, per-CVE list, and build logs) are available from <a href="mailto:support@stigready.com">support@stigready.com</a> on request.</p>
+
+        <h2>Related links</h2>
+        <ul>
+""" + "\n".join(related_items) + f"""
+        </ul>
+
+        <h2>Compliance notice</h2>
+        <p class="muted">{NON_AFFILIATION} Scores measure each image against SCAP Security Guide content with OpenSCAP. They are not a certification, authorization or accreditation.</p>
 """)
     out.append(foot())
     return "".join(out)
@@ -1003,11 +1067,13 @@ def main(argv=None) -> int:
         pages[a.out / "index.html"] = index_page(cells, cat, doc).encode()
         pages[a.out / "evidence.json"] = evidence_json(cells, cat, doc)
         by_product: dict[str, list[dict]] = {}
+        by_key: dict[tuple[str, str, str], dict] = {}
         for c in cells:
             by_product.setdefault(c["cell"], []).append(c)
+            by_key[(c["os_key"], c["arch"], c["profile"])] = c
         for cell, versions in by_product.items():
             k = (versions[0]["os_key"], versions[0]["arch"], versions[0]["profile"])
-            pages[a.out / cell / "index.html"] = product_page(versions, cat[k], doc).encode()
+            pages[a.out / cell / "index.html"] = product_page(versions, cat[k], doc, by_key).encode()
         for c in cells:
             d = a.out / c["cell"] / f"v{c['version']}"
             pages[d / "index.html"] = version_page(c, cat[(c["os_key"], c["arch"], c["profile"])], doc["extracted_at"]).encode()

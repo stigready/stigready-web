@@ -20,5 +20,6 @@
 - [Graviton and arm64 hardened AMIs](https://stigready.com/blog/graviton-arm64-hardened-amis.html)
 
 ## Optional
+- [StigForge Ansible roles](https://stigready.com/stigforge/): 5 roles on Ansible Galaxy (v0.3.58) plus public GitHub repositories
 - [StigForge Ansible roles (GitHub)](https://github.com/orgs/stigready/repositories?q=cis+OR+stig)
 - [Data practices](https://stigready.com/data-practices/)
