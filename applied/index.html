@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>StigReady Applied — CIS L1/L2 &amp; STIG AMIs with OpenSCAP</title>
@@ -49,6 +49,7 @@
           },
           "about": {
             "@type": "Organization",
+            "@id": "https://stigready.com/#organization",
             "name": "StigReady",
             "url": "https://stigready.com/",
             "email": "contact@stigready.com"
@@ -59,6 +60,14 @@
           "@id": "https://stigready.com/applied/#faq",
           "isPartOf": { "@id": "https://stigready.com/applied/#webpage" },
           "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How often are StigReady Applied AMIs updated?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each release is patched at build time and scored in-build with OpenSCAP."
+              }
+            },
             {
               "@type": "Question",
               "name": "How much does StigReady Applied cost?",
@@ -90,11 +99,6 @@
     </script>
 
     <link rel="stylesheet" href="/assets/css/site.css">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gold { color: #C9A84C; }
-        .bg-navy { background-color: #0C2340; }
-    </style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
         <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
@@ -106,7 +110,7 @@
             <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
                 <a href="/#base-tier" class="text-gray-300 hover:text-white transition">Base</a>
                 <a href="/#applied-tier" class="text-white">Applied</a>
-                <a href="/#stigforge" class="text-gray-300 hover:text-white transition">StigForge</a>
+                <a href="/stigforge/" class="text-gray-300 hover:text-white transition">StigForge</a>
                 <a href="/blog/" class="text-gray-300 hover:text-white transition">Blog</a>
                 <a href="/#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
                 <a href="mailto:contact@stigready.com" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md font-semibold transition">Contact</a>
@@ -148,13 +152,13 @@
             <p class="text-sm text-gray-500 mb-12">
                 StigReady Applied is on AWS Marketplace now: the
                 <a href="/#applied-tier" class="text-yellow-500 hover:underline">Applied catalog</a> links each image to its listing, or browse the
-                <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>.
+                <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>. Looking for a specific OS and benchmark? See <a href="/disa-stig-hardened-aws-amis/" class="text-yellow-500 hover:underline">DISA STIG hardened AWS AMIs</a>, <a href="/amis/rhel-9-disa-stig/" class="text-yellow-500 hover:underline">RHEL 9 DISA STIG</a>, <a href="/amis/ubuntu-24-04-disa-stig/" class="text-yellow-500 hover:underline">Ubuntu 24.04 DISA STIG</a>, <a href="/amis/rocky-linux-9-cis/" class="text-yellow-500 hover:underline">Rocky Linux 9 CIS</a>, or <a href="/amis/rhel-9-cis/" class="text-yellow-500 hover:underline">RHEL 9 CIS</a>.
                 Annual pricing is on each listing; email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a>
                 for Private Offers or volume pricing.
             </p>
             <p class="text-sm text-gray-500">
                 Looking for the roles behind Applied remediation?
-                <a href="/#stigforge" class="text-yellow-500 hover:underline">StigForge</a>
+                <a href="/stigforge/" class="text-yellow-500 hover:underline">StigForge</a>
                 — public CIS / STIG Ansible roles with published OpenSCAP scores.
             </p>
             <p class="text-sm text-gray-500 mt-4">
@@ -167,9 +171,404 @@
             </p>
         </div>
 
+        <section id="evidence-by-image" class="max-w-5xl mx-auto mt-16 pt-12 border-t border-gray-800 text-left">
+            <h2 class="text-2xl font-bold mb-3 text-white text-center">Build evidence by image (46 live on AWS Marketplace)</h2>
+            <p class="text-gray-400 text-sm text-center max-w-2xl mx-auto mb-6">
+                Each live StigReady Applied image has a dedicated evidence hub with its OpenSCAP score, version history, exemptions, SBOM, and signed digests. Monthly releases, deprecating prior versions as new versions are updated and released.
+            </p>
+            <div class="overflow-x-auto border border-gray-700 rounded-lg">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-navy text-gray-300 uppercase text-xs tracking-wider">
+                        <tr>
+                            <th class="px-4 py-3">OS</th>
+                            <th class="px-4 py-3">Arch</th>
+                            <th class="px-4 py-3">Benchmark</th>
+                            <th class="px-4 py-3">Version</th>
+                            <th class="px-4 py-3">OpenSCAP</th>
+                            <th class="px-4 py-3">Links</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800">
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.6</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-10-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-legomgpozhorc" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.6</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-10-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-svh2d7xet6tti" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-8-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-bpwwf2nstavyw" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.5%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-8-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-5vsihvepowzfu" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 8 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.3%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-8-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-jdl3ysvtodhlc" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-9-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-kp7xhqezmmpyg" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-9-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-acpri2zzqe3kg" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">AlmaLinux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 9 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.8%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/alma-9-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-eciuhmmot6nxs" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-27lgkmv6o2xrk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.3</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-4ctg4slpbsq5s" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.8%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-26ybrhglhdhwc" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.8%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-fmopjb7sads5w" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">RHEL 10 STIG (Red Hat SSG content)</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">97.2%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-hw5krpj4w4z2m" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">RHEL 10 STIG (Red Hat SSG content)</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">97.2%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-10-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-v2kld2u34ju2w" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.1%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-dxcogd7iooeug" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.1%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-ip462ca4fflms" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.8%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-p7hpxrjdkbmgm" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.8%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-oudh6nh3fn6i4" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-v7qik5j2d3dh6" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">96.1%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-8-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-vryff36ryoxea" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.4</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.3%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-aw4fytqnzycry" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.4</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.3%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-a3aher65aoaqg" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.3</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.2%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-2av3p3iuv2xsq" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.4</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99.2%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-4z7buowhjktb4" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">96.3%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-wgvod2da5jg2e" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">RHEL 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.3</td>
+                            <td class="px-4 py-3 font-mono text-green-400">96.4%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rhel-9-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-bi6vzkqxkbx6a" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.6</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-7vncf75lpyazy" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.7</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-rahgza5zk34dm" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.6</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-4egjngwoa2ym6" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.6</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-tzfagameesg56" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">RHEL 10 STIG (Red Hat SSG content)</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">96.5%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-din4cb7s7aq6o" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 10</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">RHEL 10 STIG (Red Hat SSG content)</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.3</td>
+                            <td class="px-4 py-3 font-mono text-green-400">96.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-10-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-jyaelwvo5figu" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-xa7sqmoofm57a" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-tt5revu3iye3i" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.5%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-j5cgw4dxfbj6i" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-52vrpzgimqqri" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 8 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.3%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-3opohbnebhvxo" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 8</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 8 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.5%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-8-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-ozza5fzgmyzkw" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-arm64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-ook6acfaiwmcs" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 1</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-x86_64-cis-l1/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-oopovrzsdmsqa" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.1</td>
+                            <td class="px-4 py-3 font-mono text-green-400">98.9%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-arm64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-uvrssxeaodkxi" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">CIS Level 2</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">99%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-x86_64-cis-l2/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-pfjjoccmotkng" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 9 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-zcyh5bfjbpjs4" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Rocky Linux 9</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA RHEL 9 STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">95.7%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/rocky-9-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-65t6u3cw6iw7w" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Ubuntu 24.04</td>
+                            <td class="px-4 py-3"><span class="bg-indigo-900 text-indigo-300 px-2 py-0.5 rounded font-mono text-xs">arm64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">93.4%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/ubuntu-24.04-arm64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-jbyuumswzt42o" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                        <tr class="hover:bg-gray-800 transition">
+                            <td class="px-4 py-3 font-semibold text-white">Ubuntu 24.04</td>
+                            <td class="px-4 py-3"><span class="bg-gray-700 text-gray-300 px-2 py-0.5 rounded font-mono text-xs">x86_64</span></td>
+                            <td class="px-4 py-3 text-gray-300 text-sm">DISA STIG</td>
+                            <td class="px-4 py-3 font-mono text-gray-300 text-xs">v1.0.2</td>
+                            <td class="px-4 py-3 font-mono text-green-400">93.6%</td>
+                            <td class="px-4 py-3 text-sm"><a href="/applied/evidence/ubuntu-24.04-x86_64-stig/" class="text-yellow-500 hover:underline">Evidence</a> · <a href="https://aws.amazon.com/marketplace/pp/prodview-lnqtbudmfllcg" class="text-yellow-500 hover:underline" rel="noopener noreferrer">AWS Marketplace</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <section id="faq" class="max-w-3xl mx-auto mt-16 pt-12 border-t border-gray-800 text-left">
             <h2 class="text-2xl font-bold mb-6 text-white text-center">FAQ</h2>
             <dl class="space-y-6">
+                <div>
+                    <dt class="font-semibold text-white mb-2">How often are StigReady Applied AMIs updated?</dt>
+                    <dd class="text-gray-400 text-sm">StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each release is patched at build time and scored in-build with OpenSCAP.</dd>
+                </div>
                 <div>
                     <dt class="font-semibold text-white mb-2">How much does Applied cost?</dt>
                     <dd class="text-gray-400 text-sm"><strong class="text-white">$0.08/hr</strong> or <strong class="text-white">$532/yr</strong> per instance (on top of EC2), the same rate on every instance type. Need only the foundation? <a href="/#pricing" class="text-yellow-500 hover:underline">Base</a> is $0.02/hr or $149/yr.</dd>
@@ -187,7 +586,7 @@
     </main>
 
     <footer class="bg-navy py-8 px-4 border-t border-gray-800">
-        <p class="text-center text-xs text-gray-500 mb-3"><a href="/data-practices/" class="hover:text-white transition">Data practices</a></p>
+        <p class="text-center text-xs text-gray-500 mb-3"><a href="/disa-stig-hardened-aws-amis/" class="hover:text-white transition">DISA STIG AMIs</a> · <a href="/stigforge/" class="hover:text-white transition">StigForge</a> · <a href="/data-practices/" class="hover:text-white transition">Data practices</a></p>
         <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
         <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
             Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.

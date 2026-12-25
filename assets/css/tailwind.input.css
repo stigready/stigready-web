@@ -13,3 +13,51 @@
   src: url(/assets/fonts/inter-latin-var.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* Page styles that used to be inline <style> blocks, moved here so the CSP's style-src needs no 'unsafe-inline'
+   (ZAP 10055-6). They follow the Tailwind layers, as the <style> blocks followed the site.css link. */
+body { font-family: 'Inter', sans-serif; }
+.gold { color: #C9A84C; }
+.bg-navy { background-color: #0C2340; }
+.bg-navy-light { background-color: #1B3A6B; }
+.border-gold { border-color: #C9A84C; }
+
+/* Blog posts */
+article h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2rem 0 0.75rem; }
+article p, article li { color: #d1d5db; line-height: 1.7; }
+article p { margin-bottom: 1rem; }
+article ol, article ul { padding-left: 1.25rem; margin-bottom: 1rem; }
+article ol { list-style: decimal; }
+article ul { list-style: disc; }
+article a { color: #EAB308; }
+article a:hover { text-decoration: underline; }
+article code { color: #facc15; font-size: 0.9em; }
+article pre { background: #111827; border: 1px solid #374151; border-radius: 0.5rem; padding: 1rem; overflow-x: auto; margin-bottom: 1rem; font-size: 0.875rem; color: #e5e7eb; }
+/* The two blog tables were styled differently per post, so each table carries its own class. */
+article table.compare { width: 100%; font-size: 0.875rem; margin-bottom: 1rem; border-collapse: collapse; }
+article table.compare th { text-align: left; padding: 0.75rem 1rem; background: #0C2340; color: #d1d5db; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+article table.compare td { padding: 0.75rem 1rem; border-top: 1px solid #374151; vertical-align: top; }
+article table.releases { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.925rem; }
+article table.releases th, article table.releases td { border: 1px solid #374151; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; color: #d1d5db; }
+article table.releases th { background: #111827; color: #fff; }
+
+/* Applied evidence pages (scripts/build-evidence-pages.py) */
+        .ev { max-width: 64rem; margin: 0 auto; padding: 3rem 1rem; }
+        .ev h1 { font-size: 1.9rem; font-weight: 900; color: #fff; line-height: 1.2; margin: 0 0 .5rem; }
+        .ev h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2.5rem 0 .75rem; }
+        .ev p, .ev li { color: #d1d5db; font-size: .95rem; line-height: 1.6; }
+        .ev p { margin: 0 0 .75rem; }
+        .ev .muted { color: #9ca3af; font-size: .85rem; }
+        .ev a { color: #eab308; }
+        .ev a:hover { text-decoration: underline; }
+        .ev code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; color: #e5e7eb; word-break: break-all; }
+        .ev .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
+        .ev .tile { background: #1f2937; border: 1px solid #374151; border-radius: .5rem; padding: .9rem 1rem; }
+        .ev .tile .k { color: #9ca3af; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+        .ev .tile .v { color: #fff; font-size: 1.5rem; font-weight: 700; }
+        .ev .tbl { overflow-x: auto; border: 1px solid #374151; border-radius: .5rem; }
+        .ev table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        .ev th { text-align: left; color: #9ca3af; font-weight: 600; background: #111827; padding: .55rem .7rem; border-bottom: 1px solid #374151; }
+        .ev td { color: #d1d5db; padding: .55rem .7rem; border-bottom: 1px solid #1f2937; vertical-align: top; }
+        .ev h3 { font-size: 1rem; font-weight: 600; color: #fff; margin: 1.25rem 0 .5rem; }
+        .ev ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 .75rem; }

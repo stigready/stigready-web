@@ -117,33 +117,9 @@ TRADEMARKS = (
     "Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the "
     "registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks "
     "of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.")
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
        "font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; "
        "base-uri 'self'; form-action 'self'")
-STYLE = """
-        body { font-family: 'Inter', sans-serif; }
-        .gold { color: #C9A84C; }
-        .bg-navy { background-color: #0C2340; }
-        .ev { max-width: 64rem; margin: 0 auto; padding: 3rem 1rem; }
-        .ev h1 { font-size: 1.9rem; font-weight: 900; color: #fff; line-height: 1.2; margin: 0 0 .5rem; }
-        .ev h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2.5rem 0 .75rem; }
-        .ev p, .ev li { color: #d1d5db; font-size: .95rem; line-height: 1.6; }
-        .ev p { margin: 0 0 .75rem; }
-        .ev .muted { color: #9ca3af; font-size: .85rem; }
-        .ev a { color: #eab308; }
-        .ev a:hover { text-decoration: underline; }
-        .ev code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; color: #e5e7eb; word-break: break-all; }
-        .ev .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
-        .ev .tile { background: #1f2937; border: 1px solid #374151; border-radius: .5rem; padding: .9rem 1rem; }
-        .ev .tile .k { color: #9ca3af; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
-        .ev .tile .v { color: #fff; font-size: 1.5rem; font-weight: 700; }
-        .ev .tbl { overflow-x: auto; border: 1px solid #374151; border-radius: .5rem; }
-        .ev table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-        .ev th { text-align: left; color: #9ca3af; font-weight: 600; background: #111827; padding: .55rem .7rem; border-bottom: 1px solid #374151; }
-        .ev td { color: #d1d5db; padding: .55rem .7rem; border-bottom: 1px solid #1f2937; vertical-align: top; }
-        .ev h3 { font-size: 1rem; font-weight: 600; color: #fff; margin: 1.25rem 0 .5rem; }
-        .ev ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 .75rem; }
-    """
 
 problems: list[str] = []
 
@@ -212,7 +188,7 @@ APPLIED_HOURLY_USD = "0.08"
 # Search-result limits the SEO/AEO baseline (2026-12-11) holds every page to; main() refuses a page over either.
 MAX_TITLE = 60
 MAX_DESC = 160
-ORG = {"@type": "Organization", "name": "StigReady", "url": f"{SITE}/"}
+ORG = {"@type": "Organization", "@id": f"{SITE}/#organization", "name": "StigReady", "url": f"{SITE}/"}
 
 
 def jsonld(nodes: list[dict]) -> str:
@@ -301,7 +277,6 @@ def head(title: str, desc: str, canonical: str, nodes: list[dict]) -> str:
 {jsonld(nodes)}
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <style>{STYLE}</style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
     <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
@@ -338,6 +313,67 @@ def foot() -> str:
 </body>
 </html>
 """
+
+
+
+# Legacy evidence URLs removed in PR #133 (superseded versions -> current cell page; unlisted cells -> /applied/).
+# GitHub Pages serves static files without HTTP 301 rules, so each path gets a CSP-clean meta-refresh + canonical stub
+# (same pattern as stigapplied.html) and is excluded from sitemap.xml and evidence.json. If a cell later becomes live,
+# the generated live evidence page takes precedence over its stub.
+LEGACY_REDIRECTS: tuple[tuple[str, str], ...] = (
+    ("alma-10-arm64-cis-l1/v1.0.2", "/applied/evidence/alma-10-arm64-cis-l1/"),
+    ("alma-10-x86_64-cis-l1/v1.0.2", "/applied/evidence/alma-10-x86_64-cis-l1/"),
+    ("alma-8-x86_64-cis-l1", "/applied/"),
+    ("alma-8-x86_64-cis-l1/v1.0.2", "/applied/"),
+    ("alma-8-x86_64-cis-l2", "/applied/"),
+    ("alma-8-x86_64-cis-l2/v1.0.2", "/applied/"),
+    ("alma-8-x86_64-stig", "/applied/"),
+    ("alma-8-x86_64-stig/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-cis-l1", "/applied/"),
+    ("alma-9-x86_64-cis-l1/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-cis-l2", "/applied/"),
+    ("alma-9-x86_64-cis-l2/v1.0.2", "/applied/"),
+    ("alma-9-x86_64-stig", "/applied/"),
+    ("alma-9-x86_64-stig/v1.0.2", "/applied/"),
+    ("rocky-10-arm64-cis-l1/v1.0.2", "/applied/evidence/rocky-10-arm64-cis-l1/"),
+    ("rocky-10-arm64-cis-l2/v1.0.2", "/applied/evidence/rocky-10-arm64-cis-l2/"),
+    ("rocky-10-x86_64-cis-l1/v1.0.2", "/applied/evidence/rocky-10-x86_64-cis-l1/"),
+    ("rocky-10-x86_64-cis-l2/v1.0.2", "/applied/evidence/rocky-10-x86_64-cis-l2/"),
+    ("rocky-10-x86_64-stig/v1.0.1", "/applied/evidence/rocky-10-x86_64-stig/"),
+    ("ubuntu-24.04-arm64-cis-l1", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l1/v1.0.2", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l2", "/applied/"),
+    ("ubuntu-24.04-arm64-cis-l2/v1.0.2", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l1", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l1/v1.0.1", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l2", "/applied/"),
+    ("ubuntu-24.04-x86_64-cis-l2/v1.0.2", "/applied/"),
+)
+
+
+def redirect_page(target: str) -> bytes:
+    label = "current build evidence" if target.startswith("/applied/evidence/") else "StigReady Applied"
+    return (
+        "<!DOCTYPE html>\n"
+        "<!-- SPDX-FileCopyrightText: 2026 StigReady -->\n"
+        "<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '    <meta charset="UTF-8">\n'
+        "    <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'\">\n"
+        '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+        f"    <title>Moved to {e(label)} | StigReady</title>\n"
+        '    <meta name="robots" content="noindex,follow">\n'
+        f'    <link rel="canonical" href="{SITE}{e(target)}">\n'
+        f'    <meta http-equiv="refresh" content="0; url={e(target)}">\n'
+        "</head>\n"
+        "<body>\n"
+        f'    <p>This page has moved to <a href="{e(target)}">{e(label)}</a>.</p>\n'
+        "    <p>&copy; 2026 StigReady. All rights reserved.</p>\n"
+        "    <p>Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.</p>\n"
+        "</body>\n"
+        "</html>\n"
+    ).encode("utf-8")
 
 
 def is_int(v) -> bool:
@@ -741,24 +777,88 @@ def listing_sentence(row: dict, meta: dict) -> str:
     return "This image is Coming soon on AWS Marketplace and cannot be bought yet; there is no listing to link."
 
 
-def product_page(versions: list[dict], row: dict, meta: dict) -> str:
-    c = versions[-1]
+PARENT_BUYER_PAGE = {
+    ("rhel-9", "stig"): ("/amis/rhel-9-disa-stig/", "RHEL 9 DISA STIG AWS AMIs"),
+    ("ubuntu-24.04", "stig"): ("/amis/ubuntu-24-04-disa-stig/", "Ubuntu 24.04 DISA STIG AWS AMIs"),
+    ("rocky-9", "cis-l1"): ("/amis/rocky-linux-9-cis/", "Rocky Linux 9 CIS Benchmark AWS AMIs"),
+    ("rocky-9", "cis-l2"): ("/amis/rocky-linux-9-cis/", "Rocky Linux 9 CIS Benchmark AWS AMIs"),
+    ("rhel-9", "cis-l1"): ("/amis/rhel-9-cis/", "RHEL 9 CIS Benchmark AWS AMIs"),
+    ("rhel-9", "cis-l2"): ("/amis/rhel-9-cis/", "RHEL 9 CIS Benchmark AWS AMIs"),
+}
+
+
+def product_page(versions: list[dict], row: dict, meta: dict, by_key: dict[tuple[str, str, str], dict]) -> str:
+    sorted_versions = sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True)
+    c = sorted_versions[0]
     name = product_name(c)
     lab = f"{image_label(c)} ({c['arch']})"
     pdesc = product_desc(c, row)
+    st = score_text(c, row)
+    prof_text = profile_label(c).removeprefix("with ")
+    other_arch = "arm64" if c["arch"] == "x86_64" else "x86_64"
+    sibling = by_key.get((c["os_key"], other_arch, c["profile"]))
+    parent = PARENT_BUYER_PAGE.get((c["os_key"], c["profile"]))
+    if row.get("score") is not None:
+        score_clause = f"published OpenSCAP score {e(st)} on v{e(c['version'])}"
+    else:
+        score_clause = f"version v{e(c['version'])} ({e(st)})"
+    related_items = [
+        f'            <li>{listing_link(row)} — launch or subscribe on AWS Marketplace ($0.08/hr or $532/yr per instance on top of EC2).</li>',
+    ]
+    if parent is not None:
+        related_items.append(
+            f'            <li><a href="{e(parent[0])}">{e(parent[1])}</a> — buyer guide covering x86_64 and arm64 pricing, OpenSCAP scores, and FAQ.</li>'
+        )
+    if c["profile"] == "stig":
+        related_items.append(
+            '            <li><a href="/disa-stig-hardened-aws-amis/">DISA STIG hardened AWS AMIs</a> — STIG coverage by OS, Base vs Applied comparison, evidence bundle contents, and FAQ.</li>'
+        )
+    related_items.append(
+        '            <li><a href="/applied/">StigReady Applied catalog</a> — all CIS Benchmark Level 1/2 and STIG hardened AMIs with per-image evidence links.</li>'
+    )
+    if sibling is not None:
+        sib_name = product_name(sibling)
+        related_items.append(
+            f'            <li><a href="/{product_rel(sibling)}">{e(sib_name)}</a> — sibling {e(other_arch)} architecture build evidence for {e(c["os"])} ({e(prof_text)}).</li>'
+        )
+    related_items.extend([
+        '            <li><a href="/applied/evidence/">All Applied build evidence</a> — full index and machine-readable <a href="/applied/evidence/evidence.json">evidence.json</a>.</li>',
+        '            <li><a href="/stigforge/">StigForge Ansible roles</a> — public CIS and STIG Ansible roles behind StigReady Applied remediation.</li>',
+    ])
     out = [head(first_fit(MAX_TITLE, f"{lab} evidence", lab),
                 f"OpenSCAP score and build evidence summaries for each version of {name}.", product_rel(c), [
         breadcrumb(("StigReady Applied", "applied/"), ("Build evidence", "applied/evidence/"), (lab, product_rel(c))),
         product_node(c, row, product_rel(c), pdesc, False)])]
     out.append(f"""        <p class="text-xs text-yellow-500 font-semibold uppercase tracking-widest mb-3"><a href="/applied/evidence/">Applied evidence</a> / {e(c['cell'])}</p>
         <h1>{e(name)}</h1>
-        <p>Build evidence summaries for this image, one page per version. {listing_sentence(row, meta)}</p>
-{pending_note(c, row)}        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
+        <p>{e(name)} is a StigReady Applied hardened Amazon Machine Image for {e(c['os'])} ({e(c['arch'])}) built to {e(prof_text)}, with {score_clause}. Software fee: $0.08/hr or $532/yr per instance on top of EC2. Monthly releases, deprecating prior versions as new versions are updated and released.</p>
+        <p>{listing_link(row)} · <a href="/{page_rel(c)}">Latest v{e(c['version'])} evidence summary</a> · <a href="/applied/">StigReady Applied</a></p>
+        <div class="tiles">
+            <div class="tile"><div class="k">Latest version</div><div class="v">v{e(c['version'])}</div></div>
+            <div class="tile"><div class="k">OpenSCAP score</div><div class="v">{e(st)}</div></div>
+            <div class="tile"><div class="k">Architecture</div><div class="v">{e(c['arch'])}</div></div>
+            <div class="tile"><div class="k">Software fee</div><div class="v">$0.08/hr · $532/yr</div></div>
+        </div>
+
+        <h2>Overview</h2>
+        <p>This page indexes the signed build evidence summaries for {e(name)}, one page per released version. {listing_sentence(row, meta)} Each version summary records the in-build OpenSCAP score and rule counts, every exemption with its reason and post-launch action, CVE scan counts, the CycloneDX SBOM, and the SHA-256 digests from the bundle's signed manifest.</p>
+{pending_note(c, row)}
+        <h2>Published versions and evidence</h2>
+        <div class="tbl"><table><thead><tr><th>Version</th><th>OpenSCAP score</th><th>Scanned</th><th>Evidence</th></tr></thead><tbody>
 """)
-    for v in sorted(versions, key=lambda v: [int(x) for x in v["version"].split(".")], reverse=True):
+    for v in sorted_versions:
         out.append(f"""        <tr><td>v{e(v['version'])}</td><td>{e(score_text(v, row))}</td><td>{utc(v['xccdf']['start_time'])}</td><td><a href="/{page_rel(v)}">Summary</a></td></tr>
 """)
     out.append("""        </tbody></table></div>
+        <p class="muted mt-4">Full evidence bundles (OpenSCAP ARF and HTML reports, POA&amp;M, per-CVE list, and build logs) are available from <a href="mailto:support@stigready.com">support@stigready.com</a> on request.</p>
+
+        <h2>Related links</h2>
+        <ul>
+""" + "\n".join(related_items) + f"""
+        </ul>
+
+        <h2>Compliance notice</h2>
+        <p class="muted">{NON_AFFILIATION} Scores measure each image against SCAP Security Guide content with OpenSCAP. They are not a certification, authorization or accreditation.</p>
 """)
     out.append(foot())
     return "".join(out)
@@ -967,11 +1067,13 @@ def main(argv=None) -> int:
         pages[a.out / "index.html"] = index_page(cells, cat, doc).encode()
         pages[a.out / "evidence.json"] = evidence_json(cells, cat, doc)
         by_product: dict[str, list[dict]] = {}
+        by_key: dict[tuple[str, str, str], dict] = {}
         for c in cells:
             by_product.setdefault(c["cell"], []).append(c)
+            by_key[(c["os_key"], c["arch"], c["profile"])] = c
         for cell, versions in by_product.items():
             k = (versions[0]["os_key"], versions[0]["arch"], versions[0]["profile"])
-            pages[a.out / cell / "index.html"] = product_page(versions, cat[k], doc).encode()
+            pages[a.out / cell / "index.html"] = product_page(versions, cat[k], doc, by_key).encode()
         for c in cells:
             d = a.out / c["cell"] / f"v{c['version']}"
             pages[d / "index.html"] = version_page(c, cat[(c["os_key"], c["arch"], c["profile"])], doc["extracted_at"]).encode()
@@ -1042,18 +1144,26 @@ def main(argv=None) -> int:
             print(f"  - {p}", file=sys.stderr)
         return 1
 
-    expected = {p for p in pages if p.name == "index.html"}
+    redirects: dict[Path, bytes] = {}
+    for sub, target in LEGACY_REDIRECTS:
+        rp = a.out / sub / "index.html"
+        if rp not in pages:
+            redirects[rp] = redirect_page(target)
+    live_html = {p for p in pages if p.name == "index.html"}
+    expected = set(live_html) | set(redirects)
     expected |= {a.out / c["cell"] / f"v{c['version']}" / "sbom.cdx.json.gz" for c in cells}
     expected.add(a.out / "evidence.json")
     existing = ({p for p in a.out.rglob("index.html")} | {p for p in a.out.rglob("*.gz")}) if a.out.is_dir() else set()
     if (a.out / "evidence.json").is_file():
         existing.add(a.out / "evidence.json")
-    # Every page is in sitemap.xml with the extraction date, and the sitemap names no evidence page that is gone.
+    # Every live page is in sitemap.xml with the extraction date, and the sitemap names no evidence page that is gone.
+    # Legacy redirect stubs stay out of sitemap.xml.
     sitemap = a.sitemap.read_text(encoding="utf-8") if a.sitemap.is_file() else ""
-    want = {f"{SITE}/{p.parent.relative_to(a.out.parent.parent).as_posix()}/" for p in expected if p.name == "index.html"}
+    want = {f"{SITE}/{p.parent.relative_to(a.out.parent.parent).as_posix()}/" for p in live_html}
     listed = set(re.findall(r"<loc>(https://stigready\.com/applied/evidence/[^<]*)</loc>", sitemap))
+    all_files = {**pages, **redirects}
     if a.check:
-        bad = [rel(p) for p in sorted(expected) if p in pages and (not p.is_file() or p.read_bytes() != pages[p])]
+        bad = [rel(p) for p in sorted(expected) if p in all_files and (not p.is_file() or p.read_bytes() != all_files[p])]
         bad += [f"{rel(p)} (stale: no record)" for p in sorted(existing - expected)]
         bad += [f"sitemap.xml: missing {u}" for u in sorted(want - listed)]
         bad += [f"sitemap.xml: lists {u}, which has no page" for u in sorted(listed - want)]
@@ -1073,10 +1183,10 @@ def main(argv=None) -> int:
                   f"    <priority>{'0.8' if u.endswith('/applied/evidence/') else '0.6'}</priority>\n  </url>"
                   for u in sorted(want))
     a.sitemap.write_text(blocks.replace("\n</urlset>", add + "\n</urlset>", 1), encoding="utf-8")
-    for p, body in pages.items():
+    for p, body in all_files.items():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(body)
-    print(f"build-evidence-pages: wrote {len(pages)} files under {rel(a.out)}")
+    print(f"build-evidence-pages: wrote {len(all_files)} files under {rel(a.out)} ({len(redirects)} redirect stubs)")
     return 0
 
 

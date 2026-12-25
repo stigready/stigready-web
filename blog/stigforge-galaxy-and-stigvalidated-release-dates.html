@@ -4,10 +4,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StigForge Galaxy and stigvalidated release dates — StigReady</title>
-    <meta name="description" content="Updated 2026-12-22: five StigForge roles, stigready.rhel9_cis, rhel9_stig, rhel10_cis, rhel10_stig and ubuntu24_stig, all 0.3.58, are on Ansible Galaxy. No stigvalidated test profile is public. Other roles have no date.">
+    <meta name="description" content="Updated 2026-12-22: five StigForge roles (rhel9/10 CIS &amp; STIG, ubuntu24_stig, 0.3.58) are on Ansible Galaxy. No stigvalidated test profile is public.">
     <meta name="robots" content="index,follow">
     <meta name="theme-color" content="#0C2340">
     <link rel="canonical" href="https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">
@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="StigReady">
     <meta property="og:url" content="https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">
     <meta property="og:title" content="StigForge Galaxy and stigvalidated release dates — StigReady">
-    <meta property="og:description" content="Updated 2026-12-22: five StigForge roles, stigready.rhel9_cis, rhel9_stig, rhel10_cis, rhel10_stig and ubuntu24_stig, all 0.3.58, are on Ansible Galaxy. No stigvalidated test profile is public. Other roles have no date.">
+    <meta property="og:description" content="Updated 2026-12-22: five StigForge roles (rhel9/10 CIS &amp; STIG, ubuntu24_stig, 0.3.58) are on Ansible Galaxy. No stigvalidated test profile is public.">
     <meta property="og:image" content="https://stigready.com/assets/og-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@Stigready">
     <meta name="twitter:title" content="StigForge Galaxy and stigvalidated release dates — StigReady">
-    <meta name="twitter:description" content="Updated 2026-12-22: five StigForge roles, stigready.rhel9_cis, rhel9_stig, rhel10_cis, rhel10_stig and ubuntu24_stig, all 0.3.58, are on Ansible Galaxy. No stigvalidated test profile is public. Other roles have no date.">
+    <meta name="twitter:description" content="Updated 2026-12-22: five StigForge roles (rhel9/10 CIS &amp; STIG, ubuntu24_stig, 0.3.58) are on Ansible Galaxy. No stigvalidated test profile is public.">
     <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
     <script type="application/ld+json">
     {
@@ -33,31 +33,13 @@
       "headline": "StigForge on Ansible Galaxy and stigvalidated: release dates",
       "datePublished": "2026-11-23",
       "dateModified": "2026-12-22",
-      "author": { "@type": "Organization", "name": "StigReady" },
-      "publisher": { "@type": "Organization", "name": "StigReady", "url": "https://stigready.com/" },
+      "author": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady" },
+      "publisher": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady", "url": "https://stigready.com/" },
       "mainEntityOfPage": "https://stigready.com/blog/stigforge-galaxy-and-stigvalidated-release-dates.html",
       "description": "Updated 2026-12-22: five StigForge roles, stigready.rhel9_cis, rhel9_stig, rhel10_cis, rhel10_stig and ubuntu24_stig, all 0.3.58, are on Ansible Galaxy. No stigvalidated test profile is public. Other roles have no date."
     }
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gold { color: #C9A84C; }
-        .bg-navy { background-color: #0C2340; }
-        article h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2rem 0 0.75rem; }
-        article p, article li { color: #d1d5db; line-height: 1.7; }
-        article p { margin-bottom: 1rem; }
-        article ol, article ul { padding-left: 1.25rem; margin-bottom: 1rem; }
-        article ol { list-style: decimal; }
-        article ul { list-style: disc; }
-        article a { color: #EAB308; }
-        article a:hover { text-decoration: underline; }
-        article code { color: #facc15; font-size: 0.9em; }
-        article table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.925rem; }
-        article th, article td { border: 1px solid #374151; padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; color: #d1d5db; }
-        article th { background: #111827; color: #fff; }
-        article pre { background: #111827; border: 1px solid #374151; border-radius: 0.5rem; padding: 1rem; overflow-x: auto; margin-bottom: 1rem; font-size: 0.875rem; color: #e5e7eb; }
-    </style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
         <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
@@ -91,7 +73,7 @@
 
             <p><strong>Update, 2026-11-26:</strong> both releases move earlier, and each now goes out one piece at a time instead of all at once. We first set Tuesday, December 8 for Galaxy and Thursday, December 17 for stigvalidated. We are now working to release as soon as possible: each role goes to Galaxy as soon as it has passed its own checks, from about November 29, and each stigvalidated repository goes public as soon as the images for its role have passed theirs, from about December 3. Nothing waits for the slowest one. Until all eight are out, we will name only the ones that are live, and this post will say which.</p>
 
-            <table>
+            <table class="releases">
                 <thead>
                     <tr><th>Release</th><th>Target</th><th>Live today?</th></tr>
                 </thead>

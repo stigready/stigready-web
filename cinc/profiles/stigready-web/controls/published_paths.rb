@@ -24,7 +24,7 @@ module PublishedPaths
   # The site: pages, their assets and the data files the pages fetch. Globs use File.fnmatch with FNM_PATHNAME.
   SITE_PATHS = %w[
     CNAME robots.txt llms.txt llms-full.txt sitemap.xml index.html stigapplied.html catalog.json stigforge-factory.json
-    applied/*.html blog/*.html blog/rss.xml
+    applied/*.html blog/*.html blog/rss.xml disa-stig-hardened-aws-amis/*.html stigforge/*.html amis/*/index.html
     applied/evidence/index.html applied/evidence/evidence.json applied/evidence/*/index.html applied/evidence/*/*/index.html applied/evidence/*/*/sbom.cdx.json.gz
     data-practices/*.html privacy/*.html terms/*.html
     assets/*.png assets/*.svg assets/css/site.css assets/fonts/inter-latin-var.woff2 assets/fonts/inter-OFL.txt assets/vendor/*

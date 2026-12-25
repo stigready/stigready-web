@@ -1,8 +1,8 @@
 {
   "tailwindcss": "3.4.17",
   "config_sha256": "5e46149154d927502b782cc0b00270af0098e4b05b3c7ad4a6f9848879aa8c19",
-  "input_sha256": "018ce998695822438017a278c2dbfad10c8705f4a54e1548c215447b5e4d17d9",
-  "class_tokens": 648,
-  "class_tokens_sha256": "a2fbb98b6f0b1a4142623af8d3205aea72faece11c4fbc55da7b9ecfa7a57269",
-  "site_css_sha256": "24d71cbc916950712c78b538dc717cc2e01f4b5fc7f799aec0a4304c628cfd6f"
+  "input_sha256": "0be88203e774ee5ff24f5869af20951c5d922f8c758b54bde94a299721da28fd",
+  "class_tokens": 652,
+  "class_tokens_sha256": "7190d9008f1e51f7f73ea2a2a29c10c66ad22247f31cb02ea10e6ea5b9c6ad46",
+  "site_css_sha256": "209eb05c5eebe38cb7095d369d177e62f63ad6416a054acb3a18b590ff9bc93e"
 }

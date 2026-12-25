@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rocky Linux 8 with DISA RHEL 8 STIG (x86_64) v1.0.2 evidence</title>
     <meta name="description" content="StigReady Applied Rocky Linux 8 with DISA RHEL 8 STIG (x86_64) v1.0.2: OpenSCAP score 95.5%, exemptions, CVE counts, SBOM and signed digests.">
@@ -114,6 +114,7 @@
         },
         "seller": {
           "@type": "Organization",
+          "@id": "https://stigready.com/#organization",
           "name": "StigReady",
           "url": "https://stigready.com/"
         }
@@ -123,30 +124,6 @@
 }
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gold { color: #C9A84C; }
-        .bg-navy { background-color: #0C2340; }
-        .ev { max-width: 64rem; margin: 0 auto; padding: 3rem 1rem; }
-        .ev h1 { font-size: 1.9rem; font-weight: 900; color: #fff; line-height: 1.2; margin: 0 0 .5rem; }
-        .ev h2 { font-size: 1.25rem; font-weight: 700; color: #fff; margin: 2.5rem 0 .75rem; }
-        .ev p, .ev li { color: #d1d5db; font-size: .95rem; line-height: 1.6; }
-        .ev p { margin: 0 0 .75rem; }
-        .ev .muted { color: #9ca3af; font-size: .85rem; }
-        .ev a { color: #eab308; }
-        .ev a:hover { text-decoration: underline; }
-        .ev code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; color: #e5e7eb; word-break: break-all; }
-        .ev .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 1.5rem 0; }
-        .ev .tile { background: #1f2937; border: 1px solid #374151; border-radius: .5rem; padding: .9rem 1rem; }
-        .ev .tile .k { color: #9ca3af; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
-        .ev .tile .v { color: #fff; font-size: 1.5rem; font-weight: 700; }
-        .ev .tbl { overflow-x: auto; border: 1px solid #374151; border-radius: .5rem; }
-        .ev table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-        .ev th { text-align: left; color: #9ca3af; font-weight: 600; background: #111827; padding: .55rem .7rem; border-bottom: 1px solid #374151; }
-        .ev td { color: #d1d5db; padding: .55rem .7rem; border-bottom: 1px solid #1f2937; vertical-align: top; }
-        .ev h3 { font-size: 1rem; font-weight: 600; color: #fff; margin: 1.25rem 0 .5rem; }
-        .ev ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 .75rem; }
-    </style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
     <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
