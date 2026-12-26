@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running an 80-AMI Security Factory with Autonomous Grok Bot Agents — StigReady</title>
+    <meta name="description" content="How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries.">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/blog/autonomous-agents-ami-security-factory.html">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:url" content="https://stigready.com/blog/autonomous-agents-ami-security-factory.html">
+    <meta property="og:title" content="Running an 80-AMI Security Factory with Autonomous Grok Bot Agents">
+    <meta property="og:description" content="How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries.">
+    <meta property="og:image" content="https://stigready.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StigReady: STIG and CIS Benchmark hardened AMIs for AWS">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="Running an 80-AMI Security Factory with Autonomous Grok Bot Agents">
+    <meta name="twitter:description" content="How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries.">
+    <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Running an 80-AMI Security Factory with Autonomous Grok Bot Agents",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://stigready.com/#organization",
+        "name": "StigReady"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://stigready.com/#organization",
+        "name": "StigReady",
+        "url": "https://stigready.com/"
+      },
+      "mainEntityOfPage": "https://stigready.com/blog/autonomous-agents-ami-security-factory.html",
+      "image": "https://stigready.com/assets/og-card.png",
+      "description": "How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries."
+    }
+    </script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+        <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-3" aria-label="StigReady home">
+                <img src="/assets/logo.png" alt="StigReady" class="h-10 w-auto" width="40" height="40"/>
+                <span class="text-xl font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="/#base-tier" class="text-gray-300 hover:text-white transition">Base</a>
+                <a href="/#applied-tier" class="text-gray-300 hover:text-white transition">Applied</a>
+                <a href="/#stigforge" class="text-gray-300 hover:text-white transition">StigForge</a>
+                <a href="/blog/" class="text-gray-300 hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+                <a href="mailto:contact@stigready.com" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md font-semibold transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 py-16 px-4">
+        <article class="max-w-3xl mx-auto">
+            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-12-26 · Engineering</p>
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">Running an 80-AMI Security Factory with Autonomous Grok Bot Agents</h1>
+            <p class="text-lg text-gray-300 mb-8">StigReady uses specialized autonomous Grok Bot agents to help maintain its catalog of hardened Linux Amazon Machine Images (AMIs). Each agent owns a defined part of the system, wakes when an event needs attention, and hands work to another agent through recorded state. Automated checks determine whether a change can proceed, and people retain control over consequential actions.</p>
+
+            <h2>The work behind a monthly release</h2>
+            <p>The <a href="/">StigReady catalog</a> contains 80 images across x86_64 and arm64: 24 Base images and 56 <a href="/applied/">Applied images</a>. StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. Each release involves applying operating system patches, rebuilding images, checking the results, updating AWS Marketplace listings, and making sure the website describes what customers can actually launch.</p>
+            <p>The builds themselves run on the infrastructure described in <a href="/blog/nomad-bare-metal-ami-build-farm.html">How StigReady builds Linux AMIs with Nomad and QEMU/KVM</a>. The agents handle the surrounding operational work: investigating failed builds, proposing fixes, checking evidence, and synchronizing release information.</p>
+
+            <h2>One owner for each part of the system</h2>
+            <p>Every repository, path, and scheduled job has one owning agent. An agent that needs a change outside its own area publishes an event or proposes the change, and the owner acts on it. This avoids having several agents edit the same files at once.</p>
+            <ul>
+                <li><strong class="text-white">Platform and SRE:</strong> operates the Nomad cluster, HashiCorp Vault, storage, and monitoring.</li>
+                <li><strong class="text-white">Build and pipeline:</strong> investigates failed builds and maintains the Cairn CI system that runs them.</li>
+                <li><strong class="text-white">Hardening:</strong> maintains the <a href="/stigforge/">StigForge</a> Ansible roles that apply CIS Benchmark and STIG remediation.</li>
+                <li><strong class="text-white">Validation:</strong> maintains StigValidated checks, scoring, and the evidence produced for each image.</li>
+                <li><strong class="text-white">Marketplace and AMIs:</strong> dispatches image builds and rebuilds, and manages AWS Marketplace listings.</li>
+                <li><strong class="text-white">Web and catalog:</strong> keeps stigready.com, its catalog, and its evidence pages consistent with the images available on Marketplace.</li>
+            </ul>
+            <p>A separate read-only auditor reviews the website and verifies changes after deployment. It reports findings but does not edit the site itself.</p>
+
+            <h2>Events wake the agent that owns the work</h2>
+            <p>CI runs, cluster events, monitoring alerts, code changes, and Marketplace inventory changes publish events to a shared publish/subscribe bus. A relay filters out events that need no action, removes duplicates, groups bursts together, and limits how often an agent is woken. Signed webhooks then deliver the events.</p>
+            <p>This means agents do not need to poll continuously. A failed build wakes the agent responsible for that build; a change in Marketplace inventory goes to the agent that maintains the catalog or listings. Agents treat the text inside an event as data, not as instructions to execute.</p>
+
+            <h3>State-first handoffs</h3>
+            <p>When one agent hands work to another, it first writes a small JSON state file containing a key, a status, an update time, and an owner. It then publishes an event pointing to that file. The receiving agent reads the current state and records which keys it has processed, so receiving the same event twice does not repeat the work.</p>
+
+            <h2>Short-lived credentials</h2>
+            <p>Agents obtain GitHub credentials for a dedicated bot account from HashiCorp Vault, and those credentials expire after one hour. Build jobs likewise receive temporary AWS credentials from Vault instead of using cloud keys stored on the build hosts. Agents do not use personal administrator accounts for routine work, and secrets are not written into events or state files.</p>
+
+            <h2>Automated checks decide what can proceed</h2>
+            <h3>Image validation</h3>
+            <p>Image builds must pass the same gates regardless of which agent started them. The pipeline scans exported images for vulnerabilities and leftover secrets, and boots candidate AMIs on EC2. For Applied images, OpenSCAP and StigValidated results are compared before promotion. A failed gate stops promotion. Published results are available in the <a href="/applied/evidence/">build evidence index</a>.</p>
+
+            <h3>Code and website changes</h3>
+            <p>Agents make code and content changes through pull requests. Cairn runs validation and security scans, and CINC controls check the site and its configuration. The website also runs a copy check that renders pages and compares what they say about availability with a signed snapshot of AWS Marketplace. This catches cases where the public copy differs from the actual listings.</p>
+            <p>Agents may not force-push to the main branch, bypass required checks, or change merge rules to get a change through. If a check fails, the agent responsible for the change fixes the cause or reports the blocker.</p>
+
+            <h2>Where people remain in control</h2>
+            <p>The goal is to reduce the amount of routine supervision needed between releases, not to remove human oversight. The owner retains control over seller account settings, AWS identity and access management, payments, access grants, emergency access, and product direction. Agents escalate blockers that require one of those actions. A pull request marked as on hold is not merged.</p>
+            <p>Agents can still make mistakes, which is why ownership, recorded state, and independent checks matter. When an agent cannot resolve a failure within its own area, it passes the problem to the owner of that area with the recorded evidence.</p>
+
+            <p class="text-sm text-gray-500 mt-10 pt-6 border-t border-gray-800">An OpenSCAP score measures an image against benchmark content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST or CIS, and does not claim certified, authorized or accredited status. Questions? <a href="mailto:contact@stigready.com">contact@stigready.com</a></p>
+        </article>
+    </main>
+
+        <footer class="bg-navy py-10 px-4 mt-auto border-t border-gray-800">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="StigReady" class="h-8 w-auto"/>
+                    <span class="font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                    <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                    <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                    <a href="/blog/" class="hover:text-white transition">Blog</a>
+                    <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+                    <a href="/data-practices/" class="hover:text-white transition">Data practices</a>
+                    <a href="mailto:contact@stigready.com" class="hover:text-white transition">contact@stigready.com</a>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+            <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+                Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
