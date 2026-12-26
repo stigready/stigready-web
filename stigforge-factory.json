@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-25",
+  "generated": "2026-12-26",
   "min_score_default": 90,
   "role_repos": {
     "github_org": "stigready",
@@ -105,7 +105,7 @@
           "gate_pass": true,
           "source": "stigready_catalog",
           "image_version": "1.0.8",
-          "role_version": null
+          "role_version": "0.3.46"
         },
         {
           "profile": "cis-l1",
@@ -116,7 +116,7 @@
           "gate_pass": true,
           "source": "stigready_catalog",
           "image_version": "1.0.7",
-          "role_version": null
+          "role_version": "0.3.46"
         },
         {
           "profile": "cis-l2",
@@ -127,7 +127,7 @@
           "gate_pass": true,
           "source": "stigready_catalog",
           "image_version": "1.0.7",
-          "role_version": null
+          "role_version": "0.3.46"
         },
         {
           "profile": "cis-l2",
@@ -138,7 +138,7 @@
           "gate_pass": true,
           "source": "stigready_catalog",
           "image_version": "1.0.6",
-          "role_version": null
+          "role_version": "0.3.46"
         }
       ]
     },
@@ -398,8 +398,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.1",
-          "role_version": "0.3.45"
+          "image_version": "1.0.8",
+          "role_version": "0.3.46"
         },
         {
           "profile": "cis-l1",
@@ -420,8 +420,8 @@
           "meets_floor": true,
           "gate_pass": true,
           "source": "stigready_catalog",
-          "image_version": "1.0.2",
-          "role_version": "0.3.45"
+          "image_version": "1.0.5",
+          "role_version": "0.3.46"
         },
         {
           "profile": "cis-l2",
