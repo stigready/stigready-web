@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://stigready.com/blog/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -99,6 +99,12 @@
   <url>
     <loc>https://stigready.com/blog/rhel9-base-stigforge-stig.html</loc>
     <lastmod>2026-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How StigReady builds Linux AMIs with Nomad and QEMU/KVM — StigReady</title>
+    <meta name="description" content="How StigReady builds its Linux AMI catalog on bare-metal Nomad and QEMU/KVM, with temporary AWS credentials and independent validation.">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:url" content="https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html">
+    <meta property="og:title" content="How StigReady builds Linux AMIs with Nomad and QEMU/KVM">
+    <meta property="og:description" content="How StigReady builds its Linux AMI catalog on bare-metal Nomad and QEMU/KVM, with temporary AWS credentials and independent validation.">
+    <meta property="og:image" content="https://stigready.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StigReady: STIG and CIS Benchmark hardened AMIs for AWS">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="How StigReady builds Linux AMIs with Nomad and QEMU/KVM">
+    <meta name="twitter:description" content="How StigReady builds its Linux AMI catalog on bare-metal Nomad and QEMU/KVM, with temporary AWS credentials and independent validation.">
+    <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "How StigReady builds Linux AMIs with Nomad and QEMU/KVM",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://stigready.com/#organization",
+        "name": "StigReady"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://stigready.com/#organization",
+        "name": "StigReady",
+        "url": "https://stigready.com/"
+      },
+      "mainEntityOfPage": "https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html",
+      "image": "https://stigready.com/assets/og-card.png",
+      "description": "How StigReady builds its Linux AMI catalog on bare-metal Nomad and QEMU/KVM, with temporary AWS credentials and independent validation."
+    }
+    </script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+        <nav class="bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-3" aria-label="StigReady home">
+                <img src="/assets/logo.png" alt="StigReady" class="h-10 w-auto" width="40" height="40"/>
+                <span class="text-xl font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="/#base-tier" class="text-gray-300 hover:text-white transition">Base</a>
+                <a href="/#applied-tier" class="text-gray-300 hover:text-white transition">Applied</a>
+                <a href="/#stigforge" class="text-gray-300 hover:text-white transition">StigForge</a>
+                <a href="/blog/" class="text-gray-300 hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+                <a href="mailto:contact@stigready.com" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md font-semibold transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-1 py-16 px-4">
+        <article class="max-w-3xl mx-auto">
+            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-12-26 · Engineering</p>
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">How StigReady builds Linux AMIs with Nomad and QEMU/KVM</h1>
+            <p class="text-lg text-gray-300 mb-8">StigReady builds its Linux Amazon Machine Images (AMIs) in virtual machines on its own hardware. HashiCorp Nomad schedules the builds, Packer drives QEMU, and each image goes through validation before it is promoted. This post describes that build system and the trade-offs behind it.</p>
+
+            <h2>Why we build on our own hardware</h2>
+            <p>The <a href="/">StigReady catalog</a> contains 80 images across x86_64 and arm64: 24 Base images and 56 <a href="/applied/">Applied images</a>. Base provides the disk layout and basic configuration. Applied adds CIS Benchmark or STIG remediation using the Ansible roles published through <a href="/stigforge/">StigForge</a>. Our release cadence is monthly releases, deprecating prior versions as new versions are updated and released.</p>
+            <p>Building a Linux AMI means installing or preparing an operating system, applying configuration, scanning the result, and exporting a disk. Repeating that work across the whole catalog every month adds up quickly on per-minute cloud CI. Running the builds on hardware we operate avoids paying for each build minute and gives Packer direct access to KVM hardware virtualization. We still use AWS where it matters: importing the finished disk and booting the candidate AMI on real EC2 Nitro instances.</p>
+            <p>The trade-off is that we operate the machines ourselves, and their capacity is fixed. When every eligible host is busy, new builds wait in Nomad's queue.</p>
+
+            <h2>One virtual machine per build leg</h2>
+            <p>Each build leg runs as a Nomad batch job. Packer starts a QEMU virtual machine for that leg, prepares the operating system, and applies the profile with Ansible. When the build finishes, Packer shuts the guest down and exports the disk. A later build starts its own guest rather than continuing in the previous one.</p>
+            <p>The build process itself runs on the host as an unprivileged user with access to KVM. The guest is a separate virtual machine, which also lets us test things a container cannot show well, such as disk partitioning, boot behavior, and kernel settings.</p>
+
+            <h3>Scheduling across hosts and architectures</h3>
+            <p>The cluster has four x86_64 KVM nodes and a dedicated ARM64 node. Jobs declare the capabilities they need, including CPU architecture, KVM, memory, and access to shared storage, instead of naming a host. Nodes declare which build lanes they accept, and Nomad distributes jobs among eligible nodes using its <code>spread</code> scheduler.</p>
+            <p>This separation means a build does not have to wait for one particular machine when another eligible machine has room. Release builds also have a higher priority than routine CI jobs. ARM64 guests can run natively on ARM64 hardware; QEMU can also run them on x86_64 hosts through software emulation, which takes considerably longer.</p>
+
+            <h2>Temporary AWS credentials</h2>
+            <p>Build jobs get their AWS access from HashiCorp Vault. Each job authenticates with its Nomad workload identity, and the Nomad client renders short-lived AWS Security Token Service (STS) credentials into a credentials file specific to that job. The job reads that file rather than a credentials file stored on the build host.</p>
+            <p>The credentials expire, and Nomad refreshes the file before they do if a build is still running. Commercial AWS and AWS GovCloud (US) use separate roles. This limits how long a credential exposed during a build remains usable.</p>
+
+            <h2>Coordinating builds with Cairn</h2>
+            <p>Cairn, our CI system, dispatches build legs to Nomad and leaves placement to Nomad. Cairn publishes events to a publish/subscribe system, and webhooks deliver those events to the services and agents that need to act on them. A completed or failed build can therefore trigger follow-up work without each consumer repeatedly asking for its status. Scheduled jobs still handle recurring work, such as starting monthly rebuilds.</p>
+            <p>The pipeline builds Base first. Applied images for an operating system start only after that Base image has booted successfully on EC2 and been promoted. If the Base image fails, the pipeline does not spend time hardening and scanning variants of it.</p>
+
+            <h2>Independent validation before promotion</h2>
+            <h3>OpenSCAP and StigValidated</h3>
+            <p>For Applied images, OpenSCAP evaluates the guest against the selected benchmark. CINC checks the configuration of the running system, and StigValidated provides an independent check. The promotion review compares the OpenSCAP and StigValidated results through an agreement gate. A failed gate stops the image from moving forward.</p>
+
+            <h3>Export, boot testing, and signed evidence</h3>
+            <p>Before export, the pipeline removes credentials from the image, scans it with Trivy, and generates a software bill of materials. The exported disk is imported into AWS, and the candidate AMI is launched on EC2 Nitro to confirm that it boots and accepts SSH connections.</p>
+            <p>Each released image has an evidence bundle whose provenance record lists file digests and is signed with Cosign. The release store verifies that signature before promoting the bundle. You can browse published results in the <a href="/applied/evidence/">build evidence index</a>, or read how to <a href="/blog/check-rhel9-stig-ami-openscap.html">check an image yourself with OpenSCAP</a>.</p>
+
+            <h2>How long builds take</h2>
+            <p>Many x86_64 builds finish in under an hour. A Base build commonly takes around 30 minutes, and some Applied builds finish in around 48 minutes. These are approximate build times, not guarantees: the operating system, the selected profile, and the load on the host all affect the result. Emulated ARM64 builds take longer, and queueing, boot tests, and retries add time beyond the build itself.</p>
+            <p>Running independent legs in parallel across several hosts lets us rebuild many images during the same release cycle. Because Applied builds depend on a promoted Base image, the total time for an operating system is still a sequence rather than a single parallel batch.</p>
+
+            <h2>See the resulting images</h2>
+            <p>Current availability is listed in the <a href="/catalog.json">image catalog</a>. For an overview of the operating systems and profiles, see <a href="/disa-stig-hardened-aws-amis/">DISA STIG hardened AWS AMIs</a>.</p>
+            <p class="text-sm text-gray-500 mt-10 pt-6 border-t border-gray-800">An OpenSCAP score measures an image against benchmark content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST or CIS, and does not claim certified, authorized or accredited status. Questions? <a href="mailto:contact@stigready.com">contact@stigready.com</a></p>
+        </article>
+    </main>
+
+        <footer class="bg-navy py-10 px-4 mt-auto border-t border-gray-800">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="StigReady" class="h-8 w-auto"/>
+                    <span class="font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                    <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                    <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                    <a href="/blog/" class="hover:text-white transition">Blog</a>
+                    <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+                    <a href="/data-practices/" class="hover:text-white transition">Data practices</a>
+                    <a href="mailto:contact@stigready.com" class="hover:text-white transition">contact@stigready.com</a>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+            <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+                Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
