@@ -61,3 +61,246 @@ article table.releases th { background: #111827; color: #fff; }
         .ev td { color: #d1d5db; padding: .55rem .7rem; border-bottom: 1px solid #1f2937; vertical-align: top; }
         .ev h3 { font-size: 1rem; font-weight: 600; color: #fff; margin: 1.25rem 0 .5rem; }
         .ev ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 .75rem; }
+
+/* Mobile navigation: native details/summary works without JavaScript. */
+.mobile-nav { display: none; }
+.mobile-nav-close { display: none; }
+
+@media (max-width: 767px) {
+    body { font-size: 16px; overflow-wrap: break-word; }
+    html { scroll-padding-top: 76px; }
+
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        padding: 10px 16px;
+    }
+    .site-header > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+    }
+    .site-header > div > a:first-child {
+        min-height: 44px;
+        min-width: 44px;
+        margin-right: auto;
+        flex-shrink: 0;
+    }
+    .site-header .site-header-cta { display: none; }
+
+    .mobile-nav { display: block; flex-shrink: 0; }
+    .mobile-nav > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 96px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border: 1px solid #FACC15;
+        border-radius: 8px;
+        background: #FACC15;
+        color: #0C2340;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        list-style: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-nav > summary::-webkit-details-marker { display: none; }
+    .mobile-nav > summary:hover { background: #FDE047; }
+    .mobile-nav > summary:active { background: #EAB308; }
+    .mobile-nav-icon { width: 22px; height: 22px; flex-shrink: 0; }
+    .mobile-nav[open] .mobile-nav-open { display: none; }
+    .mobile-nav[open] .mobile-nav-close { display: block; }
+
+    .mobile-nav-panel {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 76px);
+        max-height: calc(100dvh - 76px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 16px 12px;
+        background: #0C2340;
+        border-top: 1px solid #374151;
+        border-bottom: 1px solid #4B5563;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, .45);
+    }
+    .mobile-nav-panel ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .mobile-nav-panel li { margin: 0; min-width: 0; }
+    .mobile-nav-panel a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        height: 100%;
+        padding: 8px 12px;
+        border: 1px solid #315477;
+        border-radius: 8px;
+        background: #123153;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.25;
+        text-decoration: none;
+    }
+    .mobile-nav-panel a:hover { background: #1B3A6B; border-color: #FACC15; }
+    .mobile-nav-panel a:active,
+    .mobile-nav-panel a[aria-current="page"] { background: #1B3A6B; color: #FACC15; border-color: #FACC15; }
+    .mobile-nav summary:focus-visible,
+    .mobile-nav a:focus-visible,
+    .site-header a:focus-visible,
+    footer a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+    }
+
+    main { min-width: 0; overflow-wrap: break-word; }
+    main h1 { text-wrap: balance; overflow-wrap: break-word; }
+    main .grid, main .flex { min-width: 0; }
+    main .grid > *, main .flex > * { min-width: 0; }
+    main img, main svg, main video { max-width: 100%; }
+    main .px-6, main .px-8 { padding-left: 20px; padding-right: 20px; }
+
+    main table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    main .overflow-x-auto, main .tbl {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    /* Keep wide tables inside their existing scroll containers as normal tables. */
+    main .overflow-x-auto > table, main .tbl > table { display: table; max-width: none; }
+    main .bg-gray-800.overflow-hidden:has(> table) {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    main .bg-gray-800.overflow-hidden > table { display: table; max-width: none; }
+
+    main pre {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        white-space: pre;
+    }
+    main code, main kbd, main samp { overflow-wrap: anywhere; }
+    main pre code { overflow-wrap: normal; word-break: normal; }
+    main a { overflow-wrap: anywhere; }
+    .ev p:not(.muted) { font-size: 1rem; }
+    .ev li { font-size: 1rem; }
+
+    main a.bg-yellow-500, main a.bg-yellow-600,
+    main a.bg-navy-light, main button, main select,
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    main summary {
+        min-height: 44px;
+    }
+    main a.bg-yellow-500, main a.bg-yellow-600, main a.bg-navy-light {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+    main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    main select { font-size: 16px; max-width: 100%; }
+
+    body > footer { padding-left: 16px; padding-right: 16px; }
+    body > footer > div > div:first-child { flex-direction: column; gap: 16px; }
+    body > footer > div > div:first-child > div:last-child {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 12px;
+        width: 100%;
+        text-align: center;
+    }
+    body > footer a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 359px) {
+    .site-header > div > a:first-child > span { font-size: 16px; line-height: 24px; }
+    .mobile-nav > summary { min-width: 88px; padding-left: 8px; padding-right: 8px; gap: 6px; }
+}
+
+@media (max-width: 767px) {
+    body > section.py-20, main section.py-20 {
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+    body > section.bg-navy.text-center img.h-24 {
+        height: 64px;
+        margin-bottom: 16px;
+    }
+    body > main.py-16 { padding-top: 32px; padding-bottom: 40px; }
+    .ev { padding-top: 32px; padding-bottom: 32px; }
+
+    body > section a.bg-yellow-500, body > section a.bg-yellow-600,
+    body > section a.bg-navy-light {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        text-align: center;
+    }
+    body > section .grid > *, body > section .flex > * { min-width: 0; }
+    body > section code { overflow-wrap: anywhere; }
+
+    nav[aria-label="Breadcrumb"] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 8px;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+    nav[aria-label="Breadcrumb"] a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 44px;
+    }
+    nav[aria-label="Breadcrumb"] > span.mx-2 { margin-left: 0; margin-right: 0; }
+
+    .ev .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ev .tile { padding: 12px; }
+    .ev .tile .v { font-size: 1.25rem; overflow-wrap: anywhere; }
+
+    main table th, main table td { overflow-wrap: normal; }
+}
+
+/* Tailwind does not scan the nested buyer and StigForge pages, so restore their desktop nav spacing. */
+@media (min-width: 768px) {
+    .site-header > div > .space-x-8 {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+}
+@media (min-width: 1024px) {
+    .site-header > div > .space-x-8 { gap: 32px; }
+}
