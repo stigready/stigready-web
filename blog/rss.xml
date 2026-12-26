@@ -8,6 +8,13 @@
     <copyright>Copyright (c) 2026 StigReady. All rights reserved.</copyright>
     <atom:link href="https://stigready.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Running an 80-AMI Security Factory with Autonomous Grok Bot Agents</title>
+      <link>https://stigready.com/blog/autonomous-agents-ami-security-factory.html</link>
+      <guid isPermaLink="true">https://stigready.com/blog/autonomous-agents-ami-security-factory.html</guid>
+      <pubDate>Sat, 26 Dec 2026 21:00:00 GMT</pubDate>
+      <description>How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries.</description>
+    </item>
+    <item>
       <title>How StigReady builds Linux AMIs with Nomad and QEMU/KVM</title>
       <link>https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html</link>
       <guid isPermaLink="true">https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html</guid>
