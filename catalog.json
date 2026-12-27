@@ -207,10 +207,10 @@
       "fips": true,
       "score": 95.9,
       "boot_verified": true,
-      "version": "1.0.2",
+      "version": "1.0.5",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-10-19"
+      "support_until": "2028-12-27"
     },
     {
       "line": "stigapplied",
