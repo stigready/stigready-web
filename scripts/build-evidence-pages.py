@@ -117,9 +117,11 @@ TRADEMARKS = (
     "Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the "
     "registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks "
     "of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.")
-CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; "
-       "font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; "
-       "base-uri 'self'; form-action 'self'")
+CSP = ("default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; "
+       "font-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com "
+       "https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com "
+       "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; "
+       "object-src 'none'; base-uri 'self'; form-action 'self'")
 
 problems: list[str] = []
 
@@ -277,6 +279,9 @@ def head(title: str, desc: str, canonical: str, nodes: list[dict]) -> str:
 {jsonld(nodes)}
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
+    <!-- Google tag (gtag.js), initialized by /assets/analytics.js -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2J9HMP1XX"></script>
+    <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
     <nav class="site-header bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
@@ -382,7 +387,7 @@ def redirect_page(target: str) -> bytes:
         '<html lang="en">\n'
         "<head>\n"
         '    <meta charset="UTF-8">\n'
-        "    <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'\">\n"
+        f"    <meta http-equiv=\"Content-Security-Policy\" content=\"{CSP}\">\n"
         '    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
         f"    <title>Moved to {e(label)} | StigReady</title>\n"
         '    <meta name="robots" content="noindex,follow">\n'

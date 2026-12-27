@@ -9,8 +9,9 @@ require 'digest'
 WEB_ROOT = File.expand_path(File.join(File.dirname(__FILE__), '..', '..', '..', '..'))
 # The published pages: every tracked .html file (git ls-files, as validate-site.py walks the tree).
 WEB_PAGES = Dir.chdir(WEB_ROOT) { IO.popen(%w[git ls-files -z -- *.html], &:read).split("\0").sort }
-# No third-party script is allowed: every script is self-hosted (the site runs no analytics).
-ALLOWED_SCRIPT_HOSTS = [].freeze
+# The one third-party script the site allows: the Google Analytics 4 tag loader (G-R2J9HMP1XX), matched exactly.
+# Everything else is self-hosted. web-ga4-analytics checks that each page carries exactly this loader.
+ALLOWED_SCRIPT_HOSTS = ['https://www.googletagmanager.com/gtag/js?id=G-R2J9HMP1XX'].freeze
 # No third-party stylesheet is allowed: Inter is self-hosted under assets/fonts (stigready-web#92).
 ALLOWED_STYLESHEET_HOSTS = [].freeze
 # The only sources a page's CSP may give script-src and style-src. Keywords are matched as written
@@ -19,11 +20,21 @@ ALLOWED_STYLESHEET_HOSTS = [].freeze
 # either: the page styles that were inline <style> blocks live in assets/css/site.css, and web-csp-no-inline-styles
 # fails a page that brings an inline style back (ZAP 10055-6). The hosts are exactly ALLOWED_SCRIPT_HOSTS and ALLOWED_STYLESHEET_HOSTS. Anything
 # else fails, including *, data:, blob:, a scheme alone (https:) and any other host.
-CSP_SCRIPT_SOURCES = ["'self'"].freeze
+CSP_SCRIPT_SOURCES = ["'self'", 'https://www.googletagmanager.com'].freeze
 CSP_HASH_SOURCE = %r{\A'sha256-[A-Za-z0-9+/]+=*'\z}
 CSP_STYLE_SOURCES = ["'self'"].freeze
 # font-src is the site alone: a third-party font host fails the control.
 CSP_FONT_SOURCES = ["'self'"].freeze
+# connect-src and img-src: the site, plus the Google Analytics collection and beacon hosts. Wildcards are matched as
+# written, so https://*.google-analytics.com admits regional collectors (region1.google-analytics.com) and
+# https://www.google-analytics.com is listed on its own. Anything else fails, including *, a scheme alone and any
+# other host. img-src keeps data: for inline images the site already uses.
+CSP_CONNECT_SOURCES = ["'self'", 'https://www.google-analytics.com', 'https://*.google-analytics.com',
+                       'https://*.analytics.google.com', 'https://www.googletagmanager.com'].freeze
+CSP_IMG_SOURCES = ["'self'", 'data:', 'https://www.google-analytics.com', 'https://*.google-analytics.com',
+                   'https://www.googletagmanager.com'].freeze
+# default-src is the fallback for any fetch directive a page leaves out, so it stays the site alone.
+CSP_DEFAULT_SOURCES = ["'self'"].freeze
 # A <meta> start tag (same quoting rule as WEB_TAG).
 WEB_META = /<meta\b((?:[^>"']|"[^"]*"|'[^']*')*)>/i
 # A <script> or <link> start tag. A quoted attribute value may hold '>', so the tag ends at the first unquoted one.
@@ -123,7 +134,7 @@ control 'web-no-third-party-scripts' do
   WEB_PAGES.each do |rel|
     body = WEB_BODIES[rel]
     scripts, sheets = WebAssets.loads(body)
-    third_party = scripts.select { |src| WebAssets.external?(src) && !src.start_with?(*ALLOWED_SCRIPT_HOSTS) }
+    third_party = scripts.select { |src| WebAssets.external?(src) && !ALLOWED_SCRIPT_HOSTS.include?(src) }
     third_party_css = sheets.select { |href| WebAssets.external?(href) && !href.start_with?(*ALLOWED_STYLESHEET_HOSTS) }
     describe "#{rel} third-party script src (self-host under assets/vendor/, pinned)" do
       subject { third_party }
@@ -146,9 +157,10 @@ end
 
 control 'web-csp-on-every-page' do
   impact 1.0
-  title 'Every page carries a Content-Security-Policy meta tag whose script-src and style-src admit no third party'
+  title 'Every page carries a Content-Security-Policy meta tag whose script-src admits only the Google tag loader'
   desc 'Assert what the policy says, not only that the tag is present. ' \
-       'script-src must be stated, with no third-party host, no * and no data:; ' \
+       "script-src must be stated, with no third-party host but https://www.googletagmanager.com, no 'unsafe-inline', " \
+       'no * and no data:; connect-src and img-src admit only the site and the Google Analytics hosts; ' \
        'style-src and font-src admit no third-party host. This closes the parser evasions the src/href controls miss, ' \
        'because the browser enforces the policy whatever the markup looks like.'
   WEB_PAGES.each do |rel|
@@ -172,6 +184,18 @@ control 'web-csp-on-every-page' do
       end
       describe "#{rel} CSP #{i + 1} font-src sources not allowed (self only)" do
         subject { WebAssets.disallowed(policy.fetch('font-src', policy['default-src']), CSP_FONT_SOURCES) }
+        it { should be_empty }
+      end
+      describe "#{rel} CSP #{i + 1} default-src sources not allowed (self only)" do
+        subject { WebAssets.disallowed(policy['default-src'], CSP_DEFAULT_SOURCES) }
+        it { should be_empty }
+      end
+      describe "#{rel} CSP #{i + 1} connect-src sources not allowed (self and the Google Analytics hosts only)" do
+        subject { WebAssets.disallowed(policy.fetch('connect-src', policy['default-src']), CSP_CONNECT_SOURCES) }
+        it { should be_empty }
+      end
+      describe "#{rel} CSP #{i + 1} img-src sources not allowed (self, data: and the Google Analytics hosts only)" do
+        subject { WebAssets.disallowed(policy.fetch('img-src', policy['default-src']), CSP_IMG_SOURCES) }
         it { should be_empty }
       end
     end
@@ -210,34 +234,94 @@ control 'web-csp-inline-scripts-hashed' do
   end
 end
 
-# The site runs no analytics, and its data-practices page says so. A Google Analytics or Tag Manager
-# loader, its dataLayer or gtag() call, or a CSP allowance for either must not come back.
-NO_TRACKING_MARKERS = {
-  'googletagmanager' => /googletagmanager/i,
-  'google-analytics' => /google-analytics/i,
-  'analytics.google' => /analytics\.google/i,
-  'a gtag() call or loader' => /\bgtag\s*\(|gtag\/js/i,
-  'dataLayer' => /\bdataLayer\b/,
-  'a GA4 measurement id' => /['"]G-[A-Z0-9]{8,12}['"]|[?&]id=G-[A-Z0-9]{8,12}/,
-  'a GTM container id' => /\bGTM-[A-Z0-9]{5,8}\b/
+# The site measures aggregate traffic with Google Analytics 4 (G-R2J9HMP1XX), and /data-practices/ says so. The tag is
+# the external loader plus the same-origin /assets/analytics.js that queues its setup, never an inline script, and
+# never a Google Tag Manager container or any other measurement id. A meta-refresh redirect stub carries no tag: it
+# forwards to a page that does.
+GA4_ID = 'G-R2J9HMP1XX'
+GA4_LOADER = "https://www.googletagmanager.com/gtag/js?id=#{GA4_ID}"
+GA4_INIT = '/assets/analytics.js'
+GA4_LOADER_TAG = %(<script async src="#{GA4_LOADER}"></script>)
+GA4_INIT_TAG = %(<script src="#{GA4_INIT}" defer></script>)
+GA4_OTHER_IDS = {
+  'a Google Tag Manager container' => /\bGTM-[A-Z0-9]{5,8}\b/,
+  'a Google Ads id' => /\bAW-\d{6,}\b/,
+  'another measurement id' => /\b(?:G|UA)-[A-Z0-9]{4,}(?:-\d+)?\b/
 }.freeze
 
-control 'web-no-analytics' do
+control 'web-ga4-analytics' do
   impact 1.0
-  title 'No page loads or allows Google Analytics or Tag Manager'
-  desc 'The site runs no analytics and says so at /data-practices/. No page may carry a GA or GTM tag, loader, ' \
-       'dataLayer, gtag() call or measurement id, nor a Content-Security-Policy allowance for their hosts.'
+  title 'Every content page loads Google Analytics 4 (G-R2J9HMP1XX) from external scripts only, and nothing else tracks'
+  desc 'Each page that is not a meta-refresh redirect stub carries exactly one Google tag loader ' \
+       "(#{GA4_LOADER_TAG}) and exactly one #{GA4_INIT}, which holds the dataLayer setup, so no inline script is " \
+       'needed. Redirect stubs carry neither. No page carries a Tag Manager container, a Google Ads id or another ' \
+       'measurement id. /assets/analytics.js configures exactly this measurement id, and /data-practices/ discloses ' \
+       'Google Analytics and no longer says the site runs none.'
   WEB_PAGES.each do |rel|
-    NO_TRACKING_MARKERS.each do |name, pattern|
-      describe "#{rel} (#{name}: the site runs no analytics)" do
-        subject { WEB_BODIES[rel] }
-        it { should_not match pattern }
+    body = WEB_BODIES[rel]
+    stub = body.match?(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i)
+    scripts, = WebAssets.loads(body)
+    if stub
+      describe "#{rel} (redirect stub) Google Analytics scripts" do
+        subject { scripts.select { |src| src == GA4_LOADER || src == GA4_INIT || src.include?('googletagmanager') } }
+        it { should be_empty }
+      end
+    else
+      describe "#{rel} Google tag loader #{GA4_LOADER}" do
+        subject { scripts.count(GA4_LOADER) }
+        it { should eq 1 }
+      end
+      describe "#{rel} loader tag written as #{GA4_LOADER_TAG}" do
+        subject { body.scan(GA4_LOADER_TAG).size }
+        it { should eq 1 }
+      end
+      describe "#{rel} #{GA4_INIT}" do
+        subject { scripts.count(GA4_INIT) }
+        it { should eq 1 }
+      end
+      describe "#{rel} init tag written as #{GA4_INIT_TAG}" do
+        subject { body.scan(GA4_INIT_TAG).size }
+        it { should eq 1 }
       end
     end
+    GA4_OTHER_IDS.each do |name, pattern|
+      ids = body.scan(pattern).uniq - [GA4_ID]
+      describe "#{rel} (#{name})" do
+        subject { ids }
+        it { should be_empty }
+      end
+    end
+    inline_gtag = body.scan(WEB_SCRIPT_ELEMENT).select do |text, content|
+      !WebAssets.attrs(text).key?('src') && content.match?(/\bgtag\s*\(|\bdataLayer\b/)
+    end
+    describe "#{rel} inline scripts that set up gtag or dataLayer" do
+      subject { inline_gtag }
+      it { should be_empty }
+    end
   end
+
+  init_path = File.join(WEB_ROOT, 'assets', 'analytics.js')
+  init = File.file?(init_path) ? File.read(init_path) : ''
+  describe 'assets/analytics.js' do
+    it('exists') { expect(File.file?(init_path)).to eq(true) }
+    it("configures #{GA4_ID}") { expect(init).to include("gtag('config', '#{GA4_ID}')") }
+    it('sets up window.dataLayer') { expect(init).to match(/window\.dataLayer\s*=\s*window\.dataLayer\s*\|\|\s*\[\]/) }
+    it('queues the js command') { expect(init).to match(/gtag\(\s*'js'\s*,\s*new Date\(\)\s*\)/) }
+    it('names no other measurement id') do
+      expect(init.scan(/\b(?:G|UA|GTM|AW)-[A-Z0-9]{4,}(?:-\d+)?\b/).uniq - [GA4_ID]).to eq([])
+    end
+  end
+
+  practices = WEB_BODIES['data-practices/index.html'].to_s
   describe 'the data-practices page' do
     subject { WEB_PAGES }
     it { should include 'data-practices/index.html' }
+  end
+  describe 'data-practices/index.html disclosure' do
+    it('names Google Analytics') { expect(practices).to match(/Google Analytics/) }
+    it("names #{GA4_ID}") { expect(practices).to include(GA4_ID) }
+    it('does not say the site runs no analytics') { expect(practices).not_to match(/no analytics/i) }
+    it('does not say the site sets no cookies') { expect(practices).not_to match(/sets no cookies/i) }
   end
 end
 
