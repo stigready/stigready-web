@@ -237,7 +237,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel8-stig",
       "role_repo_visibility": "public",
-      "pinned_commit": "5db96e12b885",
+      "pinned_commit": "d4cf606cab2e",
       "profiles": [
         {
           "profile": "stig",

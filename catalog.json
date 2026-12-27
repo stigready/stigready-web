@@ -897,10 +897,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.12",
+      "version": "1.0.13",
       "availability": "coming-soon",
       "marketplace_url": null,
-      "support_until": "2028-12-09"
+      "support_until": "2028-12-27"
     },
     {
       "line": "stigready",
