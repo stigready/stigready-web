@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data practices — StigReady</title>
     <meta name="description" content="What this site does and does not do with visitor data.">
@@ -78,6 +78,9 @@
 }
     </script>
     <link rel="stylesheet" href="/assets/css/site.css">
+    <!-- Google tag (gtag.js), initialized by /assets/analytics.js -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2J9HMP1XX"></script>
+    <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
         <nav class="site-header bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
@@ -125,21 +128,28 @@
             <h1 class="text-3xl md:text-4xl font-black text-white mb-3">Data practices</h1>
             <p class="text-gray-400 mb-8">Plain facts about what this website does with visitor data.</p>
 
+            <section class="mb-8" aria-labelledby="analytics">
+                <h2 id="analytics" class="text-xl font-bold text-white mb-3">Google Analytics</h2>
+                <div class="space-y-2 text-gray-300">
+                    <p>This site uses Google Analytics 4 (measurement ID <code>G-R2J9HMP1XX</code>) to measure aggregate traffic: which pages are visited, roughly how visitors arrive, and general device and browser information. We use it only to understand how the site is used.</p>
+                    <p>Google Analytics loads a script from Google and sets cookies in your browser (such as <code>_ga</code>) to distinguish visits. Google processes this data under its own terms and privacy policy.</p>
+                </div>
+            </section>
+
             <section class="mb-8" aria-labelledby="site-does-not">
                 <h2 id="site-does-not" class="text-xl font-bold text-white mb-3">What the site does not do</h2>
                 <div class="space-y-2 text-gray-300">
-                    <p>It sets no cookies.</p>
-                    <p>It runs no analytics and no advertising or tracking scripts.</p>
+                    <p>It runs no advertising scripts and no cross-site advertising trackers.</p>
+                    <p>It does not sell visitor data.</p>
                     <p>It has no forms and collects no data you type in.</p>
-                    <p>It stores nothing in your browser.</p>
                 </div>
             </section>
 
             <section class="mb-8" aria-labelledby="third-parties">
-                <h2 id="third-parties" class="text-xl font-bold text-white mb-3">What still happens when you load a page</h2>
+                <h2 id="third-parties" class="text-xl font-bold text-white mb-3">What else happens when you load a page</h2>
                 <div class="space-y-2 text-gray-300">
                     <p>The site is served by GitHub Pages. As with any web host, your request (including your IP address and the page you asked for) reaches the host, and the host may keep access logs under its own practices.</p>
-                    <p>The scripts, styles, fonts (the Inter typeface) and images are all served from this site. Your browser makes no request to any other host.</p>
+                    <p>Apart from Google Analytics, the scripts, styles, fonts (the Inter typeface) and images are served from this site.</p>
                 </div>
             </section>
 

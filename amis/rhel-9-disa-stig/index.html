@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>RHEL 9 DISA STIG Hardened AWS AMI | StigReady</title>
@@ -180,6 +180,9 @@
     </script>
 
     <link rel="stylesheet" href="/assets/css/site.css">
+    <!-- Google tag (gtag.js), initialized by /assets/analytics.js -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2J9HMP1XX"></script>
+    <script src="/assets/analytics.js" defer></script>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
     <nav class="site-header bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
