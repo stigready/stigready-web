@@ -182,7 +182,7 @@
       "matrix_status": "green",
       "github_repo": "stigready/rhel8-cis",
       "role_repo_visibility": "public",
-      "pinned_commit": "78dc1ce37159",
+      "pinned_commit": "479a3d66e1fb",
       "profiles": [
         {
           "profile": "cis-l1",
