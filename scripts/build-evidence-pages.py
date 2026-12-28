@@ -310,6 +310,7 @@ def head(title: str, desc: str, canonical: str, nodes: list[dict]) -> str:
                     <li><a href="/applied/">Applied</a></li>
                     <li><a href="/applied/evidence/">Evidence</a></li>
                     <li><a href="/stigforge/">StigForge</a></li>
+                    <li><a href="/#stigvalidated">StigValidated</a></li>
                     <li><a href="/blog/">Blog</a></li>
                     <li><a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">Release dates</a></li>
                     <li><a href="/#pricing">Pricing</a></li>
