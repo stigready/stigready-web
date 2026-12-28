@@ -32,7 +32,7 @@
       "@type": "BlogPosting",
       "headline": "RHEL 9 Base + rhel9_stig",
       "datePublished": "2026-07-30",
-      "dateModified": "2026-08-12",
+      "dateModified": "2026-12-28",
       "author": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady" },
       "publisher": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady", "url": "https://stigready.com/" },
       "mainEntityOfPage": "https://stigready.com/blog/rhel9-base-stigforge-stig.html",
@@ -95,7 +95,7 @@
                 <li>A subscription to StigReady RHEL 9 Base on AWS Marketplace (the <a href="/#base-tier">Base catalog</a> links to its listing), or a Private Offer</li>
                 <li>A Red Hat subscription for the instance (RHEL Base is <strong class="text-white">BYOL</strong>)</li>
                 <li>Ansible 2.16+ on a control host that can SSH to the instance</li>
-                <li>Role pin used in this post: <code>v0.3.49</code>, the newest tag on 2026-10-24 — check <a href="https://github.com/stigready/rhel9-stig/tags">stigready/rhel9-stig tags</a> for newer ones</li>
+                <li>Role pin used in this post: <code>v0.3.58</code>, the current tag on <a href="https://github.com/stigready/rhel9-stig/tags">stigready/rhel9-stig</a> as of 2026-12-28. An earlier version of this post pinned <code>v0.3.49</code>, which is no longer a tag on that repository.</li>
             </ul>
 
             <h2>1. Launch Base</h2>
@@ -113,12 +113,12 @@
 roles:
   - src: https://github.com/stigready/rhel9-stig
     scm: git
-    version: v0.3.49
+    version: v0.3.58
     name: rhel9_stig
 </code></pre>
 <pre><code>ansible-galaxy role install -r requirements.yml -p ./roles
 </code></pre>
-            <p><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_stig/" rel="noopener noreferrer"><code>stigready.rhel9_stig</code></a> 0.3.58 is on <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" rel="noopener noreferrer">Ansible Galaxy</a>. You can also install it from GitHub, pinned to a tag, as shown above.</p>
+            <p><a href="https://galaxy.ansible.com/ui/standalone/roles/stigready/rhel9_stig/" rel="noopener noreferrer"><code>stigready.rhel9_stig</code></a> 0.3.58 is on <a href="https://galaxy.ansible.com/ui/namespaces/stigready/" rel="noopener noreferrer">Ansible Galaxy</a>. You can install that release from Galaxy with <code>ansible-galaxy role install stigready.rhel9_stig,0.3.58</code>, or from GitHub, pinned to tag <code>v0.3.58</code>, as shown above.</p>
 
             <h2>3. Run the playbook</h2>
 <pre><code># inventory.ini

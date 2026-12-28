@@ -32,7 +32,7 @@
       "@type": "BlogPosting",
       "headline": "Ubuntu 24.04 Base + ubuntu24_cis",
       "datePublished": "2026-07-30",
-      "dateModified": "2026-08-12",
+      "dateModified": "2026-12-28",
       "author": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady" },
       "publisher": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady", "url": "https://stigready.com/" },
       "mainEntityOfPage": "https://stigready.com/blog/ubuntu24-base-stigforge-cis.html",
@@ -94,7 +94,7 @@
             <ul>
                 <li>A subscription to StigReady Ubuntu 24.04 Base on AWS Marketplace (the <a href="/#base-tier">Base catalog</a> links to its listing), or a Private Offer</li>
                 <li>Ansible 2.16+ on a control host that can SSH to the instance</li>
-                <li>Role pin used in this post: <code>v0.3.49</code>, the newest tag on 2026-10-24 — check <a href="https://github.com/stigready/ubuntu24-cis/tags">stigready/ubuntu24-cis tags</a> for newer ones</li>
+                <li>Role pin used in this post: <code>v0.3.51</code>, the newest tag on <a href="https://github.com/stigready/ubuntu24-cis/tags">stigready/ubuntu24-cis</a> as of 2026-12-28 — check the tags for newer ones</li>
             </ul>
 
             <h2>1. Launch Base</h2>
@@ -110,7 +110,7 @@
 roles:
   - src: https://github.com/stigready/ubuntu24-cis
     scm: git
-    version: v0.3.49
+    version: v0.3.51
     name: ubuntu24_cis
 </code></pre>
 <pre><code>ansible-galaxy role install -r requirements.yml -p ./roles
