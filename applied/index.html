@@ -196,6 +196,49 @@
             </p>
         </div>
 
+        <section id="build-gates" class="max-w-5xl mx-auto mt-16 pt-12 border-t border-gray-800 text-left">
+            <h2 class="text-2xl font-bold mb-3 text-white text-center">What has to pass before an Applied image ships</h2>
+            <p class="text-gray-400 text-sm text-center max-w-2xl mx-auto mb-8">Each image is built in isolation, scanned behind fail-closed checks, scrubbed of credentials, re-scored after it boots on real EC2, and released with signed evidence. A failed gate stops promotion.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Isolated bare-metal builds</h3>
+                    <p class="text-gray-400 text-sm">Each build runs in its own ephemeral virtual machine on isolated bare-metal hosts. Builds get short-lived AWS credentials minted by HashiCorp Vault, and an automated check confirms that no build host holds static AWS keys.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Fail-closed scanner checks</h3>
+                    <p class="text-gray-400 text-sm">A build fails if an OS or SSM-agent scan returns empty results, if a vulnerability database is more than 7 days old, if OpenSCAP decides zero rules, or if the RHEL 10 Grype check misses a planted vulnerable canary package.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Hard CVE and package-floor gates</h3>
+                    <p class="text-gray-400 text-sm">A build fails on any fixable Critical or High CVE, any leftover secret, or any package below a hardcoded minimum fixed version, checked independently of scanner databases. Unpatched Criticals are logged in a per-build POA&amp;M.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Offline credential scrub</h3>
+                    <p class="text-gray-400 text-sm">With the image powered off, a scrub removes all build accounts, <code class="text-yellow-400">authorized_keys</code> and password hashes, and fails the build if anything remains.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Re-scored on a booted EC2 instance</h3>
+                    <p class="text-gray-400 text-sm">After import, candidate AMIs boot on real EC2 in both commercial AWS and GovCloud. OpenSCAP and StigValidated run again on the live instance, and promotion is blocked on a score drop or if the two engines disagree.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Live cloud-readiness checks</h3>
+                    <p class="text-gray-400 text-sm">On the running EC2 instance, the build confirms that tokenless IMDS requests are rejected (IMDSv2 enforced), FIPS mode is active, the Nitro drivers <code class="text-yellow-400">nvme</code> and <code class="text-yellow-400">ena</code> are in the initramfs, cloud-init is EC2-only with no baked-in keys, SSH host keys are regenerated, SSM is running, and no Red Hat entitlement certificates remain.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Commercial AWS and GovCloud built together</h3>
+                    <p class="text-gray-400 text-sm">Releases are built, boot-gated and promoted in commercial AWS and GovCloud together, from pinned release tags. The OpenSCAP and StigValidated agreement gate already runs internally on every hardened image, while public StigValidated profiles are still in progress.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Tamper-evident, off-site-locked evidence</h3>
+                    <p class="text-gray-400 text-sm">The write-once evidence store verifies cosign signatures and SHA-256 digests before accepting a bundle, replicates it off-site to S3 with 10-year Object Lock, and re-verifies every stored bundle daily. Each build manifest is signed with cosign, and promotion also requires a signed post-build review.</p>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
+                    <h3 class="font-bold mb-2 text-white">Daily CVE and CISA KEV monitoring</h3>
+                    <p class="text-gray-400 text-sm">Every day, the SBOM of every public product is re-scanned against new CVEs and the CISA Known Exploited Vulnerabilities catalog, tracking fixable Critical and KEV findings on a 0-day timeline and High findings within 7 days. The watch writes refresh requests and alerts.</p>
+                </div>
+            </div>
+        </section>
+
         <section id="evidence-by-image" class="max-w-5xl mx-auto mt-16 pt-12 border-t border-gray-800 text-left">
             <h2 class="text-2xl font-bold mb-3 text-white text-center">Build evidence by image (46 live on AWS Marketplace)</h2>
             <p class="text-gray-400 text-sm text-center max-w-2xl mx-auto mb-6">
