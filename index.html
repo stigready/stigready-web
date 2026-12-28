@@ -214,9 +214,9 @@
                     <div class="text-xs text-gray-400 mt-0.5">Generated from SSG; scored by OpenSCAP on the images that bake them. On GitHub now; our Ansible Galaxy namespace <span class="font-mono">stigready</span> has five roles so far: <span class="font-mono">stigready.rhel9_cis</span>, <span class="font-mono">stigready.rhel9_stig</span>, <span class="font-mono">stigready.rhel10_cis</span>, <span class="font-mono">stigready.rhel10_stig</span> and <span class="font-mono">stigready.ubuntu24_stig</span>, all 0.3.58.</div>
                 </a>
                 <a href="#stigvalidated" class="bg-gray-800 border border-gray-700 hover:border-yellow-600 text-white px-6 py-3 rounded-lg transition text-left">
-                    <div class="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-0.5">stigvalidated <span class="ml-1 uppercase tracking-widest">· Coming soon</span></div>
+                    <div class="text-xs text-yellow-500 font-semibold uppercase tracking-wider mb-0.5">stigvalidated <span class="ml-1 uppercase tracking-widest">· 20 of 23 public</span></div>
                     <div class="font-bold">A second set of tests for each StigForge role</div>
-                    <div class="text-xs text-gray-400 mt-0.5">CINC Auditor tests written from SSG OVAL checks · nothing published yet</div>
+                    <div class="text-xs text-gray-400 mt-0.5">CINC Auditor tests written from SSG OVAL checks · 20 of 23 profile repositories public on GitHub</div>
                 </a>
             </div>
             <div class="flex flex-col sm:flex-row justify-center gap-3 items-center">
@@ -1048,7 +1048,7 @@
                 </div>
                 <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <h3 class="font-bold mb-2 text-white">Commercial AWS and GovCloud built together</h3>
-                    <p class="text-gray-400 text-sm">Releases are built, boot-gated and promoted in commercial AWS and GovCloud together, from pinned release tags. The OpenSCAP and StigValidated agreement gate already runs internally on every hardened image, while public StigValidated profiles are still in progress.</p>
+                    <p class="text-gray-400 text-sm">Releases are built, boot-gated and promoted in commercial AWS and GovCloud together, from pinned release tags. The OpenSCAP and StigValidated agreement gate already runs internally on every hardened image, and 20 of the 23 stigvalidated test profile repositories in this release are now public on GitHub (<a href="/#stigvalidated" class="text-yellow-500 hover:underline">listed on the homepage</a>); the other 3 (<code>stigvalidated-rhel8_cis</code>, <code>stigvalidated-rhel8_stig</code> and <code>stigvalidated-ubuntu24_stig</code>) are not public yet.</p>
                 </div>
                 <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-yellow-600 transition">
                     <h3 class="font-bold mb-2 text-white">Tamper-evident, off-site-locked evidence</h3>
@@ -1273,12 +1273,94 @@
                 </p>
             </div>
 
-            <!-- stigvalidated: coming soon until its criteria hold: no figures,
-                 no "verified" or "independently checked", no private repo links, kept out of the meta description. -->
+            <!-- stigvalidated: list only repositories verified public on GitHub; never link a private one.
+                 No "verified" or "independently checked" claims, and kept out of the meta description. -->
             <div id="stigvalidated" class="bg-gray-800 rounded-xl border border-gray-700 p-6 mt-4 scroll-mt-24">
-                <h3 class="text-xl font-bold text-white mb-2">stigvalidated <span class="text-xs text-yellow-500 font-semibold uppercase tracking-widest ml-1">Coming soon</span></h3>
+                <h3 class="text-xl font-bold text-white mb-2">stigvalidated <span class="text-xs text-yellow-500 font-semibold uppercase tracking-widest ml-1">20 of 23 public</span></h3>
                 <p class="text-gray-400 text-sm mb-3">A second set of tests for each StigForge role: a CINC Auditor test for each SSG rule the role applies that has an OVAL check, written from that check.</p>
-                <p class="text-gray-400 text-sm">When it ships, each hardened image will have its rule-by-rule comparison of these tests with the OpenSCAP scan published, and the test profiles for each role will be public. Nothing is published yet.</p>
+                <p class="text-gray-400 text-sm mb-4">As of December 28, 2026, 20 of the 23 stigvalidated test profile repositories in this release are public on GitHub. The other 3 (<code>stigvalidated-rhel8_cis</code>, <code>stigvalidated-rhel8_stig</code> and <code>stigvalidated-ubuntu24_stig</code>) are not public yet; see the <a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html" class="text-yellow-500 hover:underline">release status post</a> for updates.</p>
+                <ul id="stigvalidated-repo-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm mb-2">
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-al2023_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-al2023_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">al2023_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-cs10_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-cs10_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">cs10_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-cs10_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-cs10_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">cs10_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-cs9_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-cs9_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">cs9_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-cs9_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-cs9_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">cs9_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-debian12_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-debian12_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">debian12_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-debian13_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-debian13_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">debian13_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-fedora_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-fedora_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">fedora_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ol10_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ol10_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">ol10_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ol8_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ol8_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">ol8_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ol9_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ol9_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">ol9_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-rhel10_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-rhel10_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">rhel10_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-rhel10_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-rhel10_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">rhel10_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-rhel9_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-rhel9_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">rhel9_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-rhel9_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-rhel9_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">rhel9_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-sle12_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-sle12_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">sle12_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-sle15_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-sle15_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">sle15_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ubuntu22_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ubuntu22_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">ubuntu22_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ubuntu22_stig" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ubuntu22_stig</a>
+                        <div class="text-xs text-gray-500 mt-1">ubuntu22_stig · <span class="text-green-400">public</span></div>
+                    </li>
+                    <li class="bg-gray-900/60 border border-gray-700 rounded-lg px-3 py-3">
+                        <a href="https://github.com/stigready/stigvalidated-ubuntu24_cis" class="font-mono text-yellow-500 hover:underline text-sm" rel="noopener noreferrer">stigready/stigvalidated-ubuntu24_cis</a>
+                        <div class="text-xs text-gray-500 mt-1">ubuntu24_cis · <span class="text-green-400">public</span></div>
+                    </li>
+                </ul>
             </div>
         </div>
     </section>

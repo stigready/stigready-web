@@ -196,9 +196,11 @@ PUBLIC_REPOS = ("stigready-web", "stigready-baseline")
 # stigready/<private> not followed by another name character, so public repos such as
 # stigready/stigready-web or stigready/rhel9-stig never match.
 PRIVATE_REF = re.compile(
-    r"stigready/(?!(?:" + "|".join(re.escape(r) for r in PUBLIC_REPOS) + r")(?![\w-]))"
+    r"stigready/(?!stigvalidated-(?:al2023_cis|cs10_cis|cs10_stig|cs9_cis|cs9_stig|debian12_cis|debian13_cis|fedora_cis|ol10_stig|ol8_stig|ol9_stig|rhel10_cis|rhel10_stig|rhel9_cis|rhel9_stig|sle12_stig|sle15_stig|ubuntu22_cis|ubuntu22_stig|ubuntu24_cis)(?![\w-]))(?!(?:" + "|".join(re.escape(r) for r in PUBLIC_REPOS) + r")(?![\w-]))"
     r"(?:" + "|".join(re.escape(r) for r in PRIVATE_REPOS) + r")(?:-\w+)?(?![\w-])"
-    r"|stigready/stigvalidated-\w+"
+    # stigvalidated-<role> repos verified public on GitHub (checked 20 of 23 on 2026-12-28); every other
+    # stigvalidated-* repo is still private and must not be linked.
+    r"|stigready/stigvalidated-(?!(?:al2023_cis|cs10_cis|cs10_stig|cs9_cis|cs9_stig|debian12_cis|debian13_cis|fedora_cis|ol10_stig|ol8_stig|ol9_stig|rhel10_cis|rhel10_stig|rhel9_cis|rhel9_stig|sle12_stig|sle15_stig|ubuntu22_cis|ubuntu22_stig|ubuntu24_cis)(?![\w-]))\w+"
 )
 AGENT_CONFIG = (".claude/", ".cursor/")
 AGENT_FILES = {"CLAUDE.md", "AGENTS.md"}
