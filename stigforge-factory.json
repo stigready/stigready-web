@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-27",
+  "generated": "2026-12-28",
   "min_score_default": 90,
   "role_repos": {
     "github_org": "stigready",
