@@ -32,7 +32,7 @@
       "@type": "BlogPosting",
       "headline": "StigReady Base + StigForge roles — when to use which",
       "datePublished": "2026-07-30",
-      "dateModified": "2026-08-12",
+      "dateModified": "2026-12-28",
       "author": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady" },
       "publisher": { "@type": "Organization", "@id": "https://stigready.com/#organization", "name": "StigReady", "url": "https://stigready.com/" },
       "mainEntityOfPage": "https://stigready.com/blog/base-plus-stigforge-roles.html",
@@ -103,7 +103,7 @@
 
             <h2>What StigForge roles add</h2>
             <p>Each public role repo (<code>*-cis</code> / <code>*-stig</code>) is a Galaxy-style Ansible role with an immutable per-tag manifest under <code>compliance/releases/</code> (factory commit, SSG version, content digest). The score is measured by OpenSCAP on the StigReady Applied image that bakes the role, with a 90% floor: CIS images against the <strong class="text-white">SSG CIS profile with no refined values</strong>, STIG images against the SSG <code>stig</code> profile (on RHEL-family STIG images, with one documented refined value; Rocky Linux and AlmaLinux images are scored with the SSG RHEL datastream; see <a href="/blog/check-rhel9-stig-ami-openscap.html">Check a hardened RHEL 9 STIG AMI yourself</a>); those scores live on <a href="/#applied-tier">stigready.com/#applied-tier</a>.</p>
-            <p>Install with a pinned tag (example: <code>v0.3.49</code>, the newest on 2026-10-24; take the newest from the role repo's tags). Do not float on <code>main</code>.</p>
+            <p>Install with a pinned tag, and take the newest from the role repo's tags: as of 2026-12-28 that is <code>v0.3.58</code> on <code>rhel8-cis</code>, <code>rhel8-stig</code>, <code>rhel9-cis</code>, <code>rhel9-stig</code>, <code>rhel10-cis</code>, <code>rhel10-stig</code> and <code>ubuntu24-stig</code>, and <code>v0.3.51</code> on the other public role repositories. Do not float on <code>main</code>.</p>
 
             <h2>Hands-on next</h2>
             <ul>
