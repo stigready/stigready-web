@@ -36,7 +36,7 @@ module PublishedPaths
   # The private repos and markers from stigforge generator/public_scrub.py (stigready-web is public on purpose).
   PRIVATE_REPOS = %w[stigforge claude-agents stigready stigvalidated cairn build-reports cmmc-agents-field-manual].freeze
   INTERNAL_MARKERS = [
-    %r{stigready/(?:#{PRIVATE_REPOS.map { |r| Regexp.escape(r) }.join('|')})(?![\w-])|stigready/stigvalidated-[\w-]+},
+    %r{stigready/(?:#{PRIVATE_REPOS.map { |r| Regexp.escape(r) }.join('|')})(?![\w-])|stigready/stigvalidated-(?!(?:al2023_cis|cs10_cis|cs10_stig|cs9_cis|cs9_stig|debian12_cis|debian13_cis|fedora_cis|ol10_stig|ol8_stig|ol9_stig|rhel10_cis|rhel10_stig|rhel9_cis|rhel9_stig|sle12_stig|sle15_stig|ubuntu22_cis|ubuntu22_stig|ubuntu24_cis)(?![\w-]))[\w-]+},
     /\b(?:stigforge|stigready|stigvalidated|claude-agents|cairn)#\d+\b/,
     /\b[Dd]ecision\s+0\d{3}\b/,
     /\b[Oo]wner(?:\s+decision|\s+direction|,\s*20\d\d-\d\d-\d\d)/,
