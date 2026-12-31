@@ -127,6 +127,14 @@
                 "@type": "Answer",
                 "text": "Yes. 20 of the 24 StigReady Base images and 46 of the 56 StigReady Applied images are on AWS Marketplace now: the Base and Applied catalogs on stigready.com link each image that is available to its listing, and show Coming soon, with no link, for the rest. Annual pricing is on each listing; email contact@stigready.com for Private Offers or volume pricing. We do not publish AMI IDs on this site."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Why can't I log in to a STIG image with an Ed25519 key?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key."
+              }
             }
           ]
         }
@@ -473,6 +481,9 @@
                         <p class="text-gray-400 text-sm">Run your own Ansible, OpenSCAP remediation, or auditd rules on a base that already carries the STIG layout — nothing to undo first.</p>
                     </div>
                 </div>
+                <div class="mt-8">
+                    <p class="text-gray-400 text-sm">STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
+                </div>
             </div>
         </div>
     </section>
@@ -515,6 +526,8 @@
                     <p class="text-gray-400 text-sm">Every image boots on a real EC2 Nitro instance as a build gate. If it doesn't boot clean and pass the scan, it doesn't ship.</p>
                 </div>
             </div>
+
+            <p id="ssh-login-keys" class="bg-gray-900 border border-gray-700 rounded-lg p-6 text-gray-300 text-sm mb-12"><strong class="text-white">SSH login keys:</strong> STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
 
             <!-- Applied Score Table -->
             <div class="bg-gray-900 rounded-xl border border-gray-700 p-6">
@@ -1444,6 +1457,10 @@
                 <div>
                     <dt class="font-semibold text-white mb-2">Are listings live on AWS Marketplace?</dt>
                     <dd class="text-gray-400 text-sm">Yes. 20 of the 24 StigReady Base images and 46 of the 56 StigReady Applied images are on AWS Marketplace now: the <a href="#base-tier" class="text-yellow-500 hover:underline">Base</a> and <a href="#applied-tier" class="text-yellow-500 hover:underline">Applied</a> catalogs link each available image to its listing and show Coming soon, with no link, for the rest, or browse our <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk" class="text-yellow-500 hover:underline" rel="noopener noreferrer">seller profile</a>. Annual pricing is on each listing; email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a> for Private Offers or volume pricing. We do not publish AMI IDs here.</dd>
+                </div>
+                <div>
+                    <dt class="font-semibold text-white mb-2">Why can&#39;t I log in to a STIG image with an Ed25519 key?</dt>
+                    <dd class="text-gray-400 text-sm">STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</dd>
                 </div>
             </dl>
         </div>

@@ -172,6 +172,14 @@
                         "@type": "Answer",
                         "text": "No. An OpenSCAP score measures the image against SSG content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST, CIS or Canonical, and does not claim certified, authorized or accredited status."
                     }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Why can't I log in to a STIG image with an Ed25519 key?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key."
+                  }
                 }
             ]
         }
@@ -261,6 +269,10 @@
             </header>
 
             <article class="prose max-w-none space-y-12">
+
+                <section id="ssh-login-keys">
+                    <p class="bg-gray-800 border border-gray-700 rounded-lg p-6 text-gray-300 text-sm leading-relaxed"><strong class="text-white">SSH login keys:</strong> STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
+                </section>
                 <section>
                     <h2 class="text-2xl font-bold text-white mb-4">Available architectures, versions and OpenSCAP scores</h2>
                     <p class="text-gray-300 mb-4">
@@ -363,6 +375,10 @@
                         <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
                             <h3 class="text-lg font-bold text-white mb-2">Does this Ubuntu 24.04 DISA STIG AMI grant an ATO or certification?</h3>
                             <p class="text-gray-300 text-sm leading-relaxed">No. An OpenSCAP score measures the image against SSG content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. StigReady is not affiliated with or endorsed by DISA, DoD, NIST, CIS or Canonical, and does not claim certified, authorized or accredited status.</p>
+                        </div>
+                        <div class="bg-gray-800 border border-gray-700 rounded-lg p-6">
+                            <h3 class="text-lg font-bold text-white mb-2">Why can&#39;t I log in to a STIG image with an Ed25519 key?</h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
                         </div>
                     </div>
                 </section>
