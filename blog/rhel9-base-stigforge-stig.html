@@ -100,6 +100,8 @@
                 <li>Role pin used in this post: <code>v0.3.58</code>, the current tag on <a href="https://github.com/stigready/rhel9-stig/tags">stigready/rhel9-stig</a> as of 2026-12-28. An earlier version of this post pinned <code>v0.3.49</code>, which is no longer a tag on that repository.</li>
             </ul>
 
+            <p><strong class="text-white">SSH login keys:</strong> STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
+
             <h2>1. Launch Base</h2>
             <ol>
                 <li>Subscribe to RHEL 9 Base (x86_64 or arm64) from its AWS Marketplace listing, linked from the <a href="/#base-tier">Base catalog</a>, or browse the <a href="https://aws.amazon.com/marketplace/seller-profile?id=seller-h3qxnolnrqakk">StigReady seller page</a>. <a href="mailto:contact@stigready.com">Contact us</a> for a Private Offer.</li>

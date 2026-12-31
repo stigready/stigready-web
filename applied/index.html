@@ -91,6 +91,14 @@
                 "@type": "Answer",
                 "text": "Yes. 46 of the 56 StigReady Applied images are on AWS Marketplace now. The line is CIS Benchmark Level 1, CIS Benchmark Level 2 and STIG (FIPS mode) for RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8 and 9, and Ubuntu 24.04, plus AlmaLinux 10 CIS Benchmark Level 1, each on x86_64 and arm64 (Graviton). The STIG is the DISA STIG on RHEL 8 and 9 and Ubuntu 24.04, the DISA RHEL 8 or 9 STIG on Rocky Linux and AlmaLinux 8 and 9, and the SCAP Security Guide's RHEL 10 STIG on RHEL 10 and Rocky Linux 10 (not DISA's RHEL 10 STIG V1R1). The Applied catalog on stigready.com links each available image to its listing. Coming soon, with no link: CIS Level 1, CIS Level 2 and STIG on AlmaLinux 8 and 9 (x86_64), and CIS Level 1 and Level 2 on Ubuntu 24.04 (x86_64 and arm64). StigReady Base is on AWS Marketplace too. Annual pricing is on each listing; email contact@stigready.com for Private Offers or volume pricing. AMI IDs are not published on this site."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Why can't I log in to a STIG image with an Ed25519 key?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key."
+              }
             }
           ]
         }
@@ -166,6 +174,7 @@
                 FIPS mode enabled on STIG images using the OS vendor's FIPS cryptographic modules.
                 Software fee: <strong class="text-white">$0.08/hr</strong> or <strong class="text-white">$532/yr</strong> per instance.
             </p>
+            <p id="ssh-login-keys" class="bg-gray-800 border border-gray-700 rounded-lg p-6 text-gray-300 text-sm mb-6 max-w-2xl mx-auto"><strong class="text-white">SSH login keys:</strong> STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
             <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">
                 <a href="/#applied-tier"
                    class="bg-yellow-600 hover:bg-yellow-500 text-white px-8 py-3 rounded-md font-bold text-lg transition">
@@ -650,6 +659,10 @@
                 <div>
                     <dt class="font-semibold text-white mb-2">Is Applied on AWS Marketplace?</dt>
                     <dd class="text-gray-400 text-sm">Yes. 46 of the 56 StigReady Applied images are on AWS Marketplace now. The line is CIS Benchmark Level 1, CIS Benchmark Level 2 and STIG (FIPS mode) for RHEL 8, 9 and 10, Rocky Linux 8, 9 and 10, AlmaLinux 8 and 9, and Ubuntu 24.04, plus AlmaLinux 10 CIS Benchmark Level 1, each on x86_64 and arm64 (Graviton). The STIG is the DISA STIG on RHEL 8 and 9 and Ubuntu 24.04, the DISA RHEL 8 or 9 STIG on Rocky Linux and AlmaLinux 8 and 9, and the SCAP Security Guide's RHEL 10 STIG on RHEL 10 and Rocky Linux 10 (not DISA's RHEL 10 STIG V1R1). The <a href="/#applied-tier" class="text-yellow-500 hover:underline">Applied catalog</a> links each available image to its listing. Coming soon, with no link: CIS Level 1, CIS Level 2 and STIG on AlmaLinux 8 and 9 (x86_64), and CIS Level 1 and Level 2 on Ubuntu 24.04 (x86_64 and arm64). StigReady Base is on AWS Marketplace too, with 4 of its 24 images coming soon (<a href="/#base-tier" class="text-yellow-500 hover:underline">Base catalog</a>). Annual pricing is on each listing; email <a href="mailto:contact@stigready.com" class="text-yellow-500 hover:underline">contact@stigready.com</a> for Private Offers or volume pricing. We do not publish AMI IDs here.</dd>
+                </div>
+                <div>
+                    <dt class="font-semibold text-white mb-2">Why can&#39;t I log in to a STIG image with an Ed25519 key?</dt>
+                    <dd class="text-gray-400 text-sm">STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</dd>
                 </div>
             </dl>
         </section>

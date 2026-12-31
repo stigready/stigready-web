@@ -99,6 +99,7 @@
                 <li>A Red Hat subscription. RHEL images are <strong class="text-white">BYOL</strong>: you supply your own subscription to run RHEL on this instance, and to install packages with <code>dnf</code>.</li>
                 <li>An SSH key pair you control.</li>
             </ul>
+            <p><strong class="text-white">SSH login keys:</strong> STIG images run in FIPS mode, which refuses Ed25519 login keys. Use an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key.</p>
             <p>Commands marked <em>(our script)</em> come from StigReady. Everything else is a standard RHEL or OpenSCAP command.</p>
 
             <h2>1. Launch and connect</h2>
