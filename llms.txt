@@ -20,6 +20,7 @@
 - [Graviton and arm64 hardened AMIs](https://stigready.com/blog/graviton-arm64-hardened-amis.html)
 
 ## Engineering
+- [NIST P-256/Ed25519 deprecation: what StigReady is doing](https://stigready.com/blog/nist-p256-ed25519-deprecation.html): NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.
 - [Running an 80-AMI Security Factory with Autonomous Grok Bot Agents](https://stigready.com/blog/autonomous-agents-ami-security-factory.html): How specialized Grok Bot agents coordinate monthly Linux AMI releases, with event-driven handoffs, automated checks, and human approval boundaries.
 - [How StigReady builds Linux AMIs with Nomad and QEMU/KVM](https://stigready.com/blog/nomad-bare-metal-ami-build-farm.html): How StigReady builds its Linux AMI catalog on bare-metal Nomad and QEMU/KVM, with temporary AWS credentials and independent validation.
 

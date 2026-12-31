@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 StigReady -->
+<!-- SPDX-License-Identifier: LicenseRef-StigReady-Proprietary -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIST P-256/Ed25519 deprecation: what StigReady is doing — StigReady</title>
+    <meta name="description" content="NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.">
+    <meta name="robots" content="index,follow">
+    <meta name="theme-color" content="#0C2340">
+    <link rel="canonical" href="https://stigready.com/blog/nist-p256-ed25519-deprecation.html">
+    <link rel="icon" type="image/png" href="https://stigready.com/assets/logo.png">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="StigReady">
+    <meta property="og:url" content="https://stigready.com/blog/nist-p256-ed25519-deprecation.html">
+    <meta property="og:title" content="NIST P-256/Ed25519 deprecation: what StigReady is doing">
+    <meta property="og:description" content="NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.">
+    <meta property="og:image" content="https://stigready.com/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="StigReady: STIG and CIS Benchmark hardened AMIs for AWS">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@Stigready">
+    <meta name="twitter:title" content="NIST P-256/Ed25519 deprecation: what StigReady is doing">
+    <meta name="twitter:description" content="NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.">
+    <meta name="twitter:image" content="https://stigready.com/assets/og-card.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "NIST P-256/Ed25519 deprecation: what StigReady is doing",
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31",
+        "author": {
+            "@type": "Organization",
+            "@id": "https://stigready.com/#organization",
+            "name": "StigReady"
+        },
+        "publisher": {
+            "@type": "Organization",
+            "@id": "https://stigready.com/#organization",
+            "name": "StigReady",
+            "url": "https://stigready.com/"
+        },
+        "mainEntityOfPage": "https://stigready.com/blog/nist-p256-ed25519-deprecation.html",
+        "image": "https://stigready.com/assets/og-card.png",
+        "description": "NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.",
+        "citation": "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition"
+    }
+    </script>
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <!-- Google tag (gtag.js), initialized by /assets/analytics.js -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-R2J9HMP1XX"></script>
+    <script src="/assets/analytics.js" defer></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+        <nav class="site-header bg-navy border-b border-gray-800 px-6 py-4 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-3" aria-label="StigReady home">
+                <img src="/assets/logo.png" alt="StigReady" class="h-10 w-auto" width="40" height="40"/>
+                <span class="text-xl font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+            </a>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+                <a href="/#base-tier" class="text-gray-300 hover:text-white transition">Base</a>
+                <a href="/#applied-tier" class="text-gray-300 hover:text-white transition">Applied</a>
+                <a href="/#stigforge" class="text-gray-300 hover:text-white transition">StigForge</a>
+                <a href="/#stigvalidated" class="text-gray-300 hover:text-white transition">StigValidated</a>
+                <a href="/blog/" class="text-gray-300 hover:text-white transition">Blog</a>
+                <a href="/#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+                <a href="mailto:contact@stigready.com" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded-md font-semibold transition">Contact</a>
+            </div>
+            <details class="mobile-nav">
+                <summary aria-label="Menu">
+                    <svg class="mobile-nav-icon mobile-nav-open" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <svg class="mobile-nav-icon mobile-nav-close" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                    <span>Menu</span>
+                </summary>
+                <div class="mobile-nav-panel">
+                    <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/#base-tier">Base</a></li>
+                    <li><a href="/applied/">Applied</a></li>
+                    <li><a href="/applied/evidence/">Evidence</a></li>
+                    <li><a href="/stigforge/">StigForge</a></li>
+                    <li><a href="/#stigvalidated">StigValidated</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/blog/stigforge-galaxy-and-stigvalidated-release-dates.html">Release dates</a></li>
+                    <li><a href="/#pricing">Pricing</a></li>
+                    <li><a href="/disa-stig-hardened-aws-amis/">DISA STIG AMIs</a></li>
+                    <li><a href="mailto:contact@stigready.com">Contact</a></li>
+                    </ul>
+                </div>
+            </details>
+            <script src="/assets/mobile-nav.js" defer></script>
+        </div>
+    </nav>
+
+    <main class="flex-1 py-16 px-4">
+        <article class="max-w-3xl mx-auto">
+            <p class="text-xs text-gray-500 mb-3"><a href="/blog/" class="text-yellow-500 hover:underline">Blog</a> · 2026-12-31 · Engineering</p>
+            <h1 class="text-3xl md:text-4xl font-black text-white mb-6 tracking-tight">NIST P-256/Ed25519 deprecation: what StigReady is doing</h1>
+            <p class="text-lg text-gray-300 mb-8">Starting with the next image releases, new StigReady images will use RSA 3072 and ECDSA P-384 SSH host keys, and Base images will prefer post-quantum key exchange where the operating system supports it.</p>
+
+            <h2>What NIST announced</h2>
+            <p>On December 30, 2026, NIST published <a href="https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition">Accelerating Cryptographic Algorithm Transition Timelines</a>. NIST is accelerating the transition from quantum-vulnerable public-key algorithms, such as RSA and elliptic-curve cryptography, to the post-quantum standards ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Its revised schedule is:</p>
+            <ul>
+                <li><strong class="text-white">Now:</strong> elliptic-curve cryptography on curves smaller than 384 bits, including P-256 and Ed25519, is <strong class="text-white">deprecated</strong>. NIST recommends migrating off these curves now. Finite-field Diffie-Hellman and MQV with FIPS 186-type parameters are <strong class="text-white">disallowed</strong>.</li>
+                <li><strong class="text-white">After December 31, 2027:</strong> those elliptic curves are <strong class="text-white">disallowed</strong>, except for verifying signatures and recomputing keys for information that is already protected.</li>
+                <li><strong class="text-white">After December 31, 2028:</strong> other quantum-vulnerable public-key algorithms, such as RSA and elliptic-curve cryptography on P-384 and larger curves, are <strong class="text-white">deprecated</strong>.</li>
+                <li><strong class="text-white">After December 31, 2032:</strong> quantum-vulnerable public-key algorithms are <strong class="text-white">planned to be generally disallowed</strong>.</li>
+            </ul>
+            <p>NIST says these statuses and dates supersede the transition guidelines in SP 800-131A and NIST IR 8547, and that it will update them as it assesses new research results and risks.</p>
+
+            <h2>What changes in new StigReady images</h2>
+            <p><strong class="text-white">SSH host keys, on Base, CIS and STIG images.</strong> On first boot, new images will generate RSA 3072 and ECDSA P-384 host keys and remove any P-256 or Ed25519 host keys before the SSH server starts. The server offers ECDSA P-384 first, then RSA. Host keys identify the server to your SSH client; they are separate from the key you use to log in.</p>
+            <p><strong class="text-white">Post-quantum key exchange on Base images.</strong> Base images will prefer hybrid post-quantum key exchange using ML-KEM where the operating system supports it:</p>
+            <ul>
+                <li>RHEL 9, Rocky Linux 9, AlmaLinux 9 and Amazon Linux 2023 Base: this change enables the operating system's post-quantum crypto policy.</li>
+                <li>RHEL 10, Rocky Linux 10 and AlmaLinux 10 Base: the operating system already offers ML-KEM hybrid key exchange first.</li>
+                <li>Ubuntu 26.04 Base: the SSH server offers <code>mlkem768x25519-sha256</code> first when it supports that algorithm.</li>
+                <li>RHEL 8, Rocky Linux 8, AlmaLinux 8 and Ubuntu 24.04 Base: the operating system does not support ML-KEM, so key exchange is unchanged.</li>
+            </ul>
+            <p>To use post-quantum key exchange, your SSH client must also support it. This change does not add an ML-KEM preference to CIS images.</p>
+
+            <h2>What stays the same on STIG images</h2>
+            <p>Apart from the SSH host key change above, STIG images keep their existing settings. They continue to run in FIPS mode with their existing crypto policies, and their SSH key exchange, cipher and MAC settings do not change. No ML-KEM preference is added to STIG images.</p>
+
+            <h2>Choosing your SSH login key</h2>
+            <p>STIG images run in FIPS mode, which refuses Ed25519 login keys. Before launching a STIG image, create an RSA EC2 key pair, or import an RSA 3072 or ECDSA P-384 public key into EC2 and select that key pair at launch.</p>
+
+            <p>Base and CIS images continue to accept Ed25519 login keys, including Ed25519 EC2 key pairs.</p>
+
+            <h2>When this takes effect</h2>
+            <p>These changes will ship starting with the next image releases. StigReady publishes monthly releases, deprecating prior versions as new versions are updated and released. To get the new settings, launch an instance from one of the new image releases.</p>
+
+            <p class="text-sm text-gray-500 mt-10 pt-6 border-t border-gray-800">An OpenSCAP score measures an image against benchmark content. It is not a certification, authorization or accreditation, and it is not an assessment of your system. These changes do not by themselves make a system compliant or provide an Authority to Operate (ATO). StigReady is not affiliated with or endorsed by DISA, DoD, NIST or CIS, and does not claim certified, authorized or accredited status. Questions? <a href="mailto:contact@stigready.com">contact@stigready.com</a></p>
+        </article>
+    </main>
+
+        <footer class="bg-navy py-10 px-4 mt-auto border-t border-gray-800">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+                <div class="flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="StigReady" class="h-8 w-auto"/>
+                    <span class="font-black tracking-wide"><span class="text-white">STIG</span><span class="gold">READY</span></span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+                    <a href="/#base-tier" class="hover:text-white transition">Base</a>
+                    <a href="/applied/" class="hover:text-white transition">Applied</a>
+                    <a href="/#stigforge" class="hover:text-white transition">StigForge</a>
+                    <a href="/#stigvalidated" class="hover:text-white transition">StigValidated</a>
+                    <a href="/blog/" class="hover:text-white transition">Blog</a>
+                    <a href="/#pricing" class="hover:text-white transition">Pricing</a>
+                    <a href="/data-practices/" class="hover:text-white transition">Data practices</a>
+                    <a href="mailto:contact@stigready.com" class="hover:text-white transition">contact@stigready.com</a>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-600">&copy; 2026 StigReady. All rights reserved.</p>
+            <p class="text-center text-xs text-gray-600 mt-3 max-w-3xl mx-auto">
+                Not affiliated with or endorsed by DISA, DoD, NIST, CIS, Red Hat, Canonical, Amazon, the Rocky Enterprise Software Foundation, or the AlmaLinux OS Foundation. All trademarks are the property of their respective owners. Red Hat®, Red Hat Enterprise Linux® and Ansible® are trademarks of Red Hat, Inc. Ubuntu® is a trademark of Canonical Ltd. Amazon Web Services, AWS, AWS Marketplace, Graviton and Amazon Linux are trademarks of Amazon.com, Inc. or its affiliates. Rocky Linux is a trademark of the Rocky Enterprise Software Foundation. AlmaLinux is a trademark of the AlmaLinux OS Foundation. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. CIS® and CIS Benchmarks™ are trademarks of the Center for Internet Security, Inc. StigReady does not provide commercial licenses for Red Hat products.
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
