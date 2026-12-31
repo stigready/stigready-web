@@ -1032,10 +1032,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.10",
+      "version": "1.0.13",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-2efmsu7gjwc7i",
-      "support_until": "2028-10-17"
+      "support_until": "2028-12-29"
     },
     {
       "line": "stigready",
@@ -1047,10 +1047,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.10",
+      "version": "1.0.14",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-o4qcvnpr6bygs",
-      "support_until": "2028-10-17"
+      "support_until": "2028-12-29"
     },
     {
       "line": "stigready",
@@ -1122,10 +1122,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.7",
+      "version": "1.0.12",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-iupdx4qemj5ec",
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-29"
     },
     {
       "line": "stigready",
@@ -1137,10 +1137,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.15",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-wv5lb64rnhoy2",
-      "support_until": "2028-10-17"
+      "support_until": "2028-12-29"
     },
     {
       "line": "stigready",
