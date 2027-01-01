@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generated": "2026-12-31",
+  "generated": "2027-01-01",
   "products": [
     {
       "line": "stigapplied",
@@ -912,10 +912,10 @@
       "fips": false,
       "score": null,
       "boot_verified": true,
-      "version": "1.0.8",
+      "version": "1.0.11",
       "availability": "available",
       "marketplace_url": "https://aws.amazon.com/marketplace/pp/prodview-rto2tbcqfndyu",
-      "support_until": "2028-10-18"
+      "support_until": "2028-12-29"
     },
     {
       "line": "stigready",
