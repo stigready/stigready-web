@@ -8,6 +8,13 @@
     <copyright>Copyright (c) 2026 StigReady. All rights reserved.</copyright>
     <atom:link href="https://stigready.com/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>NIST P-256/Ed25519 deprecation: what StigReady is doing</title>
+      <link>https://stigready.com/blog/nist-p256-ed25519-deprecation.html</link>
+      <guid isPermaLink="true">https://stigready.com/blog/nist-p256-ed25519-deprecation.html</guid>
+      <pubDate>Thu, 31 Dec 2026 14:30:00 GMT</pubDate>
+      <description>NIST's updated cryptographic transition timeline, the SSH host key changes in new StigReady images, and which login keys to use.</description>
+    </item>
+    <item>
       <title>Running an 80-AMI Security Factory with Autonomous Grok Bot Agents</title>
       <link>https://stigready.com/blog/autonomous-agents-ami-security-factory.html</link>
       <guid isPermaLink="true">https://stigready.com/blog/autonomous-agents-ami-security-factory.html</guid>

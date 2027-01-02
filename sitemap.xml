@@ -103,6 +103,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://stigready.com/blog/nist-p256-ed25519-deprecation.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://stigready.com/blog/autonomous-agents-ami-security-factory.html</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
